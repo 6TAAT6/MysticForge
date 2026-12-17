@@ -1,5 +1,5 @@
 /**
- * 玄机万构（MysticForge）首页展示模块、灵感快捷指令、科幻巨构大片画廊与轮播配置。
+ * 玄机万构（MysticForge）首页展示模块、8 大 Agent 创作工具、灵感快捷指令、多题材电影大片画廊与轮播配置。
  * 不保留任何旧内网硬编码端口或外部旧副本连接。
  */
 
@@ -26,6 +26,30 @@ export interface HeroSpotlightSlide {
   ctaLabel: string;
 }
 
+export type AgentToolIconKey =
+  | 'video'
+  | 'storyboard'
+  | 'breakdown'
+  | 'agent'
+  | 'score'
+  | 'adapt'
+  | 'translate'
+  | 'qc';
+
+export interface AgentToolItem {
+  id: string;
+  title: string;
+  description: string;
+  tag: '工具' | 'Agent';
+  badge?: 'New';
+  icon: AgentToolIconKey;
+  kind: ProjectKind;
+  style: (typeof PROJECT_STYLES)[number];
+  placeholder: string;
+  starterTemplate: string;
+  canvasSeedTitle: string;
+}
+
 export interface QuickPromptItem {
   id: string;
   label: string;
@@ -49,29 +73,29 @@ export const PROJECT_STYLES = ['真人', '动漫', '3D 动画'] as const;
 
 export const HERO_SPOTLIGHT_SLIDES: readonly HeroSpotlightSlide[] = [
   {
-    id: 'spotlight-orbital',
-    kicker: 'MYSTICFORGE V1.1',
-    title: '玄机导演画布 · 灵感一站成片',
-    subtitle: '一句话拆解剧本脉络、主体资产与电影级巨构分镜',
-    image: '/assets/scifi-orbital-hall.jpg',
-    action: 'canvas',
-    ctaLabel: '进入画布',
-  },
-  {
-    id: 'spotlight-spire',
-    kicker: '短剧影视引擎',
-    title: '镜海黑塔 · 宏大科幻影视分镜',
-    subtitle: '冷调极简构图与镜头张力统一管理，画面质感跨集稳定',
-    image: '/assets/scifi-mirror-spire.jpg',
+    id: 'spotlight-tang',
+    kicker: 'MYSTICFORGE V1.2',
+    title: '长乐明堂 · 古装影视分镜引擎',
+    subtitle: '从剧本拆解、古风主体到胶片级丁达尔光影分镜，一站直出',
+    image: '/assets/cinema-tang-palace.jpg',
     action: 'studio',
     ctaLabel: '新建短剧',
   },
   {
-    id: 'spotlight-torus',
-    kicker: '多模态概念工坊',
-    title: '玄石星门 · 高概念短剧世界观',
-    subtitle: '将视觉设想、对白情绪与氛围声景编织在同一条创作流',
-    image: '/assets/scifi-torus-portal.jpg',
+    id: 'spotlight-scifi',
+    kicker: '无限智能画布',
+    title: '镜海星环 · 宏大科幻导演画布',
+    subtitle: '一句话串联故事脉络、视觉概念与多轨声景，全流程可视化编排',
+    image: '/assets/gallery-scifi.jpg',
+    action: 'canvas',
+    ctaLabel: '进入画布',
+  },
+  {
+    id: 'spotlight-anime',
+    kicker: '东方奇幻国漫',
+    title: '夜桥锦鲤 · 唯美国漫番剧工坊',
+    subtitle: '统一角色人设与梦幻光影基调，让每一帧奇幻画面质感连贯',
+    image: '/assets/cinema-anime-fantasy.jpg',
     action: 'canvas',
     ctaLabel: '开启创作',
   },
@@ -83,8 +107,8 @@ export const SHOWCASE_CARDS: readonly ShowcaseCard[] = [
     tag: '短剧',
     badge: 'New',
     title: '玄机短剧工坊',
-    subtitle: '从故事梗概到逐集剧本与成片编排',
-    image: '/assets/scifi-torus-portal.jpg',
+    subtitle: '都市、古装、悬疑全题材剧本与逐集编排',
+    image: '/assets/cinema-urban-romance.jpg',
     action: 'studio',
     statusLabel: '新建项目',
   },
@@ -93,7 +117,7 @@ export const SHOWCASE_CARDS: readonly ShowcaseCard[] = [
     tag: '画布',
     badge: 'Hot',
     title: '无限智能画布',
-    subtitle: '串联灵感节点、画面与镜头节奏',
+    subtitle: '自由串联灵感节点、科幻大片与分镜节奏',
     image: '/assets/gallery-scifi.jpg',
     action: 'canvas',
     statusLabel: '进入画布',
@@ -103,8 +127,8 @@ export const SHOWCASE_CARDS: readonly ShowcaseCard[] = [
     tag: '配音',
     badge: 'New',
     title: '玄机配音台',
-    subtitle: '角色对白、多轨剪辑与情绪声景',
-    image: '/assets/scifi-fjord-prism.jpg',
+    subtitle: '角色情绪对白、多轨剪辑与影院级声景',
+    image: '/assets/card-audio-studio.jpg',
     action: 'audio',
     statusLabel: '新建项目',
   },
@@ -112,14 +136,136 @@ export const SHOWCASE_CARDS: readonly ShowcaseCard[] = [
     id: 'visual-lab',
     tag: '分镜',
     title: '视觉分镜实验室',
-    subtitle: '光影构图、运镜脚本与主体资产',
-    image: '/assets/scifi-mirror-spire.jpg',
+    subtitle: '片场布光构图、运镜脚本与主体资产沉淀',
+    image: '/assets/card-visual-lab.jpg',
     action: 'canvas',
     statusLabel: '进入画布',
   },
 ];
 
+export const AGENT_TOOLS: readonly AgentToolItem[] = [
+  {
+    id: 'ai-video',
+    title: 'AI 视频生成',
+    description: '从灵感快速生成电影级视频片段',
+    tag: '工具',
+    icon: 'video',
+    kind: 'canvas',
+    style: '真人',
+    placeholder: '描述主体动作、镜头运镜与光影氛围，例如：雨夜落地窗前慢推近景，灯光在杯沿折射…',
+    starterTemplate: '【AI 视频生成任务】请补充画面主体、镜头运动（推/拉/摇/移）、时长节奏与目标画风。',
+    canvasSeedTitle: 'AI 视频镜头编排',
+  },
+  {
+    id: 'ai-storyboard',
+    title: 'AI 分镜图',
+    description: '剧本快速生成高精度分镜图',
+    tag: '工具',
+    icon: 'storyboard',
+    kind: 'canvas',
+    style: '真人',
+    placeholder: '输入一段剧情场景或分场大纲，按景别、光影与角色站位拆解分镜画面…',
+    starterTemplate: '【AI 分镜图任务】按场景拆解远/中/近/特写景别、构图比例与主体一致性提示。',
+    canvasSeedTitle: '视觉分镜拆解',
+  },
+  {
+    id: 'script-breakdown',
+    title: '剧本拉片',
+    description: '从视频逐帧还原台词与分镜结构',
+    tag: 'Agent',
+    badge: 'New',
+    icon: 'breakdown',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '粘贴参考短剧片段说明、时间轴节点或需拆解的爆款钩子与台词节奏…',
+    starterTemplate: '【剧本拉片清单】\n1. 前 3 秒黄金钩子与情绪爆点：\n2. 逐镜头景别与台词节奏拆解：\n3. 可复用的反转结构笔记：',
+    canvasSeedTitle: '拉片节奏拆解',
+  },
+  {
+    id: 'agent-autonomous',
+    title: 'Agent 自主创作',
+    description: '串联创作任务与流程，一站式成片',
+    tag: '工具',
+    icon: 'agent',
+    kind: 'canvas',
+    style: '真人',
+    placeholder: '写下你的题材方向、目标受众与核心反转，串联策划、剧本、分镜与配音节点…',
+    starterTemplate: '【Agent 自主创作流】围绕核心选题自动衔接「大纲策划 → 逐集剧本 → 分镜视觉 → 声景配音」四个阶段。',
+    canvasSeedTitle: 'Agent 自主编排流',
+  },
+  {
+    id: 'script-scoring',
+    title: '剧本评分',
+    description: '上传剧本并获取结构化诊断评分',
+    tag: 'Agent',
+    icon: 'score',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '粘贴待诊断的剧本正文或前三集大纲，评估开篇钩子、人物张力与付费卡点…',
+    starterTemplate: '【剧本诊断评分】\n- 题材类型：\n- 重点核查项（钩子强度 / 冲突密度 / 台词节奏 / 卡点设计）：\n- 剧本正文粘贴区：',
+    canvasSeedTitle: '剧本诊断报告',
+  },
+  {
+    id: 'novel-to-script',
+    title: '小说转剧本',
+    description: '将小说内容快速整理成标准剧本',
+    tag: 'Agent',
+    icon: 'adapt',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '粘贴原著小说章节片段，提炼视觉化动作与高冲突对白，转为标准分场剧本…',
+    starterTemplate: '【小说转剧本】\n- 原著章节与核心情节点：\n- 目标改编集数与单集时长：\n- 保留角色与关键爽点：',
+    canvasSeedTitle: '小说改编分场',
+  },
+  {
+    id: 'script-translate',
+    title: '剧本翻译',
+    description: '多语言剧本智能翻译与本土化润色',
+    tag: 'Agent',
+    icon: 'translate',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '粘贴中文剧本对白，并注明目标出海语种（如英语 / 日语 / 韩语 / 西班牙语）与口吻要求…',
+    starterTemplate: '【剧本翻译与本土化】\n- 目标语种与发行地区：\n- 对白口吻要求（现代口语 / 影视剧字幕节奏）：\n- 原文剧本内容：',
+    canvasSeedTitle: '多语剧本译本',
+  },
+  {
+    id: 'drama-qc',
+    title: '短剧质检',
+    description: '检查视频、字幕和内容合规质量',
+    tag: 'Agent',
+    badge: 'New',
+    icon: 'qc',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '填写待检集数、字幕文稿或需重点排查的画面穿帮、音画同步与合规项…',
+    starterTemplate: '【短剧成片质检单】\n- 核查集数范围：\n- 重点检查（字幕错别字 / 音画同步 / 镜头连贯 / 平台合规）：\n- 待检内容说明：',
+    canvasSeedTitle: '成片质检核查',
+  },
+];
+
 export const QUICK_PROMPTS: readonly QuickPromptItem[] = [
+  {
+    id: 'qp-urban-romance',
+    label: '/ 都市情感反转短剧',
+    prompt: '霓虹雨夜的高空酒廊窗边，男女主多年后意外重逢，暖金烛火与冷青雨幕交错，设计前三分钟高情绪张力短剧开场剧本与分镜',
+    kind: 'studio',
+    style: '真人',
+  },
+  {
+    id: 'qp-tang-palace',
+    label: '/ 唐风古装权谋开篇',
+    prompt: '盛唐明堂大殿晨光穿柱而入，红袍重臣步入帷幔深处，用电影级光影构图设计第一集暗流涌动的朝堂交锋与台词钩子',
+    kind: 'studio',
+    style: '真人',
+  },
+  {
+    id: 'qp-anime-fantasy',
+    label: '/ 东方奇幻国漫分镜',
+    prompt: '满天孔明灯升起的江南古桥夜色，玄衣少女俯看水中发光锦鲤游过，打造唯美东方奇幻国漫番剧开篇 5 镜分镜画布',
+    kind: 'canvas',
+    style: '动漫',
+  },
   {
     id: 'qp-ring-ocean',
     label: '/ 镜海星环科幻先导',
@@ -128,38 +274,47 @@ export const QUICK_PROMPTS: readonly QuickPromptItem[] = [
     style: '3D 动画',
   },
   {
-    id: 'qp-torus-portal',
-    label: '/ 玄石星门高概念短剧',
-    prompt: '荒原玄武岩暮色薄雾中，旅人独面悬空的巨型玄石光环星门，冰青内环微光亮起，设计三分钟高悬念短剧第一集开篇',
-    kind: 'studio',
-    style: '真人',
-  },
-  {
-    id: 'qp-orbital-hall',
-    label: '/ 轨道圣殿星际谈判',
-    prompt: '巨型暗钛星际观测大厅落地窗外行星环缓缓旋转，两方代表在镜面黑石地面展开最终博弈，设计正反打镜头与压迫感台词',
-    kind: 'studio',
-    style: '真人',
-  },
-  {
-    id: 'qp-fjord-audio',
-    label: '/ 极夜冰川氛围声景',
-    prompt: '冰封黑水峡湾上空悬浮巨型黑曜石棱镜，设计克制空灵的环境低频共振、冰层轻裂音效与主角冷静独白多轨配音脚本',
+    id: 'qp-audio-voice',
+    label: '/ 角色多轨情绪配音',
+    prompt: '为雨夜重逢高潮戏设计双角色克制隐忍的情绪对白、心跳低频铺底与窗外雨声氛围轨多轨配音脚本',
     kind: 'audio',
-    style: '真人',
-  },
-  {
-    id: 'qp-noir',
-    label: '/ 午夜雨隧悬疑追逐',
-    prompt: '潮湿混凝土隧道午夜飙车戏，冷白车灯切开水雾，猩红尾灯倒映黑亮沥青，快速交叉剪辑营造高燃商业短剧开篇',
-    kind: 'studio',
     style: '真人',
   },
 ];
 
-export const GALLERY_CATEGORIES = ['精选大片', '科幻巨构', '空间美学', '悬疑惊悚', '声景配音'] as const;
+export const GALLERY_CATEGORIES = ['精选大片', '都市短剧', '古装权谋', '国漫奇幻', '科幻巨构', '悬疑惊悚'] as const;
 
 export const GALLERY_WORKS: readonly GalleryWorkItem[] = [
+  {
+    id: 'gal-urban-romance',
+    category: '都市短剧',
+    title: '雨夜重逢 · 都市情感',
+    meta: '王家卫光影 · 情感爆款',
+    image: '/assets/cinema-urban-romance.jpg',
+    prompt: '雨夜高空落地窗前的都市情感短剧开场，暖琥珀灯火映出人物微表情与玻璃雨痕，拆解前 90 秒强钩子对话与正反打分镜',
+    kind: 'studio',
+    style: '真人',
+  },
+  {
+    id: 'gal-tang-palace',
+    category: '古装权谋',
+    title: '长乐明堂 · 盛唐权谋',
+    meta: '胶片丁达尔 · 古装剧集',
+    image: '/assets/cinema-tang-palace.jpg',
+    prompt: '盛唐宫殿晨光穿透高柱与轻纱幔帐，红衣主角于香雾中转身对峙，设计宏大古装权谋剧第一集分场大纲与镜头表',
+    kind: 'studio',
+    style: '真人',
+  },
+  {
+    id: 'gal-anime-fantasy',
+    category: '国漫奇幻',
+    title: '夜桥锦鲤 · 东方奇幻',
+    meta: '唯美光绘 · 国漫番剧',
+    image: '/assets/cinema-anime-fantasy.jpg',
+    prompt: '千盏天灯映照的古韵木桥与水中流光锦鲤，黑衣少女披风随夜风轻扬，生成唯美东方奇幻国漫番剧分镜画布',
+    kind: 'canvas',
+    style: '动漫',
+  },
   {
     id: 'gal-scifi-ring',
     category: '科幻巨构',
@@ -181,36 +336,6 @@ export const GALLERY_WORKS: readonly GalleryWorkItem[] = [
     style: '真人',
   },
   {
-    id: 'gal-orbital-hall',
-    category: '空间美学',
-    title: '轨道圣殿 · 行星环视界',
-    meta: '建筑巨构 · 4K 电影质感',
-    image: '/assets/scifi-orbital-hall.jpg',
-    prompt: '极简暗钛太空观测大厅与星环全景窗，编排科幻史诗剧第一幕主角独白与宏大推轨镜头',
-    kind: 'canvas',
-    style: '真人',
-  },
-  {
-    id: 'gal-mirror-spire',
-    category: '空间美学',
-    title: '镜海黑塔 · 浮桥朝圣',
-    meta: '对称构图 · 导演分镜',
-    image: '/assets/scifi-mirror-spire.jpg',
-    prompt: '笔直延伸至悬浮黑塔的镜海石桥，孤身行者向光缝走去，设计递进式拉远航拍与情绪配乐提示',
-    kind: 'canvas',
-    style: '3D 动画',
-  },
-  {
-    id: 'gal-fjord-prism',
-    category: '声景配音',
-    title: '极夜棱镜 · 冰川共振',
-    meta: '冷调静谧 · 声景母带',
-    image: '/assets/scifi-fjord-prism.jpg',
-    prompt: '北极冰川镜面峡湾上空悬停的黑曜石水晶棱镜，编排空灵低频声景与旁白情绪节奏',
-    kind: 'audio',
-    style: '真人',
-  },
-  {
     id: 'gal-noir',
     category: '悬疑惊悚',
     title: '午夜雨隧 · 暗夜追逐',
@@ -225,17 +350,17 @@ export const GALLERY_WORKS: readonly GalleryWorkItem[] = [
 export const AUTH_SLIDES = [
   {
     title: '一句创意，生成一部短剧',
-    subtitle: '全流程 AI 影视创作，从高概念大纲到分镜与配音一站直达',
-    image: '/assets/scifi-torus-portal.jpg',
+    subtitle: '都市、古装、悬疑、科幻全题材覆盖，从灵感到成片一站直达',
+    image: '/assets/cinema-urban-romance.jpg',
   },
   {
     title: '一张画布，串起全部灵感',
-    subtitle: '创意、分镜、配音与主体资产实时沉淀，云端随时保存',
-    image: '/assets/scifi-orbital-hall.jpg',
+    subtitle: '剧本、分镜、配音与主体资产实时沉淀，云端随时保存',
+    image: '/assets/gallery-scifi.jpg',
   },
   {
-    title: '透明积分，按需灵活创作',
-    subtitle: '新用户注册即赠体验积分，每笔增减与签到均有账可查',
-    image: '/assets/gallery-scifi.jpg',
+    title: '多元画风，随心自由切换',
+    subtitle: '真人影视、东方国漫与 3D 巨构同台创作，新用户注册即赠体验积分',
+    image: '/assets/cinema-anime-fantasy.jpg',
   },
 ] as const;

@@ -7,6 +7,8 @@ import {
   ArrowUp,
   ArrowUpRight,
   BookOpen,
+  BookOpenCheck,
+  Bot,
   Box,
   Check,
   CheckCircle2,
@@ -17,9 +19,12 @@ import {
   Clapperboard,
   Clock3,
   Coins,
+  FileCheck2,
   FileText,
   FolderOpen,
   Image,
+  ImagePlus,
+  Languages,
   Layers3,
   LayoutGrid,
   Loader2,
@@ -31,13 +36,16 @@ import {
   Pencil,
   PlayCircle,
   Plus,
+  RefreshCcw,
   RefreshCw,
   RotateCcw,
   Search,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
   UserRound,
+  Video,
   X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -52,12 +60,15 @@ import {
   type UserProfile,
 } from '../shared/types';
 import {
+  AGENT_TOOLS,
   GALLERY_CATEGORIES,
   GALLERY_WORKS,
   HERO_SPOTLIGHT_SLIDES,
   PROJECT_STYLES,
   QUICK_PROMPTS,
   SHOWCASE_CARDS,
+  type AgentToolIconKey,
+  type AgentToolItem,
   type GalleryWorkItem,
   type QuickPromptItem,
   type ShowcaseCard,
@@ -114,6 +125,54 @@ function kindIcon(kind: ProjectKind, size: number) {
   if (kind === 'canvas') return <LayoutGrid size={size} strokeWidth={1.75} />;
   if (kind === 'audio') return <Mic size={size} strokeWidth={1.75} />;
   return <Clapperboard size={size} strokeWidth={1.75} />;
+}
+
+function agentToolIcon(icon: AgentToolIconKey, size = 19) {
+  switch (icon) {
+    case 'video':
+      return <Video size={size} strokeWidth={1.85} />;
+    case 'storyboard':
+      return <ImagePlus size={size} strokeWidth={1.85} />;
+    case 'breakdown':
+      return <BookOpenCheck size={size} strokeWidth={1.85} />;
+    case 'agent':
+      return <Bot size={size} strokeWidth={1.85} />;
+    case 'score':
+      return <FileCheck2 size={size} strokeWidth={1.85} />;
+    case 'adapt':
+      return <RefreshCcw size={size} strokeWidth={1.85} />;
+    case 'translate':
+      return <Languages size={size} strokeWidth={1.85} />;
+    case 'qc':
+      return <ShieldCheck size={size} strokeWidth={1.85} />;
+  }
+}
+
+function buildToolSeededCanvas(tool: AgentToolItem, briefText: string, style: string): CanvasDocument {
+  const now = Date.now();
+  const inputNodeId = `tool-in-${now.toString(36)}`;
+  const outputNodeId = `tool-out-${(now + 1).toString(36)}`;
+  return {
+    viewport: { x: 0, y: 0, zoom: 1 },
+    nodes: [
+      {
+        id: inputNodeId,
+        type: 'idea',
+        title: `${tool.title} · 输入设定`,
+        content: briefText || tool.starterTemplate,
+        x: 72,
+        y: 72,
+      },
+      {
+        id: outputNodeId,
+        type: tool.icon === 'storyboard' || tool.icon === 'video' ? 'visual' : 'script',
+        title: `${tool.canvasSeedTitle}（${style}）`,
+        content: `${tool.description}。已按「${style}」风格预置任务槽位，可继续补充画面镜头、角色主体或配音节点。`,
+        x: 410,
+        y: 120,
+      },
+    ],
+  };
 }
 
 function buildSeededCanvas(promptText: string, style: string): CanvasDocument {
@@ -205,6 +264,7 @@ type Modal =
   | { type: 'auth' }
   | { type: 'credits' }
   | { type: 'new'; kind?: ProjectKind }
+  | { type: 'agent-tool'; tool: AgentToolItem }
   | { type: 'rename'; project: ProjectRecord }
   | { type: 'asset'; asset?: AssetRecord }
   | { type: 'help' }
@@ -841,6 +901,32 @@ export function AppShell() {
     } catch (err) {
       if (reqEpoch !== getApiAuthEpoch()) return;
       setSaveError(err instanceof ApiError ? err.message : '创建项目失败');
+    }
+  };
+
+  const launchAgentToolProject = async (tool: AgentToolItem, rawName: string, style: string, rawBrief: string) => {
+    const reqEpoch = getApiAuthEpoch();
+    const trimmedBrief = rawBrief.trim();
+    const projectName = rawName.trim() || `${tool.title} · 新项目`;
+    const description = trimmedBrief
+      ? `【${tool.title}】\n${trimmedBrief}`
+      : tool.starterTemplate;
+    try {
+      const res = await api.createProject({
+        name: projectName,
+        kind: tool.kind,
+        style,
+        description,
+        canvasData: tool.kind === 'canvas' ? buildToolSeededCanvas(tool, trimmedBrief, style) : undefined,
+      });
+      if (reqEpoch !== getApiAuthEpoch()) return;
+      setProjects((prev) => [res.project, ...prev]);
+      setModal(null);
+      setToast(`已通过「${tool.title}」创建项目并进入工作台`);
+      navigate(tool.kind === 'canvas' ? `/canvas/${res.project.id}` : `/projects/${res.project.id}`);
+    } catch (err) {
+      if (reqEpoch !== getApiAuthEpoch()) return;
+      setSaveError(err instanceof ApiError ? err.message : '启动工具失败，请稍后重试');
     }
   };
 
@@ -1567,6 +1653,40 @@ export function AppShell() {
                   </div>
                 </section>
 
+                <section className="agent-tools-section" aria-label="从 Agent 工具开始创作">
+                  <div className="agent-tools-head">
+                    <div className="agent-tools-title-wrap">
+                      <h2>从 Agent 工具开始创作</h2>
+                      <span>8 大核心影视与剧本工作流，点击即刻建项进入工作台</span>
+                    </div>
+                  </div>
+                  <div className="agent-tools-grid">
+                    {AGENT_TOOLS.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        className="agent-tool-card"
+                        onClick={() => requireAuth(() => setModal({ type: 'agent-tool', tool }))}
+                      >
+                        <div className="agent-tool-top">
+                          <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
+                          <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>
+                            {tool.tag}
+                          </span>
+                        </div>
+                        <div className="agent-tool-copy">
+                          <div className="agent-tool-name-row">
+                            <strong>{tool.title}</strong>
+                            {tool.badge && <Badge>{tool.badge}</Badge>}
+                            <ArrowUpRight size={14} className="agent-tool-arrow" />
+                          </div>
+                          <p>{tool.description}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
                 <section className="dream-gallery-section" aria-label="精选大片灵感画廊">
                   <div className="dream-gallery-bar">
                     <div className="dream-gallery-tabs" role="tablist" aria-label="大片题材筛选">
@@ -2056,6 +2176,14 @@ export function AppShell() {
           onSubmit={(name, kind, style) => void createNewProject(name, kind, style)}
         />
       )}
+      {modal?.type === 'agent-tool' && user && (
+        <AgentToolDialog
+          tool={modal.tool}
+          saveError={saveError}
+          onClose={() => setModal(null)}
+          onSubmit={(name, style, brief) => launchAgentToolProject(modal.tool, name, style, brief)}
+        />
+      )}
       {modal?.type === 'rename' && user && (
         <RenameDialog
           project={modal.project}
@@ -2379,6 +2507,114 @@ function ProjectForm({
           </button>
           <button type="submit" className="primary" disabled={!name.trim()}>
             创建项目
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function AgentToolDialog({
+  tool,
+  saveError,
+  onClose,
+  onSubmit,
+}: {
+  tool: AgentToolItem;
+  saveError: string;
+  onClose: () => void;
+  onSubmit: (name: string, style: string, brief: string) => Promise<void>;
+}) {
+  const [name, setName] = useState(`${tool.title} · 新项目`);
+  const [style, setStyle] = useState<string>(tool.style);
+  const [brief, setBrief] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  return (
+    <Dialog title={tool.title} onClose={onClose}>
+      <div className="agent-tool-modal-hero">
+        <span className="agent-tool-icon">{agentToolIcon(tool.icon, 20)}</span>
+        <div>
+          <div className="agent-tool-modal-meta">
+            <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>{tool.tag}</span>
+            {tool.badge && <Badge>{tool.badge}</Badge>}
+            <span className="agent-tool-modal-dest">
+              {tool.kind === 'canvas' ? '将进入无限智能画布' : '将进入短剧与剧本工作台'}
+            </span>
+          </div>
+          <p>{tool.description}</p>
+        </div>
+      </div>
+
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (submitting || !name.trim()) return;
+          setSubmitting(true);
+          try {
+            await onSubmit(name, style, brief);
+          } finally {
+            if (mountedRef.current) setSubmitting(false);
+          }
+        }}
+      >
+        <label className="field-label">
+          项目名称
+          <input
+            autoFocus
+            required
+            maxLength={60}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+
+        <label className="field-label">目标画面风格</label>
+        <div className="pills">
+          {PROJECT_STYLES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={style === s ? 'selected' : ''}
+              onClick={() => setStyle(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
+        <label className="field-label">
+          创作输入 / 原始素材（可选）
+          <textarea
+            rows={4}
+            maxLength={4000}
+            placeholder={tool.placeholder}
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+          />
+        </label>
+
+        {saveError && (
+          <p className="form-error" role="alert">
+            {saveError}
+          </p>
+        )}
+
+        <div className="dialog-actions">
+          <button type="button" className="secondary" onClick={onClose}>
+            取消
+          </button>
+          <button type="submit" className="primary" disabled={submitting || !name.trim()}>
+            立即创建并进入
             <ArrowRight size={16} />
           </button>
         </div>

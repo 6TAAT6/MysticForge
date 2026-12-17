@@ -877,6 +877,176 @@ main { min-height: calc(100vh - 58px); }
 }
 .dream-split-card:hover .dream-split-link svg { transform: translate(2px, -2px); transition: transform 180ms var(--ease-spring); }
 
+/* =====================================================================
+   从 Agent 工具开始创作（8 大工具/Agent 暗玻璃冰青微光矩阵）
+   ===================================================================== */
+.agent-tools-section {
+  margin-bottom: 36px;
+}
+.agent-tools-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.agent-tools-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.agent-tools-title-wrap h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+.agent-tools-title-wrap span {
+  font-size: 12.5px;
+  color: rgba(244, 246, 250, 0.46);
+}
+.agent-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.agent-tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 138px;
+  padding: 16px 17px 15px;
+  border-radius: 16px;
+  text-align: left;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 70% at 15% 0%, rgba(56, 189, 248, 0.085), transparent 65%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.018) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 240ms var(--ease-spring), border-color 200ms ease, background 220ms ease, box-shadow 260ms ease;
+}
+.agent-tool-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124, 232, 255, 0.6), transparent);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.agent-tool-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.4);
+  background:
+    radial-gradient(ellipse 90% 80% at 16% 0%, rgba(56, 189, 248, 0.16), transparent 68%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(34, 211, 238, 0.035) 100%);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 26px rgba(34, 211, 238, 0.09);
+}
+.agent-tool-card:hover::before { opacity: 1; }
+.agent-tool-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.agent-tool-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--cyan-bright);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.11));
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+  transition: transform 240ms var(--ease-spring), background 200ms ease, border-color 200ms ease, box-shadow 220ms ease;
+}
+.agent-tool-card:hover .agent-tool-icon {
+  transform: translateY(-1px) scale(1.06);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(59, 130, 246, 0.2));
+  border-color: rgba(124, 232, 255, 0.48);
+  box-shadow: 0 6px 18px rgba(34, 211, 238, 0.22);
+}
+.agent-tool-pill {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(244, 246, 250, 0.66);
+  white-space: nowrap;
+}
+.agent-tool-pill.is-agent {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.22);
+  color: #bae6fd;
+}
+.agent-tool-copy { min-width: 0; }
+.agent-tool-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+.agent-tool-name-row strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+.agent-tool-arrow {
+  margin-left: auto;
+  color: rgba(244, 246, 250, 0.34);
+  opacity: 0;
+  transform: translate(-4px, 3px);
+  transition: opacity 180ms ease, transform 220ms var(--ease-spring), color 180ms ease;
+}
+.agent-tool-card:hover .agent-tool-arrow {
+  opacity: 1;
+  color: var(--cyan-bright);
+  transform: translate(0, 0);
+}
+.agent-tool-copy p {
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(244, 246, 250, 0.54);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agent-tool-modal-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: rgba(56, 189, 248, 0.075);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  margin-bottom: 6px;
+}
+.agent-tool-modal-hero p {
+  font-size: 12.5px;
+  color: var(--secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.agent-tool-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.agent-tool-modal-dest {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
 /* 底部电影大片画廊 */
 .dream-gallery-section { margin-top: 8px; }
 .dream-gallery-bar {
@@ -1856,6 +2026,7 @@ main { min-height: calc(100vh - 58px); }
    ===================================================================== */
 @media (max-width: 1120px) {
   .dream-featured { grid-template-columns: 1fr; }
+  .agent-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dream-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1889,6 +2060,9 @@ main { min-height: calc(100vh - 58px); }
   .dream-composer { padding: 14px; border-radius: 16px; }
   .dream-plus-tile { width: 44px; height: 48px; }
   .dream-split-grid { grid-template-columns: 1fr; }
+  .agent-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .agent-tool-card { min-height: 124px; padding: 13px 13px 12px; gap: 14px; }
+  .agent-tool-name-row strong { font-size: 13.5px; }
   .dream-gallery-grid { grid-template-columns: 1fr; }
   .listing-page, .project-detail { padding: 8px 14px 32px; }
   .toolbar-right { width: 100%; flex-wrap: wrap; }

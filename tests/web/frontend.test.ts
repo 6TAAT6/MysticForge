@@ -21,6 +21,13 @@ import {
 } from '../../src/model.ts';
 import { isNewServerBuild } from '../../src/lib/version-helpers.ts';
 import { advanceApiAuthEpoch, api, subscribeUnauthorized } from '../../src/lib/api.ts';
+import {
+  AGENT_TOOLS,
+  AUTH_SLIDES,
+  GALLERY_WORKS,
+  HERO_SPOTLIGHT_SLIDES,
+  SHOWCASE_CARDS,
+} from '../../src/config.ts';
 
 test('版本工具正确规范化、比较与判定兼容性', () => {
   assert.equal(normalizeVersion('v1.2.3-rc1'), '1.2.3');
@@ -210,5 +217,37 @@ test('行为回归：旧会话代次迟到的 401 不会误退当前新账号，
   } finally {
     unsubscribe();
     globalThis.fetch = originalFetch;
+  }
+});
+
+test('守卫检查：8 大 Agent 工具齐全且首页与登录页配置的静态图片均存在于 public/', () => {
+  const expectedTitles = [
+    'AI 视频生成',
+    'AI 分镜图',
+    '剧本拉片',
+    'Agent 自主创作',
+    '剧本评分',
+    '小说转剧本',
+    '剧本翻译',
+    '短剧质检',
+  ];
+  assert.deepEqual(
+    AGENT_TOOLS.map((t) => t.title),
+    expectedTitles,
+    '8 大 Agent 工具入口不可缺失或误改顺序',
+  );
+
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const configuredImages = [
+    ...HERO_SPOTLIGHT_SLIDES.map((x) => x.image),
+    ...SHOWCASE_CARDS.map((x) => x.image),
+    ...GALLERY_WORKS.map((x) => x.image),
+    ...AUTH_SLIDES.map((x) => x.image),
+    '/assets/mysticforge-logo.svg',
+  ];
+  for (const imgPath of new Set(configuredImages)) {
+    assert.ok(imgPath.startsWith('/assets/'), `图片路径应位于 /assets/ 下: ${imgPath}`);
+    const absPath = path.join(repoRoot, 'public', imgPath.slice(1));
+    assert.ok(fs.existsSync(absPath), `配置的静态视觉资源不存在: ${imgPath}`);
   }
 });
