@@ -5,7 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 // 仅匹配 Vite 带 8 位内容哈希的构建产物（允许 base64url 连字符），绝不匹配固定图片名或无关文本文件。
-const HASHED_BUNDLE = /^[^/]+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?)$/;
+const HASHED_BUNDLE = /^[^/]+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?|webp|png|jpg|jpeg|svg)$/;
 const ARCHIVE_INDEX_FILE = '.archive-index.json';
 
 function manifestHashedNames(sourceAssetsDir) {

@@ -104,7 +104,7 @@ const mimeTypes: Record<string, string> = {
   '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain; charset=utf-8',
 };
 
-const FALLBACK_HASHED_BUNDLE = /^[^/]+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?)$/;
+const FALLBACK_HASHED_BUNDLE = /^[^/]+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?|webp|png|jpg|jpeg|svg)$/;
 
 function isImmutableAsset(pathname: string, hashedSet: ReadonlySet<string> | null, fromArchive: boolean): boolean {
   if (!pathname.startsWith('/assets/')) return false;

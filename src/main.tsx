@@ -88,6 +88,7 @@ import {
   projectKindLabel,
 } from './model';
 import { AuthModal } from './components/AuthModal';
+import { BRAND_LOGO_DATA_URL } from './assets/brandLogo';
 import type { EmergencyDraftSaveOutcome } from './components/CanvasStudio';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
@@ -113,8 +114,18 @@ function broadcastAuthChange(userId: string | null): void {
   }
 }
 
-function BrandLogo({ size = 28 }: { size?: number }) {
-  return <img aria-hidden="true" className="brand-logo-img" src="/assets/mysticforge-logo.svg" width={size} height={size} alt="" />;
+function BrandLogo({ size = 30 }: { size?: number }) {
+  return (
+    <img
+      aria-hidden="true"
+      className="brand-logo-img"
+      src={BRAND_LOGO_DATA_URL}
+      width={size}
+      height={size}
+      decoding="sync"
+      alt=""
+    />
+  );
 }
 
 function Badge({ children = 'New', tone = 'cyan' }: { children?: ReactNode; tone?: 'cyan' | 'warm' }) {
@@ -1174,7 +1185,7 @@ export function AppShell() {
       )}
       <aside ref={sidebarRef} className={`sidebar ${sidebar ? 'open' : ''}`}>
         <button type="button" className="brand" onClick={() => navigate('/')}>
-          <BrandLogo size={28} />
+          <BrandLogo size={30} />
           <span>{APP_NAME}</span>
         </button>
 

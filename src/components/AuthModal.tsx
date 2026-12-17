@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Info, Loader2, Lock, Smartphone, X } from 'lucide-react';
 import { WELCOME_CREDITS, type UserProfile } from '../../shared/types';
 import { AUTH_SLIDES } from '../config';
+import { BRAND_LOGO_DATA_URL } from '../assets/brandLogo';
 import { api, ApiError } from '../lib/api';
 
 export interface AuthModalProps {
@@ -201,7 +202,7 @@ export function AuthModal({ smsEnabled = false, onClose, onSuccess }: AuthModalP
           </button>
 
           <div className="auth-brand-head">
-            <img src="/assets/mysticforge-logo.svg" alt="" width={32} height={32} />
+            <img src={BRAND_LOGO_DATA_URL} alt="" width={44} height={44} decoding="sync" />
             <h1 id="auth-modal-heading">欢迎来到玄机万构</h1>
             <p className="auth-welcome-chip">新用户首次注册即赠 {WELCOME_CREDITS} 创作积分</p>
           </div>

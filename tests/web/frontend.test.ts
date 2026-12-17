@@ -28,6 +28,7 @@ import {
   HERO_SPOTLIGHT_SLIDES,
   SHOWCASE_CARDS,
 } from '../../src/config.ts';
+import { BRAND_LOGO_DATA_URL } from '../../src/assets/brandLogo.ts';
 
 test('版本工具正确规范化、比较与判定兼容性', () => {
   assert.equal(normalizeVersion('v1.2.3-rc1'), '1.2.3');
@@ -220,7 +221,7 @@ test('行为回归：旧会话代次迟到的 401 不会误退当前新账号，
   }
 });
 
-test('守卫检查：8 大 Agent 工具齐全且首页与登录页配置的静态图片均存在于 public/', () => {
+test('守卫检查：8 大 Agent 工具齐全，内联品牌图标有效，且所有首页与登录页视觉资源均存在于仓库', () => {
   const expectedTitles = [
     'AI 视频生成',
     'AI 分镜图',
@@ -237,17 +238,24 @@ test('守卫检查：8 大 Agent 工具齐全且首页与登录页配置的静�
     '8 大 Agent 工具入口不可缺失或误改顺序',
   );
 
+  assert.match(BRAND_LOGO_DATA_URL, /^data:image\/webp;base64,/, '品牌图标必须使用内联 WebP 以保证首帧零延迟渲染');
+
   const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  assert.ok(fs.existsSync(path.join(repoRoot, 'src/assets/mysticforge-logo.png')), '浏览器标签页 PNG 图标缺失');
   const configuredImages = [
     ...HERO_SPOTLIGHT_SLIDES.map((x) => x.image),
     ...SHOWCASE_CARDS.map((x) => x.image),
     ...GALLERY_WORKS.map((x) => x.image),
     ...AUTH_SLIDES.map((x) => x.image),
-    '/assets/mysticforge-logo.svg',
   ];
   for (const imgPath of new Set(configuredImages)) {
-    assert.ok(imgPath.startsWith('/assets/'), `图片路径应位于 /assets/ 下: ${imgPath}`);
-    const absPath = path.join(repoRoot, 'public', imgPath.slice(1));
-    assert.ok(fs.existsSync(absPath), `配置的静态视觉资源不存在: ${imgPath}`);
+    if (imgPath.startsWith('file://')) {
+      const absPath = fileURLToPath(imgPath);
+      assert.ok(fs.existsSync(absPath), `配置的打包静态视觉资源不存在: ${absPath}`);
+    } else {
+      assert.ok(imgPath.startsWith('/assets/'), `图片路径应位于 /assets/ 下: ${imgPath}`);
+      const absPath = path.join(repoRoot, 'public', imgPath.slice(1));
+      assert.ok(fs.existsSync(absPath), `配置的静态视觉资源不存在: ${imgPath}`);
+    }
   }
 });
