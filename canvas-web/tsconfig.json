@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@tapcanvas-schemas/*": ["./schemas/*"],
+      "@tapcanvas/agent-observability": ["./schemas/agent-observability/index.d.ts"],
+      "@tapcanvas/canvas-plan-protocol": ["./schemas/canvas-plan-protocol/index.ts"],
+      "@tapcanvas/codex-task-protocol": ["./schemas/codex-task-protocol/index.ts"],
+      "@tapcanvas/chapter-canvas-intents": ["./schemas/chapter-canvas-intents/index.ts"],
+      "@tapcanvas/canvas-edge-semantics": ["./schemas/canvas-edge-semantics/index.ts"],
+      "@tapcanvas/character-bible-protocol": ["./schemas/character-bible-protocol/index.ts"],
+      "@tapcanvas/flow-anchor-bindings": ["./contracts/flow.anchor-bindings.ts"],
+      "@tapcanvas/script-structure-protocol": ["./schemas/script-structure-protocol/index.ts"],
+      "@tapcanvas/shot-table-protocol": ["./schemas/shot-table-protocol/index.ts"],
+      "@tapcanvas/video-orchestrator-protocol": ["./schemas/video-orchestrator-protocol/index.ts"],
+      "@tapcanvas/workflow-kernel-protocol": ["./schemas/workflow-kernel-protocol/index.ts"],
+      "@tapcanvas/project-directory-protocol": ["./contracts/project-directory.contract.ts"],
+      "@tapcanvas/storyboard-director-protocol": ["./schemas/storyboard-director-protocol/index.ts"],
+      "@tapcanvas/storyboard-selection-protocol": ["./schemas/storyboard-selection-protocol/index.ts"],
+      "@tapcanvas/storyboard-adventure-protocol": ["./schemas/storyboard-adventure-protocol/index.ts"],
+      "@tapcanvas/image-prompt-spec": ["./schemas/image-prompt-spec/index.js"],
+      "@tapcanvas/image-view-controls": ["./schemas/image-view-controls/index.mjs"],
+      "@tapcanvas/image-operation-protocol": ["./schemas/image-operation-protocol/index.ts"]
+    }
+  },
+  "include": ["src", "contracts", "schemas"]
+}

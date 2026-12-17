@@ -1,0 +1,294 @@
+/* 玄机万构（MysticForge）× TapCanvas 视觉统一覆盖层
+ * - 移除强制 SVG 指针覆盖，恢复原生流畅光标
+ * - 统一黑曜石底色 (#0b0d11) + 冰青高亮 (#38bdf8) + 深色毛玻璃控件
+ * - 左侧竖向悬浮工具栏 + 顶部轻量化项目与保存控制条
+ */
+
+:root,
+:root[data-mantine-color-scheme="dark"] {
+  --tc-global-cursor: auto !important;
+  --tc-color-app-bg: #0b0d11;
+  --tc-color-app-bg-strong: #07090d;
+  --tc-color-surface: #11151d;
+  --tc-color-surface-raised: #161b26;
+  --tc-color-surface-subtle: #1b2230;
+  --tc-color-border-subtle: rgba(148, 163, 184, 0.14);
+  --tc-color-border-strong: rgba(56, 189, 248, 0.34);
+  --tc-color-text-primary: #f1f5f9;
+  --tc-color-text-secondary: #94a3b8;
+  --tc-color-text-tertiary: #64748b;
+  --tc-color-accent-blue: #38bdf8;
+  --tc-color-accent-cyan: #22d3ee;
+  --tc-snap-outline: rgba(56, 189, 248, 0.72);
+  --tc-snap-shadow: 0 0 0 2px rgba(56, 189, 248, 0.78), 0 0 24px rgba(56, 189, 248, 0.28);
+  --handle-color-image: #38bdf8;
+  --handle-color-video: #818cf8;
+  --handle-color-audio: #34d399;
+  --handle-color-any: #7dd3fc;
+  --handle-surface: rgba(11, 13, 17, 0.94);
+  --handle-border: rgba(56, 189, 248, 0.65);
+  --mantine-color-body: #0b0d11;
+}
+
+html,
+body,
+#root,
+.app-shell-main,
+.app-shell-main-box,
+.tc-canvas,
+.react-flow {
+  background-color: #0b0d11 !important;
+  cursor: auto;
+}
+
+:where(button, [role="button"], a) {
+  cursor: pointer !important;
+}
+
+/* 顶部悬浮轻量化工具条（不遮挡画布，零双层顶栏观感） */
+.mc-topbar-overlay {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.mc-topbar-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(15, 19, 27, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.mc-project-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.mc-project-trigger:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #f8fafc;
+}
+
+.mc-save-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mc-save-dot[data-state="dirty"] {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.mc-save-dot[data-state="saved"] {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.mc-save-dot__led {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* 左侧竖向悬浮工具栏（复刻参考图灵动视觉） */
+.mc-floating-dock {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 300;
+}
+
+.mc-floating-dock__card {
+  padding: 7px 6px !important;
+  border-radius: 16px !important;
+  background: rgba(15, 19, 27, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mc-floating-dock__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-dock-divider {
+  width: 22px;
+  height: 1px;
+  margin: 2px 0;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.mc-dock-btn {
+  color: #cbd5e1 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease !important;
+}
+
+.mc-dock-btn:hover {
+  color: #f8fafc !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+.mc-dock-btn[data-active="true"] {
+  color: #38bdf8 !important;
+  background: rgba(56, 189, 248, 0.16) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.18) !important;
+}
+
+.mc-dock-btn--primary {
+  color: #f8fafc !important;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(34, 211, 238, 0.14)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.44) !important;
+}
+
+.mc-dock-btn--primary:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(34, 211, 238, 0.22)) !important;
+  border-color: rgba(56, 189, 248, 0.68) !important;
+  transform: translateY(-1px);
+}
+
+/* 空画布居中引导（零外链图片，支持直接双击空白处新建节点） */
+.mc-empty-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mc-empty-overlay__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px 28px;
+  pointer-events: none;
+}
+
+.mc-empty-overlay__title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(241, 245, 249, 0.9);
+}
+
+.mc-empty-overlay__subtitle {
+  font-size: 13px;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.mc-empty-overlay__quick-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.mc-empty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(17, 21, 29, 0.84);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 140ms ease;
+  backdrop-filter: blur(12px);
+}
+
+.mc-empty-pill:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+  transform: translateY(-1px);
+}
+
+/* React Flow 选中高亮与连线采用玄机万构冰青强调色 */
+.react-flow__node.selected > * {
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.72), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #38bdf8 !important;
+}
+
+/* 顶部按钮轻度冰青强调 */
+.mc-topbar-pill .app-save-button {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8) !important;
+  color: #06121d !important;
+  font-weight: 600 !important;
+  border: none !important;
+}
+
+.mc-topbar-pill .app-save-button:disabled {
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: rgba(148, 163, 184, 0.56) !important;
+}
+
+.mc-topbar-pill .app-tidy-button {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: #e2e8f0 !important;
+}
+
+.mc-topbar-pill .app-tidy-button:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+}
+
+/* 底部控制条融入黑曜石毛玻璃 */
+.tc-canvas-bottom-controls {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}

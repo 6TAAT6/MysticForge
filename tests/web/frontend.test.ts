@@ -26,6 +26,7 @@ import {
   AUTH_SLIDES,
   GALLERY_WORKS,
   HERO_SPOTLIGHT_SLIDES,
+  SCRIPT_AGENT_TOOLS,
   SHOWCASE_CARDS,
 } from '../../src/config.ts';
 import { BRAND_LOGO_DATA_URL } from '../../src/assets/brandLogo.ts';
@@ -176,10 +177,10 @@ test('防回归守卫：热更新保护、错误边界、画布重挂载键与�
   const creditsSrc = fs.readFileSync(path.join(repoRoot, 'src/components/CreditsModal.tsx'), 'utf8');
 
   assert.match(mainSrc, /<RouteErrorBoundary/, '懒加载工作区必须包裹 RouteErrorBoundary 防止白屏');
-  assert.match(mainSrc, /<CanvasStudio[\s\S]*key=\{`\$\{user\.id\}:\$\{canvasRouteKey\}`\}/, '画布必须按账号与视图重建防串号');
+  assert.match(mainSrc, /<CanvasStudio[\s\S]*key=\{user\.id\}/, '画布必须按账号重建防串号且同账号内保活');
   assert.match(canvasSrc, /event\.origin !== window\.location\.origin/, '画布跨窗口消息必须严格校验同源');
   assert.match(canvasSrc, /registerBeforeUpdateHook/, '画布壳必须接入热更新保护钩子防中断生成');
-  assert.match(mainSrc, /clearCanvasBrowserState\(\)/, '退出与换号必须清理画布浏览器残留状态');
+  assert.match(mainSrc, /clearCanvasBrowserState\(/, '退出与换号必须清理画布浏览器残留状态');
   assert.match(mainSrc, /sessionStorage\.getItem\(key\)\s*===\s*serialized/, '备忘应急草稿必须回读校验');
   assert.match(barSrc, /onClick=\{dismissBanner\}/, '所有更新提示均必须保留「稍后」按钮');
   assert.match(creditsSrc, /parseStrictCreditDelta/, '管理员调账必须使用严格整数校验');
@@ -276,4 +277,156 @@ test('守卫检查：已移除左侧边栏，顶部居中四工具为「剧本�
   );
   assert.doesNotMatch(canvasSrc, /<header\b/, '内嵌画布容器不得渲染第二条重复顶栏');
   assert.doesNotMatch(canvasSrc, /Agent工作流/, '内嵌画布容器不得再叠加旧五栏子页签');
+});
+
+test('守卫检查：内置画布已深度切换为 MIT TapCanvas，禁用第三方门禁与 PWA，且退出清理全量覆盖', () => {
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const canvasStudioSrc = fs.readFileSync(path.join(repoRoot, 'src/components/CanvasStudio.tsx'), 'utf8');
+  const sessionSrc = fs.readFileSync(path.join(repoRoot, 'src/lib/canvas-session.ts'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
+  const tapMainSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/main.tsx'), 'utf8');
+  const tapViteSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/vite.config.ts'), 'utf8');
+  const tapLicense = fs.readFileSync(path.join(repoRoot, 'canvas-web/LICENSE'), 'utf8');
+
+  assert.match(canvasStudioSrc, /canvas:\s*'\/tap-canvas\/'/, '画布入口必须指向内置 /tap-canvas/');
+  assert.match(canvasStudioSrc, /mystic:save-done/, '热更新前必须等待画布保存回执以防丢稿');
+  assert.match(sessionSrc, /'tap_user'/, '退出或换号必须清理 tap_user 本地状态');
+  assert.match(sessionSrc, /'tapcanvas_'/, '退出或换号必须清理 tapcanvas_ 本地状态');
+  assert.match(mainSrc, /<AdminModelSettingsModal/, '管理员模型接口设置必须使用玄机万构原生弹窗');
+  assert.doesNotMatch(tapMainSrc, /NewApiSetupGate|UpdateBanner|RouteEntrypoint/, '内置画布入口不得启用第三方门禁、重复更新条或门户路由');
+  assert.doesNotMatch(tapViteSrc, /VitePWA|VITE_GITHUB_CLIENT_ID/, '内置画布构建配置不得启用 PWA 或 GitHub 登录强校验');
+  assert.match(tapLicense, /MIT License/, '必须保留 TapCanvas 上游 MIT 许可证声明');
+});
+
+test('守卫检查：剧本智能体只保留纯剧本能力（剧本拉片 / 剧本评分 / 小说转剧本 / 剧本翻译），不含视频、分镜图、质检及画布媒资页签', () => {
+  assert.deepEqual(
+    SCRIPT_AGENT_TOOLS.map((t) => t.title),
+    ['剧本拉片', '剧本评分', '小说转剧本', '剧本翻译'],
+    '剧本智能体必须仅保留纯剧本相关工具',
+  );
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
+  const scriptBlockStart = mainSrc.indexOf('{isScriptRoute && (');
+  const scriptBlockEnd = mainSrc.indexOf('{user && selectedProject && (', scriptBlockStart);
+  assert.ok(scriptBlockStart > 0 && scriptBlockEnd > scriptBlockStart, '应能定位剧本智能体渲染区块');
+  const scriptBlock = mainSrc.slice(scriptBlockStart, scriptBlockEnd);
+  assert.match(scriptBlock, /SCRIPT_AGENT_TOOLS\.map/, '剧本智能体必须只渲染 SCRIPT_AGENT_TOOLS');
+  assert.doesNotMatch(scriptBlock, /\bAGENT_TOOLS\.map|['"]画布['"]|['"]媒资['"]|质检/, '剧本智能体区块不得混入非剧本工具、质检或画布/媒资页签');
+});
+
+test('防回归守卫：画布持久化保留本站相对媒体与待生成节点、严格刷盘不伪成功、跨账号不重放且零第三方外链与零拷贝契约', () => {
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const canvasStudioSrc = fs.readFileSync(path.join(repoRoot, 'src/components/CanvasStudio.tsx'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
+  const sessionSrc = fs.readFileSync(path.join(repoRoot, 'src/lib/canvas-session.ts'), 'utf8');
+  const tapAppSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/App.tsx'), 'utf8');
+  const tapSerialSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/canvas/utils/serialization.ts'), 'utf8');
+  const tapRefreshSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/auth/authSessionRefresh.ts'), 'utf8');
+  const tap401Src = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/auth/fetch401Interceptor.ts'), 'utf8');
+  const tapApiSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/src/api/server.ts'), 'utf8');
+  const tapViteSrc = fs.readFileSync(path.join(repoRoot, 'canvas-web/vite.config.ts'), 'utf8');
+
+  // B02: 相对路径媒体与新建节点必须可持久化，且清空画布后允许保存空数组
+  assert.match(tapSerialSrc, /\/api\/tapcanvas\/media\//, '画布序列化必须识别本站 /api/tapcanvas/media/ 相对地址');
+  assert.match(tapAppSrc, /canvasMutationRevisionRef/, '画布必须追踪用户编辑代次以支持保存清空后的空画布');
+
+  // B03/B04/B16: 严格校验消息来源窗口、追踪 pendingUploads、刷新/登出前刷盘、保存失败绝不放行
+  assert.match(canvasStudioSrc, /el\.contentWindow === event\.source/, '必须绑定具体已挂载 iframe 的 contentWindow 防止串态');
+  assert.match(canvasStudioSrc, /pendingUploads/, '必须追踪画布文件上传进度防止热更新中断上传');
+  assert.match(canvasStudioSrc, /mystic:open-project/, '主工作台切项目必须通过同源消息通知保活画布而不重建 iframe');
+  assert.match(canvasStudioSrc, /mystic:models-updated/, '管理员修改模型配置后必须通知画布失效目录缓存');
+  assert.match(mainSrc, /canvasFlushRef\.current/, '退出与手动重载前必须调用画布刷盘保护');
+  assert.match(mainSrc, /canvasSettingsMatch\?\.\[1\] === 'api'/, '旧模型接口设置路由必须收敛至玄机万构原生管理员弹窗');
+
+  // B06: 清理 tapcanvas. 点号前缀、401 刷新换号阻断重放、独立页签同步账号切换
+  assert.match(sessionSrc, /'tapcanvas\.'/, '退出与换号必须清理 tapcanvas. 点号前缀本地缓存');
+  assert.match(tapRefreshSrc, /account_changed/, '401 刷新检测到账号切换必须返回 account_changed 阻断重放');
+  assert.match(tap401Src, /requestUserSub/, '401 拦截器必须绑定请求发起时的用户身份防止换号重放');
+  assert.match(tapAppSrc, /mysticforge_auth_sync/, '独立打开的画布页签必须监听账号切换广播');
+
+  // B09: 前端不得存在 504 自动补发 /public/draw 导致重复扣费
+  assert.doesNotMatch(tapApiSrc, /runPublicDraw.*fallback|retry.*public\/draw/i, '前端不得对 504 补发 /public/draw 造成重复扣费');
+  assert.match(tapApiSrc, /X-Idempotency-Key/, '前端生图/生视频任务必须附带幂等键');
+
+  // B17: 禁止保留上游 hono-api 原始投影契约副本，打包产物必须分发 LICENSE 与 assets-manifest.json
+  assert.equal(
+    fs.existsSync(path.join(repoRoot, 'canvas-web/contracts/flow.managed-projections.ts')),
+    false,
+    '不得保留来自 hono-api 的未引用合约副本',
+  );
+  assert.match(tapViteSrc, /assets-manifest\.json/, '画布打包必须生成 assets-manifest.json 供精确缓存与归档');
+  assert.match(tapViteSrc, /copyFileSync\(licenseSrc/, '画布打包必须复制 MIT LICENSE 到产物目录');
+
+  // B18: canvas-web 源码内禁止任何硬编码外部未报备 CDN / 图床外链
+  const forbiddenUrls = /file\.beqlee\.icu|cdn\.jsdelivr\.net|storage\.googleapis\.com|neospark\.cn/i;
+  const walkCanvasSrc = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkCanvasSrc(full);
+      else if (/\.(ts|tsx|js|mjs|css|html|json)$/.test(entry.name)) {
+        const text = fs.readFileSync(full, 'utf8');
+        assert.doesNotMatch(text, forbiddenUrls, `${path.relative(repoRoot, full)} 含禁止的第三方外链`);
+      }
+    }
+  };
+  walkCanvasSrc(path.join(repoRoot, 'canvas-web/src'));
+  const builtCanvasAssets = path.join(repoRoot, 'dist/tap-canvas/assets');
+  if (fs.existsSync(builtCanvasAssets)) {
+    walkCanvasSrc(builtCanvasAssets);
+  }
+});
+
+test('第 2 轮复审防回归守卫：会话代次隔离、严格布尔回执、401 同账号保稿、同名模型去重、原地移动与零 404 图标', () => {
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const read = (rel: string) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+
+  const canvasStudio = read('src/components/CanvasStudio.tsx');
+  const mainTsx = read('src/main.tsx');
+  const canvasSession = read('src/lib/canvas-session.ts');
+  const authStore = read('canvas-web/src/auth/store.ts');
+  const authRefresh = read('canvas-web/src/auth/authSessionRefresh.ts');
+  const fetch401 = read('canvas-web/src/auth/fetch401Interceptor.ts');
+  const tapApp = read('canvas-web/src/App.tsx');
+  const tapApi = read('canvas-web/src/api/server.ts');
+  const modelOpts = read('canvas-web/src/config/useModelOptions.ts');
+  const cameraContract = read('canvas-web/src/canvas/nodes/taskNode/cameraControlContract.ts');
+  const historyPanel = read('canvas-web/src/ui/HistoryPanel.tsx');
+  const libEditor = read('canvas-web/src/flows/LibraryEditor.tsx');
+  const matPanel = read('canvas-web/src/ui/MaterialLibraryPanel.tsx');
+  const nodeRefs = read('canvas-web/src/runner/nodeReferenceInputs.ts');
+
+  // B06: 会话代次隔离，废弃迟到旧账号刷新
+  assert.match(authStore, /getAuthSessionEpoch/, 'auth store 必须维护单调会话代次');
+  assert.match(authRefresh, /refreshInFlightByKey/, '刷新并发去重必须按代次与账号隔离');
+  assert.match(fetch401, /requestEpoch !== getAuthSessionEpoch\(\)/, '401 拦截器必须核对会话代次阻断跨号重放');
+  assert.match(tapApp, /invalidatePendingSessionRefreshes\(\)/, '换号广播必须同步废弃在途旧刷新');
+
+  // B03 & B04: 严格布尔判真、父窗口校验、内联付费请求计数、切项目失败回退与 401 同账号保稿
+  assert.match(canvasStudio, /ok:\s*data\.ok === true/, '父层回执必须严格判真，禁止 Boolean("false") 误放行');
+  assert.match(canvasStudio, /mystic:open-project-result/, '切项目必须等待子层确认回执，失败回退父路由');
+  assert.match(tapApp, /event\.source !== window\.parent/, '子层消息处理必须校验直接父窗口');
+  assert.match(tapApp, /subscribeActiveInlinePaidRequests/, '子层忙碌判断必须纳入内联同步付费文本请求');
+  assert.match(tapApp, /ensureSafeToLeaveCanvas/, '切项目与新建画布必须共用统一离开检查');
+  assert.match(tapApp, /__MYSTIC_SAVE_EMERGENCY_DRAFT__/, '画布必须暴露同步 401 应急保稿钩子');
+  assert.match(canvasSession, /preserveDraftForUserId/, '401 仅保留当前失效账号草稿，换号立即清除');
+  assert.match(mainTsx, /onProjectSwitchRejected/, '主壳必须处理画布切项目拒绝回退');
+
+  // B05: 回滚前刷盘 + 工作流库独立版本号
+  assert.match(historyPanel, /silentSave\(\)/, '回滚前必须串行刷盘脏修改');
+  assert.match(libEditor, /expectedRevision:\s*currentRevision/, '工作流库更新必须传该流独立 revision');
+
+  // B16 & B08 & B10 & B11 & B14 & B18
+  assert.match(modelOpts, /const value = modelKey \|\| alias/, '模型选项必须按唯一 requestModelKey 去重');
+  assert.match(modelOpts, /requestGeneration === catalogGeneration/, '模型目录缓存写入必须过滤过期响应');
+  assert.match(tapApi, /export async function agentsChat[\s\S]*x-public-api-key[\s\S]*emitTaskCreditsUpdate/, 'agentsChat 必须透传自备密钥并同步余额');
+  assert.match(tapApi, /export async function llmChat[\s\S]*x-public-api-key[\s\S]*emitTaskCreditsUpdate/, 'llmChat 必须透传自备密钥并同步余额');
+  assert.match(nodeRefs, /api\\\/tapcanvas\\\/media\\\/|\/api\/tapcanvas\/media\//, '前端参考图提取必须识别本站相对媒体地址');
+  const moveStart = matPanel.indexOf('const handleMove =');
+  const moveEnd = matPanel.indexOf('const handleCopy =', moveStart);
+  assert.ok(moveStart > 0 && moveEnd > moveStart, '应能定位 handleMove 实现');
+  const moveBlock = matPanel.slice(moveStart, moveEnd);
+  assert.match(moveBlock, /updateMaterialAsset\(asset\.id,\s*\{\s*kind:\s*targetKind\s*\}\)/, '素材移动必须调用 updateMaterialAsset 原地更新分类');
+  assert.doesNotMatch(moveBlock, /deleteMaterialAsset/, '素材移动不得删除原媒体破坏画布引用');
+  assert.match(cameraContract, /ICON_BASE \? `\$\{ICON_BASE\}\$\{path\}` : ''/, '空图床基址下不得拼接 /camera/ 等 404 根路径图标');
 });

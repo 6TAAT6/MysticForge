@@ -312,4 +312,91 @@ export const api = {
       { method: 'DELETE' },
     );
   },
+
+  listAdminAiProviders(): Promise<{
+    providers: Array<{
+      id: string;
+      name: string;
+      protocol: 'openai';
+      baseUrl: string;
+      hasApiKey: boolean;
+      maskedApiKey: string;
+      enabled: boolean;
+      updatedAt: string;
+    }>;
+    models: Array<{
+      id: number;
+      providerId: string;
+      modelName: string;
+      requestModelKey: string;
+      displayLabel: string;
+      kind: 'text' | 'image' | 'video';
+      creditCost: number;
+      enabled: boolean;
+      updatedAt: string;
+    }>;
+  }> {
+    return requestJson('/api/tapcanvas/admin/providers', { method: 'GET' });
+  },
+
+  upsertAdminAiProvider(payload: {
+    id?: string;
+    name: string;
+    protocol: 'openai';
+    baseUrl: string;
+    apiKey?: string;
+    enabled?: boolean;
+  }): Promise<{
+    id: string;
+    name: string;
+    protocol: 'openai';
+    baseUrl: string;
+    hasApiKey: boolean;
+    maskedApiKey: string;
+    enabled: boolean;
+    updatedAt: string;
+  }> {
+    return requestJson('/api/tapcanvas/admin/providers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteAdminAiProvider(id: string): Promise<{ ok: boolean }> {
+    return requestJson(`/api/tapcanvas/admin/providers/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  upsertAdminAiModel(payload: {
+    id?: number;
+    providerId: string;
+    modelName: string;
+    requestModelKey?: string;
+    displayLabel: string;
+    kind: 'text' | 'image' | 'video';
+    creditCost?: number;
+    enabled?: boolean;
+  }): Promise<{
+    id: number;
+    providerId: string;
+    modelName: string;
+    requestModelKey: string;
+    displayLabel: string;
+    kind: 'text' | 'image' | 'video';
+    creditCost: number;
+    enabled: boolean;
+    updatedAt: string;
+  }> {
+    return requestJson('/api/tapcanvas/admin/models', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteAdminAiModel(id: number): Promise<{ ok: boolean }> {
+    return requestJson(`/api/tapcanvas/admin/models/${encodeURIComponent(String(id))}`, {
+      method: 'DELETE',
+    });
+  },
 };

@@ -47,9 +47,21 @@ function emitVersionManifestPlugin(manifest: {
   minCompatibleVersion: string;
   releaseNotes: string;
 }): Plugin {
+  let resolvedOutDir = path.resolve(__dirname, 'dist');
   return {
     name: 'mysticforge-version-manifest',
     apply: 'build',
+    configResolved(config) {
+      resolvedOutDir = path.resolve(config.root, config.build.outDir);
+    },
+    buildStart() {
+      // 清空本次解析出的目标输出目录旧产物但保留 tap-canvas 子目录，防止单独执行 build:web 误删内置画布构建产物
+      if (!fs.existsSync(resolvedOutDir)) return;
+      for (const entry of fs.readdirSync(resolvedOutDir)) {
+        if (entry === 'tap-canvas') continue;
+        fs.rmSync(path.join(resolvedOutDir, entry), { recursive: true, force: true });
+      }
+    },
     writeBundle(options, bundle) {
       const outDir = options.dir ? path.resolve(options.dir) : path.resolve(__dirname, 'dist');
       const hashedAssets = Object.keys(bundle)
@@ -104,10 +116,15 @@ export default defineConfig(({ command }) => {
           changeOrigin: false,
           ws: true,
         },
+        '/tap-canvas': {
+          target: `http://127.0.0.1:${process.env.MYSTIC_API_PORT || '18176'}`,
+          changeOrigin: false,
+        },
       },
     },
     build: {
       outDir: 'dist',
+      emptyOutDir: false,
       sourcemap: false,
       rollupOptions: {
         output: {

@@ -183,7 +183,7 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
   {
     id: 'script-breakdown',
     title: '剧本拉片',
-    description: '从视频逐帧还原台词与分镜结构',
+    description: '拆解参考影片的台词、钩子与剧本结构',
     tag: 'Agent',
     badge: 'New',
     icon: 'breakdown',
@@ -255,6 +255,18 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     canvasSeedTitle: '成片质检核查',
   },
 ];
+
+/** 「剧本智能体」专属纯剧本工具集合（剔除视频、分镜图、通用编排与成片质检） */
+const SCRIPT_ONLY_TOOL_IDS = new Set([
+  'script-breakdown',
+  'script-scoring',
+  'novel-to-script',
+  'script-translate',
+]);
+
+export const SCRIPT_AGENT_TOOLS: readonly AgentToolItem[] = AGENT_TOOLS.filter((tool) =>
+  SCRIPT_ONLY_TOOL_IDS.has(tool.id),
+);
 
 export const QUICK_PROMPTS: readonly QuickPromptItem[] = [
   {

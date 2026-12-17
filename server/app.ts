@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -9,6 +9,7 @@ import { checkOrigin, getSessionUser, handleAuth, requirePhone } from './auth.ts
 import { adminAdjustCredits, getCreditsOverview, listAdminUsers, performDailyCheckin } from './credits.ts';
 import { AppError, openDatabase, type DatabaseOptions } from './db.ts';
 import { Drain } from './drain.ts';
+import { createTapCanvas } from './tapcanvas.ts';
 import { readVersion, safeFile } from './version.ts';
 import { handleWorkspace } from './workspace.ts';
 
@@ -16,6 +17,7 @@ interface AppOptions extends DatabaseOptions {
   webDistDir?: string;
   archivedAssetsDir?: string;
   internalSecret?: string;
+  upstreamFetch?: typeof fetch;
 }
 
 function secretMatched(provided: unknown, expected: string): boolean {
@@ -131,21 +133,46 @@ function isImmutableAsset(pathname: string, hashedSet: ReadonlySet<string> | nul
   return FALLBACK_HASHED_BUNDLE.test(rel);
 }
 
+function readTapCanvasHashedAssets(webDistDir: string): ReadonlySet<string> | null {
+  const manifestPath = path.join(webDistDir, 'tap-canvas', 'assets-manifest.json');
+  if (!existsSync(manifestPath)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8')) as { hashedAssets?: unknown };
+    if (Array.isArray(parsed.hashedAssets)) {
+      return new Set(parsed.hashedAssets.filter((item): item is string => typeof item === 'string' && !item.includes('/')));
+    }
+  } catch {
+    // 忽略损坏清单，回退哈希正则
+  }
+  return null;
+}
+
 async function serveWeb(
   req: IncomingMessage, res: ServerResponse, pathname: string, drain: Drain,
-  webDistDir: string, archivedAssetsDir: string, hashedSet: ReadonlySet<string> | null,
+  webDistDir: string, archivedAssetsDir: string,
+  hashedSet: ReadonlySet<string> | null,
+  tapCanvasHashedSet: ReadonlySet<string> | null,
 ) {
   if (req.method !== 'GET' && req.method !== 'HEAD') throw new AppError(405, '不支持该操作');
-  const asset = pathname.startsWith('/assets/');
+  const canvas = pathname === '/tap-canvas' || pathname.startsWith('/tap-canvas/');
+  const canvasAsset = pathname.startsWith('/tap-canvas/assets/');
+  const asset = canvasAsset || pathname.startsWith('/assets/');
   let fromArchive = false;
   let file = safeFile(webDistDir, pathname.slice(1));
   if (!file && asset) {
-    file = safeFile(archivedAssetsDir, pathname.slice('/assets/'.length));
+    file = canvasAsset
+      ? safeFile(archivedAssetsDir, pathname.slice(1)) ??
+        safeFile(archivedAssetsDir, 'tap-canvas/' + pathname.slice('/tap-canvas/assets/'.length))
+      : safeFile(archivedAssetsDir, pathname.slice('/assets/'.length));
     fromArchive = Boolean(file);
   }
-  if (!file && !asset && !path.extname(pathname)) file = safeFile(webDistDir, 'index.html');
+  if (!file && !asset && !path.extname(pathname)) {
+    file = safeFile(webDistDir, canvas ? 'tap-canvas/index.html' : 'index.html');
+  }
   if (!file) throw new AppError(404, '文件不存在');
-  const immutable = isImmutableAsset(pathname, hashedSet, fromArchive);
+  const immutable = canvasAsset
+    ? isImmutableAsset('/assets/' + pathname.slice('/tap-canvas/assets/'.length), tapCanvasHashedSet, fromArchive)
+    : isImmutableAsset(pathname, hashedSet, fromArchive);
   res.setHeader('Cache-Control', immutable ? 'public, max-age=31536000, immutable' : 'no-cache, no-store, must-revalidate');
   res.setHeader('Content-Type', mimeTypes[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
   res.setHeader('Content-Length', statSync(file).size);
@@ -176,8 +203,10 @@ export function createAppServer(options: AppOptions = {}) {
   const internalSecret = options.internalSecret ?? (process.env.MYSTIC_CANVAS_BRIDGE_SECRET || '');
   const version = readVersion(webDistDir);
   const hashedSet = version.hashedAssets ? new Set(version.hashedAssets) : null;
+  const tapCanvasHashedSet = readTapCanvasHashedAssets(webDistDir);
   const db = openDatabase({ dataDir, dbPath: options.dbPath });
   const drain = new Drain();
+  const tapCanvas = createTapCanvas(db, dataDir, options.upstreamFetch);
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -198,16 +227,40 @@ export function createAppServer(options: AppOptions = {}) {
       if (raw.startsWith('/api/')) apiHeaders();
       const pathname = decodePath(raw);
       const isApi = pathname === '/api' || pathname.startsWith('/api/');
+      const canvasApi = pathname === '/api/tapcanvas' || pathname.startsWith('/api/tapcanvas/');
+      const canvasUser = canvasApi ? getSessionUser(db, req) : null;
+      if (pathname === '/tap-canvas' || pathname.startsWith('/tap-canvas/')) {
+        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+        res.setHeader('Content-Security-Policy',
+          "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " +
+          "img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; " +
+          "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+      }
       if (isApi) {
         if (!res.hasHeader('X-App-Version')) apiHeaders();
+        if (canvasApi && !canvasUser) throw new AppError(401, '请先登录');
         checkOrigin(req);
       }
       if (pathname !== '/api/health' && pathname !== '/api/version' && pathname !== '/api/internal/session') {
         if (drain.draining) throw new AppError(503, '服务正在切换，请稍后重试');
         drain.track(res);
       }
+      if (canvasUser) {
+        const method = req.method === 'HEAD' ? 'GET' : req.method;
+        const route = method + ' ' + pathname.slice('/api/tapcanvas'.length);
+        if (route === 'POST /assets/upload') {
+          return json(res, { body: await tapCanvas.upload(req, searchParams, canvasUser.id) });
+        }
+        if (route.startsWith('GET /media/') || route === 'GET /public/asset-download') {
+          return await tapCanvas.stream(req, res, drain, route, searchParams, canvasUser.id);
+        }
+        if (pathname.startsWith('/api/tapcanvas/admin/') && canvasUser.role !== 'admin') {
+          throw new AppError(403, '仅管理员可执行此操作');
+        }
+        return json(res, { body: await tapCanvas.handle(route, searchParams, canvasUser, await readBody(req), req) });
+      }
       if (isApi) json(res, await api(db, req, pathname, searchParams, drain, version, internalSecret));
-      else await serveWeb(req, res, pathname, drain, webDistDir, archivedAssetsDir, hashedSet);
+      else await serveWeb(req, res, pathname, drain, webDistDir, archivedAssetsDir, hashedSet, tapCanvasHashedSet);
     } catch (error) {
       if (res.headersSent || res.destroyed) return res.destroy();
       const failure = error instanceof AppError ? error : new AppError(500, '服务暂时不可用');
@@ -216,6 +269,9 @@ export function createAppServer(options: AppOptions = {}) {
       json(res, { status: failure.status, body: { error: failure.message, ...failure.details } });
     }
   });
-  server.once('close', () => db.close());
+  server.once('close', () => {
+    tapCanvas.close();
+    db.close();
+  });
   return Object.assign(server, { db, drain, version, shutdown: () => drain.close(server) });
 }

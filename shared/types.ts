@@ -115,6 +115,7 @@ export interface ProjectRecord {
   style: string;
   description: string;
   canvasData: CanvasDocument;
+  canvasNodeCount?: number;
   updatedAt: number;
   deletedAt: number | null;
 }

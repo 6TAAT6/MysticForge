@@ -65,6 +65,7 @@ import {
   HERO_SPOTLIGHT_SLIDES,
   PROJECT_STYLES,
   QUICK_PROMPTS,
+  SCRIPT_AGENT_TOOLS,
   SHOWCASE_CARDS,
   type AgentToolIconKey,
   type AgentToolItem,
@@ -81,15 +82,15 @@ import {
 } from './lib/api';
 import {
   filterActiveAssets,
-  filterActiveProjects,
   formatDateText,
   matchesSearch,
   projectKindLabel,
 } from './model';
+import { AdminModelSettingsModal } from './components/AdminModelSettingsModal';
 import { AuthModal } from './components/AuthModal';
 import { BRAND_LOGO_DATA_URL } from './assets/brandLogo';
 import { clearCanvasBrowserState } from './lib/canvas-session';
-import type { CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
+import type { CanvasFlushResult, CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { UpdateNoticeBar } from './components/UpdateNoticeBar';
@@ -274,6 +275,7 @@ function Dialog({
 type Modal =
   | { type: 'auth' }
   | { type: 'credits' }
+  | { type: 'model-settings' }
   | { type: 'new'; kind?: ProjectKind }
   | { type: 'agent-tool'; tool: AgentToolItem }
   | { type: 'rename'; project: ProjectRecord }
@@ -360,11 +362,12 @@ export function AppShell() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [search, setSearch] = useState('');
-  const [projectTab, setProjectTab] = useState('项目');
   const [category, setCategory] = useState('全部');
   const [assetSubTab, setAssetSubTab] = useState<'items' | 'canvas-library' | 'trash'>('items');
   const [canvasWorkspaceMounted, setCanvasWorkspaceMounted] = useState(false);
   const [canvasReloadSignal, setCanvasReloadSignal] = useState(0);
+  const [modelsVersion, setModelsVersion] = useState(0);
+  const canvasFlushRef = useRef<(() => Promise<CanvasFlushResult>) | null>(null);
   const [sortNewest, setSortNewest] = useState(true);
   const [versionTip, setVersionTip] = useState('');
   const [composerMode, setComposerMode] = useState<'create' | 'canvas'>('create');
@@ -418,7 +421,7 @@ export function AppShell() {
     });
   }, [registerBeforeUpdateHook]);
 
-  const clearPrivateClientState = useCallback(() => {
+  const clearPrivateClientState = useCallback((options?: { preserveDraftForUserId?: string }) => {
     setUser(null);
     setProjects([]);
     setAssets([]);
@@ -428,7 +431,7 @@ export function AppShell() {
     setCanvasWorkspaceMounted(false);
     pendingActionRef.current = null;
     clearRestorePosition();
-    clearCanvasBrowserState();
+    clearCanvasBrowserState(options);
     setModal((prev) => (prev && (prev.type === 'auth' || prev.type === 'help') ? prev : null));
   }, []);
 
@@ -473,8 +476,11 @@ export function AppShell() {
           setCanvasWorkspaceMounted(false);
           pendingActionRef.current = null;
           clearRestorePosition();
-          clearCanvasBrowserState();
+          clearCanvasBrowserState({ preserveDraftForUserId: res.user.id });
           setModal((prev) => (prev && prev.type === 'help' ? prev : null));
+        } else {
+          // 同账号重新登录时只保留本账号的 401 应急草稿，清除任何非本账号残留
+          clearCanvasBrowserState({ preserveDraftForUserId: res.user.id });
         }
         setUser(res.user);
         setAuthLoaded(true);
@@ -499,7 +505,7 @@ export function AppShell() {
       const ownerId = currentUserIdRef.current;
       const saveOutcome = emergencyDraftSaverRef.current?.();
       advanceApiAuthEpoch();
-      clearPrivateClientState();
+      clearPrivateClientState(ownerId ? { preserveDraftForUserId: ownerId } : undefined);
       setAuthLoaded(true);
       if (saveOutcome?.hasDirty) {
         if (saveOutcome.saved) {
@@ -701,6 +707,13 @@ export function AppShell() {
     if (activeExitGuardRef.current) {
       const canLeave = await activeExitGuardRef.current();
       if (!canLeave) return;
+    }
+    if (canvasFlushRef.current) {
+      const flushed = await canvasFlushRef.current();
+      if (!flushed.ok) {
+        setToast(flushed.message || '画布未保存完成，已取消退出以防丢稿');
+        return;
+      }
     }
     const reqEpoch = getApiAuthEpoch();
     setLoggingOut(true);
@@ -944,8 +957,8 @@ export function AppShell() {
     ? projects.filter((p) => p.deletedAt === null).sort((a, b) => b.updatedAt - a.updatedAt)
     : [];
   const activeAssets = user ? assets.filter((a) => a.deletedAt === null) : [];
-  const listedProjects = user ? filterActiveProjects(projects, projectTab, search) : [];
-  const listedMedia = user ? activeAssets.filter((a) => matchesSearch(a.name, search)) : [];
+  const scriptProjects = activeProjects.filter((p) => p.kind === 'studio');
+  const listedScriptProjects = scriptProjects.filter((p) => matchesSearch(p.name, search));
   const listedAssets = user ? filterActiveAssets(assets, category, search, sortNewest) : [];
   const trashedProjects = user ? projects.filter((p) => p.deletedAt !== null && matchesSearch(p.name, search)) : [];
   const trashedAssets = user ? assets.filter((a) => a.deletedAt !== null && matchesSearch(a.name, search)) : [];
@@ -968,22 +981,29 @@ export function AppShell() {
   const isCanvasAssetsActive = isAssetsRoute && assetSubTab === 'canvas-library';
   const wantsEmbeddedStudio = isCanvasRoute || isVideoRoute || isCanvasAssetsActive;
   const activeEmbeddedView: CanvasStudioView =
-    canvasSettingsMatch?.[1] === 'api'
-      ? 'api-settings'
-      : canvasSettingsMatch?.[1] === 'comfyui'
-        ? 'comfyui-settings'
-        : isVideoRoute
-          ? 'video'
-          : isCanvasAssetsActive
-            ? 'assets'
-            : 'canvas';
-  const canvasRouteKey = canvasProject?.id ?? 'studio';
+    canvasSettingsMatch?.[1] === 'comfyui'
+      ? 'comfyui-settings'
+      : isVideoRoute
+        ? 'video'
+        : isCanvasAssetsActive
+          ? 'assets'
+          : 'canvas';
   const canRenderEmbeddedStudio = Boolean(
     user &&
       wantsEmbeddedStudio &&
       !(canvasProjectMatch && (workspaceStatus !== 'ready' || !canvasProject)) &&
       !(canvasSettingsMatch && user.role !== 'admin'),
   );
+
+  // 兼容旧 /canvas-settings/api 深链：管理员直接打开原生「模型接口设置」弹窗，不再加载旧外部页
+  useEffect(() => {
+    if (canvasSettingsMatch?.[1] === 'api' && user) {
+      if (user.role === 'admin') {
+        setModal({ type: 'model-settings' });
+      }
+      navigate('/canvas');
+    }
+  }, [canvasSettingsMatch, navigate, user]);
 
   useEffect(() => {
     if (canRenderEmbeddedStudio) {
@@ -1007,11 +1027,9 @@ export function AppShell() {
       ? '/canvas-app/static/video-stylize.html'
       : activeEmbeddedView === 'assets'
         ? '/canvas-app/static/asset-manager.html'
-        : activeEmbeddedView === 'api-settings'
-          ? '/canvas-app/static/api-settings.html'
-          : activeEmbeddedView === 'comfyui-settings'
-            ? '/canvas-app/static/comfyui-settings.html'
-            : '/canvas-app/static/canvas.html';
+        : activeEmbeddedView === 'comfyui-settings'
+          ? '/canvas-app/static/comfyui-settings.html'
+          : `/tap-canvas/?embed=mysticforge${canvasProject ? `&projectId=${encodeURIComponent(canvasProject.id)}` : ''}`;
 
   const recoveryBanner = blockedRecoveryDraft ? (
     <div className="recovery-banner" role="alert">
@@ -1143,26 +1161,26 @@ export function AppShell() {
                   <>
                     <button
                       type="button"
-                      className={`header-button compact ${canvasSettingsMatch?.[1] === 'api' ? 'active' : ''}`}
+                      className={`header-button compact ${modal?.type === 'model-settings' ? 'active' : ''}`}
                       title="模型与 API 接口设置（管理员）"
                       aria-label="模型与 API 接口设置"
-                      onClick={() =>
-                        navigate(canvasSettingsMatch?.[1] === 'api' ? '/canvas' : '/canvas-settings/api')
-                      }
+                      onClick={() => setModal({ type: 'model-settings' })}
                     >
                       <SlidersHorizontal size={15} />
                     </button>
-                    <button
-                      type="button"
-                      className={`header-button compact ${canvasSettingsMatch?.[1] === 'comfyui' ? 'active' : ''}`}
-                      title="ComfyUI 节点设置（管理员）"
-                      aria-label="ComfyUI 节点设置"
-                      onClick={() =>
-                        navigate(canvasSettingsMatch?.[1] === 'comfyui' ? '/canvas' : '/canvas-settings/comfyui')
-                      }
-                    >
-                      <Workflow size={15} />
-                    </button>
+                    {activeEmbeddedView !== 'canvas' && (
+                      <button
+                        type="button"
+                        className={`header-button compact ${canvasSettingsMatch?.[1] === 'comfyui' ? 'active' : ''}`}
+                        title="ComfyUI 节点设置（管理员）"
+                        aria-label="ComfyUI 节点设置"
+                        onClick={() =>
+                          navigate(canvasSettingsMatch?.[1] === 'comfyui' ? '/canvas' : '/canvas-settings/comfyui')
+                        }
+                      >
+                        <Workflow size={15} />
+                      </button>
+                    )}
                   </>
                 )}
                 <button
@@ -1170,7 +1188,18 @@ export function AppShell() {
                   className="header-button compact"
                   title="重新加载当前工作区"
                   aria-label="重新加载当前工作区"
-                  onClick={() => setCanvasReloadSignal((n) => n + 1)}
+                  onClick={() => {
+                    void (async () => {
+                      if (activeEmbeddedView === 'canvas' && canvasFlushRef.current) {
+                        const flushed = await canvasFlushRef.current();
+                        if (!flushed.ok) {
+                          setToast(flushed.message || '画布未保存完成，已取消重新加载');
+                          return;
+                        }
+                      }
+                      setCanvasReloadSignal((n) => n + 1);
+                    })();
+                  }}
                 >
                   <RefreshCw size={14} />
                 </button>
@@ -1265,7 +1294,7 @@ export function AppShell() {
                           type="button"
                           onClick={() => {
                             setProfileOpen(false);
-                            navigate('/canvas-settings/api');
+                            setModal({ type: 'model-settings' });
                           }}
                         >
                           <SlidersHorizontal size={15} />
@@ -1324,34 +1353,70 @@ export function AppShell() {
 
         {recoveryBanner}
 
-        {/* 一体化保活内嵌画布/一键成片/素材库引擎：与唯一顶部栏无缝融合，切换其他工具不销毁不重载 */}
+        {/* 一体化保活内嵌画布/一键成片/素材库引擎：按账号保活，切项目与切顶栏工具绝不销毁重挂载 */}
         {user && canvasWorkspaceMounted && (
           <RouteErrorBoundary
-            resetKey={`${user.id}:${canvasRouteKey}`}
+            resetKey={user.id}
             onBack={() => navigate('/')}
           >
             <Suspense fallback={canRenderEmbeddedStudio ? <div className="wf-loading is-inline">正在打开玄机无限画布…</div> : null}>
               <CanvasStudio
-                key={`${user.id}:${canvasRouteKey}`}
+                key={user.id}
                 user={user}
                 project={canvasProject}
                 view={activeEmbeddedView}
                 active={canRenderEmbeddedStudio && !isCanvasAssetsActive}
                 reloadSignal={canvasReloadSignal}
+                modelsVersion={modelsVersion}
+                flushRef={canvasFlushRef}
                 onBack={() => navigate('/')}
                 onSwitchView={(nextView) => {
                   if (nextView === 'video') navigate('/video');
                   else if (nextView === 'assets') {
                     setAssetSubTab('canvas-library');
                     navigate('/assets');
-                  } else if (nextView === 'api-settings') navigate('/canvas-settings/api');
-                  else if (nextView === 'comfyui-settings') navigate('/canvas-settings/comfyui');
+                  } else if (nextView === 'comfyui-settings') navigate('/canvas-settings/comfyui');
                   else navigate('/canvas');
                 }}
+                onProjectChanged={(projectId) => {
+                  const nextHash = `/canvas/${projectId}`;
+                  if (displayedRouteRef.current !== nextHash && isCanvasRoute) {
+                    displayedRouteRef.current = nextHash;
+                    history.replaceState(null, '', `${location.pathname}${location.search}#${nextHash}`);
+                    setRoute(nextHash);
+                  }
+                  if (!projects.some((p) => p.id === projectId && p.deletedAt === null)) {
+                    void refreshWorkspaceSafely();
+                  }
+                }}
+                onProjectSwitchRejected={(fallbackProjectId, message) => {
+                  const restoredHash = fallbackProjectId ? `/canvas/${fallbackProjectId}` : '/canvas';
+                  if (displayedRouteRef.current !== restoredHash) {
+                    displayedRouteRef.current = restoredHash;
+                    history.replaceState(null, '', `${location.pathname}${location.search}#${restoredHash}`);
+                    setRoute(restoredHash);
+                  }
+                  if (message) setToast(message);
+                }}
+                onCreditsUpdated={handleCreditsUpdated}
+                registerEmergencyDraftSaver={registerEmergencyDraftSaver}
                 onUnauthorized={() => {
+                  const ownerId = currentUserIdRef.current;
+                  const saveOutcome = emergencyDraftSaverRef.current?.();
                   advanceApiAuthEpoch();
-                  clearPrivateClientState();
-                  setToast('登录状态已失效，请重新登录');
+                  clearPrivateClientState(ownerId ? { preserveDraftForUserId: ownerId } : undefined);
+                  if (saveOutcome?.hasDirty && saveOutcome.saved) {
+                    setToast(`登录状态已失效，${saveOutcome.label}未保存修改已按当前账号暂存，重新登录原账号即可恢复`);
+                  } else if (saveOutcome?.hasDirty && ownerId) {
+                    setBlockedRecoveryDraft({
+                      label: saveOutcome.label,
+                      backupText: saveOutcome.backupText,
+                      userId: ownerId,
+                    });
+                    setToast(`登录状态已失效且无法写入本地草稿，已在页面保留备份文本`);
+                  } else {
+                    setToast('登录状态已失效，请重新登录');
+                  }
                   setModal({ type: 'auth' });
                 }}
                 onToast={setToast}
@@ -1696,12 +1761,9 @@ export function AppShell() {
                     <button
                       type="button"
                       className="text-button"
-                      onClick={() => {
-                        setProjectTab('画布');
-                        navigate('/projects');
-                      }}
+                      onClick={handleEnterCanvasQuick}
                     >
-                      查看已有画布
+                      进入无限画布
                       <ChevronRight size={13} />
                     </button>
                   </div>
@@ -1748,7 +1810,7 @@ export function AppShell() {
               <div className="listing-head-row">
                 <div>
                   <h1>剧本智能体</h1>
-                  <p className="page-description">从小说拆解、剧本创作、拉片诊断到多语翻译与质检，全流程云端同步</p>
+                  <p className="page-description">专注剧本拉片、剧本评分、小说转剧本与剧本翻译，全流程云端同步</p>
                 </div>
                 <button
                   type="button"
@@ -1760,9 +1822,9 @@ export function AppShell() {
                 </button>
               </div>
 
-              <section className="agent-tools-section script-agent-section" aria-label="剧本与影视智能体工具">
+              <section className="agent-tools-section script-agent-section" aria-label="剧本智能体工具">
                 <div className="agent-tools-grid">
-                  {AGENT_TOOLS.map((tool) => (
+                  {SCRIPT_AGENT_TOOLS.map((tool) => (
                     <button
                       key={tool.id}
                       type="button"
@@ -1789,14 +1851,14 @@ export function AppShell() {
               </section>
 
               <div className="script-projects-head">
-                <h2>我的创作项目</h2>
+                <h2>我的剧本项目</h2>
               </div>
 
               {!user ? (
                 <Empty
                   icon={<FolderOpen size={44} strokeWidth={1.2} />}
-                  title="登录后查看和管理你的项目"
-                  description="账号登录即可领取 100 新人体验积分，并开启多端同步的云端工作区。"
+                  title="登录后查看和管理你的剧本项目"
+                  description="账号登录即可领取 100 新人体验积分，并开启多端同步的云端剧本工作区。"
                 >
                   <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
                     立即登录 / 注册
@@ -1811,69 +1873,35 @@ export function AppShell() {
               ) : (
                 <>
                   <div className="toolbar">
-                    <div className="tabs" role="tablist" aria-label="项目内容类型">
-                      {['项目', '画布', '媒资'].map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          role="tab"
-                          aria-selected={projectTab === t}
-                          className={projectTab === t ? 'selected' : ''}
-                          onClick={() => setProjectTab(t)}
-                        >
-                          {t}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="count">共 {scriptProjects.length} 个剧本项目</span>
                     <div className="toolbar-right">
-                      <span className="count">
-                        共
-                        {projectTab === '媒资'
-                          ? activeAssets.length
-                          : activeProjects.filter((p) => projectTab !== '画布' || p.kind === 'canvas').length}
-                        个{projectTab === '媒资' ? '资产' : '项目'}
-                      </span>
-                      {searchBox('搜索项目…')}
+                      {searchBox('搜索剧本项目…')}
                       <button
                         type="button"
                         className="primary"
-                        onClick={() =>
-                          setModal(
-                            projectTab === '媒资'
-                              ? { type: 'asset' }
-                              : { type: 'new', kind: projectTab === '画布' ? 'canvas' : undefined },
-                          )
-                        }
+                        onClick={() => setModal({ type: 'new', kind: 'studio' })}
                       >
                         <Plus size={18} />
-                        {projectTab === '媒资' ? '新建资产' : '新建项目'}
+                        新建剧本项目
                       </button>
                     </div>
                   </div>
-                  {projectTab === '媒资' ? (
-                    <AssetGrid
-                      assets={listedMedia}
-                      onNew={() => setModal({ type: 'asset' })}
-                      onOpen={(a) => setModal({ type: 'asset', asset: a })}
-                    />
-                  ) : (
-                    <div className="projects-grid">
-                      <button
-                        type="button"
-                        className="create-tile"
-                        onClick={() => setModal({ type: 'new', kind: projectTab === '画布' ? 'canvas' : undefined })}
-                      >
-                        <Plus size={30} strokeWidth={1.2} />
-                        <span>新建项目</span>
-                      </button>
-                      {listedProjects.map(projectCard)}
-                    </div>
-                  )}
-                  {search.trim() && !(projectTab === '媒资' ? listedMedia : listedProjects).length && (
+                  <div className="projects-grid">
+                    <button
+                      type="button"
+                      className="create-tile"
+                      onClick={() => setModal({ type: 'new', kind: 'studio' })}
+                    >
+                      <Plus size={30} strokeWidth={1.2} />
+                      <span>新建剧本项目</span>
+                    </button>
+                    {listedScriptProjects.map(projectCard)}
+                  </div>
+                  {search.trim() && !listedScriptProjects.length && (
                     <Empty
                       icon={<Search />}
-                      title="没有找到相关内容"
-                      description="试试其他关键词，或新建一个创作项目。"
+                      title="没有找到相关剧本"
+                      description="试试其他关键词，或新建一个剧本项目。"
                     />
                   )}
                 </>
@@ -1883,9 +1911,9 @@ export function AppShell() {
 
           {user && selectedProject && (
             <div className="project-detail">
-              <button type="button" className="text-button back" onClick={() => navigate('/projects')}>
+              <button type="button" className="text-button back" onClick={() => navigate('/script')}>
                 <ArrowLeft size={16} />
-                返回我的项目
+                返回剧本智能体
               </button>
               <div className="detail-heading">
                 <div>
@@ -1925,7 +1953,7 @@ export function AppShell() {
                   </div>
                   <div>
                     <h3>玄机智能画布</h3>
-                    <p>当前包含 {selectedProject.canvasData.nodes.length} 张创意节点卡，支持自动云端同步与防丢稿热更新。</p>
+                    <p>当前包含 {selectedProject.canvasNodeCount ?? selectedProject.canvasData.nodes.length} 张创意节点卡，支持自动云端同步与防丢稿热更新。</p>
                     <button
                       type="button"
                       className="secondary"
@@ -2332,6 +2360,13 @@ export function AppShell() {
           onClose={() => setModal(null)}
           onCreditsUpdated={handleCreditsUpdated}
           onToast={setToast}
+        />
+      )}
+      {modal?.type === 'model-settings' && user?.role === 'admin' && (
+        <AdminModelSettingsModal
+          onClose={() => setModal(null)}
+          onToast={setToast}
+          onModelsChanged={() => setModelsVersion((v) => v + 1)}
         />
       )}
       {modal?.type === 'new' && user && (

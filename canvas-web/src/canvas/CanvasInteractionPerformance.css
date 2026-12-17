@@ -1,0 +1,71 @@
+/* The transformed React Flow viewport is already promoted by Chromium when it
+   needs compositing. A permanent will-change on that canvas-sized layer keeps
+   a large tile set alive and is especially costly next to decoded video
+   surfaces. Only the one node being dragged receives a short-lived hint. */
+.tc-canvas .react-flow__node.dragging {
+  will-change: transform;
+}
+
+/* A single-node selection outline must not cover that node's own controls.
+   Multi-node selection keeps its shared drag surface, including the gaps. */
+.tc-canvas[data-single-selection='true'] .react-flow__nodesselection-rect {
+  pointer-events: none;
+}
+
+/* While the viewport moves, one pseudo-element shield over the d3-zoom host
+   keeps wheel/pointer input on the pane, so a gesture never stalls on a node's
+   `nowheel` content. Blocking each node instead (`.react-flow__node
+   { pointer-events: none !important }`, needed to beat React Flow's inline
+   `pointer-events: all`) restyled every node subtree: 13ms per gesture at
+   419 nodes versus <1ms for this single-element toggle. */
+.tc-canvas[data-viewport-moving='true'] .react-flow__renderer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Motion-state rules must never use a universal (`*`) subject. Toggling the
+   root attribute then invalidates every descendant: on a 419-node / 8.4k-DOM
+   canvas that measured 88ms (start) + 30ms (settle) of main-thread style
+   recalc per gesture, while the pan itself (a viewport transform) costs 0ms.
+   Panning is compositor-only, so stripping shadows/filters during motion
+   saved nothing and forced a re-raster at both ends of every gesture. */
+.tc-canvas[data-dragging='true'] .react-flow__node {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Decoded video surfaces deliberately remain painted during pan, zoom and node
+   drag. The playback owner pauses decoder progress on motion while preserving
+   the last submitted frame; replacing it with a newly mounted poster creates a
+   visible empty window and an avoidable image decode. */
+
+/* The single `.react-flow__renderer::after` shield already blocks pointer input
+   on edge hit-test paths during viewport motion, so toggling `display: none` on
+   each `.react-flow__edge-interaction` / `.react-flow__edgeupdater` only adds
+   per-edge SVG style/layout teardown at gesture start and settle. */
+.tc-canvas[data-viewport-moving='true'] .react-flow__edgelabel-renderer {
+  display: none !important;
+}
+
+/* Screen-space selection overlays otherwise subscribe to every viewport frame
+   and can repaint a full Mantine subtree while the canvas itself is moving. */
+.tc-canvas[data-viewport-moving='true'] .tc-canvas__selection-action-bar,
+.tc-canvas[data-viewport-moving='true'] .tc-canvas__selection-connect-btn,
+.tc-canvas[data-dragging='true'] .tc-canvas__selection-action-bar,
+.tc-canvas[data-dragging='true'] .tc-canvas__selection-connect-btn {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.tc-canvas[data-viewport-moving='true'] .react-flow__edge-path {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Active drag frames move only the touched node DOM. Hiding edges on large
+   canvases avoids presenting stale endpoints before the single drop commit. */
+.tc-canvas[data-large-canvas='true'][data-dragging='true'] .react-flow__edges {
+  visibility: hidden;
+}

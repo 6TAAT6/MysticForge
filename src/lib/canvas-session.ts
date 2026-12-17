@@ -12,9 +12,20 @@ const CANVAS_STORAGE_PREFIXES = [
   'comfyui_',
   'asset_manager_',
   'mystic_canvas_',
+  'tap_user',
+  'tap_token',
+  'tapcanvas_',
+  'tapcanvas:',
+  'tapcanvas-',
+  'tapcanvas.',
 ];
 
-export function clearCanvasBrowserState(): void {
+const CANVAS_401_DRAFT_PREFIX = 'mysticforge_canvas_401_draft:';
+
+export function clearCanvasBrowserState(options?: { preserveDraftForUserId?: string }): void {
+  const keepPrefix = options?.preserveDraftForUserId
+    ? `${CANVAS_401_DRAFT_PREFIX}${options.preserveDraftForUserId}:`
+    : '';
   const stores: (Storage | null)[] = [
     typeof localStorage !== 'undefined' ? localStorage : null,
     typeof sessionStorage !== 'undefined' ? sessionStorage : null,
@@ -25,7 +36,10 @@ export function clearCanvasBrowserState(): void {
       const keysToRemove: string[] = [];
       for (let i = 0; i < store.length; i += 1) {
         const k = store.key(i);
-        if (k && CANVAS_STORAGE_PREFIXES.some((prefix) => k.startsWith(prefix))) {
+        if (!k) continue;
+        if (CANVAS_STORAGE_PREFIXES.some((prefix) => k.startsWith(prefix))) {
+          keysToRemove.push(k);
+        } else if (k.startsWith(CANVAS_401_DRAFT_PREFIX) && (!keepPrefix || !k.startsWith(keepPrefix))) {
           keysToRemove.push(k);
         }
       }

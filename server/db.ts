@@ -69,7 +69,56 @@ export function openDatabase({
         description TEXT NOT NULL, preview TEXT, updated_at INTEGER NOT NULL, deleted_at INTEGER
       );
       CREATE INDEX IF NOT EXISTS assets_user_time ON assets(user_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS canvas_flows (
+        id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        project_id TEXT NOT NULL, name TEXT NOT NULL, owner_type TEXT NOT NULL DEFAULT 'project',
+        owner_id TEXT NOT NULL, data_json TEXT NOT NULL, canvas_revision INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS canvas_flows_user_scope ON canvas_flows(user_id, owner_type, owner_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS canvas_flow_versions (
+        id TEXT PRIMARY KEY, flow_id TEXT NOT NULL REFERENCES canvas_flows(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL, name TEXT NOT NULL, data_json TEXT NOT NULL,
+        canvas_revision INTEGER NOT NULL, created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS canvas_flow_versions_flow ON canvas_flow_versions(flow_id, created_at DESC);
+      CREATE TABLE IF NOT EXISTS canvas_media (
+        id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        project_id TEXT, name TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL,
+        storage_key TEXT NOT NULL, meta_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS canvas_media_user ON canvas_media(user_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS ai_providers (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL,
+        protocol TEXT NOT NULL CHECK(protocol IN ('openai')),
+        base_url TEXT NOT NULL, api_key TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS ai_models (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, provider_id TEXT NOT NULL REFERENCES ai_providers(id) ON DELETE CASCADE,
+        model_name TEXT NOT NULL, request_model_key TEXT NOT NULL, display_label TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('text','image','video')),
+        credit_cost INTEGER NOT NULL DEFAULT 0 CHECK(credit_cost >= 0),
+        enabled INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS ai_models_key_kind ON ai_models(request_model_key, kind);
+      CREATE TABLE IF NOT EXISTS canvas_tasks (
+        id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        project_id TEXT, client_task_key TEXT, kind TEXT NOT NULL, model_key TEXT NOT NULL, prompt TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL CHECK(status IN ('queued','running','succeeded','failed')),
+        credit_cost INTEGER NOT NULL DEFAULT 0, result_json TEXT, error_message TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS canvas_tasks_user ON canvas_tasks(user_id, updated_at DESC);
     `);
+    // 兼容已存在旧版 canvas_tasks 表的平滑升级：事务内按需补列后再建唯一索引，重复启动幂等
+    runInTransaction(db, () => {
+      const cols = db.prepare('PRAGMA table_info(canvas_tasks)').all() as Array<{ name?: string }>;
+      if (!cols.some(col => col.name === 'client_task_key')) {
+        db.exec('ALTER TABLE canvas_tasks ADD COLUMN client_task_key TEXT');
+      }
+      db.exec('CREATE UNIQUE INDEX IF NOT EXISTS canvas_tasks_user_client_key ON canvas_tasks(user_id, client_task_key) WHERE client_task_key IS NOT NULL');
+    });
     return db;
   } catch (error) {
     db.close();

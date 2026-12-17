@@ -81,13 +81,38 @@ function previewOf(value: unknown): string | null {
   throw new AppError(400, '请使用不超过 1 MB 的完整 PNG、JPEG 或 WebP 图片');
 }
 
-function parseRow(table: Collection, row: Record<string, unknown>): AssetRecord | ProjectRecord {
+function readFlowNodeCount(db: DatabaseSync, userId: string, projectId: string): number | undefined {
+  const row = db
+    .prepare(
+      `SELECT data_json FROM canvas_flows
+       WHERE user_id = ? AND project_id = ? AND owner_type = 'project'
+       ORDER BY updated_at DESC, rowid DESC LIMIT 1`,
+    )
+    .get(userId, projectId) as { data_json?: string } | undefined;
+  if (!row?.data_json) return undefined;
+  try {
+    const parsed = JSON.parse(row.data_json) as { nodes?: unknown };
+    return Array.isArray(parsed.nodes) ? parsed.nodes.length : 0;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseRow(db: DatabaseSync, table: Collection, userId: string, row: Record<string, unknown>): AssetRecord | ProjectRecord {
   const common = {
     id: String(row.id), name: String(row.name), description: String(row.description),
     updatedAt: Number(row.updated_at), deletedAt: row.deleted_at === null ? null : Number(row.deleted_at),
   };
   if (table === 'projects') {
-    return { ...common, kind: row.kind as ProjectKind, style: String(row.style), canvasData: JSON.parse(String(row.canvas_json)) };
+    const canvasData = JSON.parse(String(row.canvas_json)) as CanvasDocument;
+    const flowCount = readFlowNodeCount(db, userId, common.id);
+    return {
+      ...common,
+      kind: row.kind as ProjectKind,
+      style: String(row.style),
+      canvasData,
+      ...(flowCount !== undefined ? { canvasNodeCount: flowCount } : {}),
+    };
   }
   return { ...common, category: row.category as AssetCategory, ...(row.preview ? { preview: String(row.preview) } : {}) };
 }
@@ -150,12 +175,12 @@ export function handleWorkspace(
   const [, , id, action] = match;
   if (!id && method === 'GET') {
     const rows = db.prepare(`SELECT * FROM ${table} WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC`).all(userId);
-    return { body: { [table]: rows.map(row => parseRow(table, row)) } };
+    return { body: { [table]: rows.map(row => parseRow(db, table, userId, row)) } };
   }
   const read = (rowId: string) => {
     const row = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND user_id = ?`).get(rowId, userId);
     if (!row) throw new AppError(404, table === 'projects' ? '项目不存在' : '资产不存在');
-    return parseRow(table, row);
+    return parseRow(db, table, userId, row);
   };
   return runInTransaction(db, () => {
     if (!id && method === 'POST') return { status: 201, body: { [key]: read(create(db, table, userId, body)) } };

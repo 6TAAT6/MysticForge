@@ -9,19 +9,22 @@ const HASHED_BUNDLE = /^[^/]+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?|webp|png|jp
 const ARCHIVE_INDEX_FILE = '.archive-index.json';
 
 function manifestHashedNames(sourceAssetsDir) {
-  const manifestPath = path.join(path.dirname(path.resolve(sourceAssetsDir)), 'version.json');
-  if (!existsSync(manifestPath)) return null;
-  try {
-    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    if (Array.isArray(parsed?.hashedAssets)) {
-      return new Set(
-        parsed.hashedAssets.filter(
-          (item) => typeof item === 'string' && !item.includes('/') && !item.includes('\\') && !item.startsWith('.'),
-        ),
-      );
+  const parentDir = path.dirname(path.resolve(sourceAssetsDir));
+  for (const name of ['version.json', 'assets-manifest.json']) {
+    const manifestPath = path.join(parentDir, name);
+    if (!existsSync(manifestPath)) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      if (Array.isArray(parsed?.hashedAssets)) {
+        return new Set(
+          parsed.hashedAssets.filter(
+            (item) => typeof item === 'string' && !item.includes('/') && !item.includes('\\') && !item.startsWith('.'),
+          ),
+        );
+      }
+    } catch {
+      // 清单不可读时继续尝试或回退哈希正则
     }
-  } catch {
-    // 清单不可读时回退构建哈希正则
   }
   return null;
 }
@@ -121,8 +124,20 @@ function archiveWebAssetsInternal({
 }
 
 if (import.meta.main) {
-  const sourceAssetsDir = process.argv[2] || path.join(process.env.MYSTIC_WEB_DIST_DIR || 'dist', 'assets');
+  const webDistDir = process.env.MYSTIC_WEB_DIST_DIR || 'dist';
+  const sourceAssetsDir = process.argv[2] || path.join(webDistDir, 'assets');
   const archiveDir = process.argv[3] || process.env.MYSTIC_ARCHIVED_ASSETS_DIR ||
     path.join(process.env.MYSTIC_DATA_DIR || 'data', 'archived-assets');
-  console.log(JSON.stringify(archiveWebAssets({ sourceAssetsDir, archiveDir })));
+  const mainResult = archiveWebAssets({ sourceAssetsDir, archiveDir });
+
+  // 若同时存在内置 TapCanvas 构建产物，则同步归档到 archived-assets/tap-canvas，确保热更新旧画布标签页永不白屏
+  const tapCanvasSourceDir = path.join(path.dirname(path.resolve(sourceAssetsDir)), 'tap-canvas', 'assets');
+  let tapCanvasResult = null;
+  if (existsSync(tapCanvasSourceDir)) {
+    tapCanvasResult = archiveWebAssets({
+      sourceAssetsDir: tapCanvasSourceDir,
+      archiveDir: path.join(archiveDir, 'tap-canvas'),
+    });
+  }
+  console.log(JSON.stringify(tapCanvasResult ? { ...mainResult, tapCanvas: tapCanvasResult } : mainResult));
 }
