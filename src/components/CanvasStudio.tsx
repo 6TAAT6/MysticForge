@@ -109,8 +109,13 @@ export default function CanvasStudio({
   useEffect(() => {
     setLoading(true);
     setLoadSlow(false);
-    const timer = window.setTimeout(() => setLoadSlow(true), 8000);
-    return () => window.clearTimeout(timer);
+    const slowTimer = window.setTimeout(() => setLoadSlow(true), 6000);
+    // 若子页内部分字体或外链延迟触发 window.load，兜底 2.5 秒后渐显避免长时间遮挡已渲染界面
+    const revealTimer = window.setTimeout(() => setLoading(false), 2500);
+    return () => {
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(revealTimer);
+    };
   }, [iframeSrc]);
 
   // 热更新保护钩子：画布存在进行中的生图/生视频任务时温和拦截刷新，避免中断创作
@@ -144,6 +149,10 @@ export default function CanvasStudio({
       if (event.origin !== window.location.origin) return;
       const data = event.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+      if (data.type === 'mystic:ready') {
+        setLoading(false);
+        return;
+      }
       if (data.type === 'mystic:back') {
         onBack();
         return;
