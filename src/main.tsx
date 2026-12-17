@@ -12,29 +12,26 @@ import {
   Box,
   Check,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
   Clapperboard,
   Clock3,
   Coins,
+  ExternalLink,
   FileCheck2,
   FileText,
   FolderOpen,
-  Image,
   ImagePlus,
   Languages,
   Layers3,
   LayoutGrid,
   Loader2,
   LogOut,
-  Menu,
   Mic,
   Mountain,
   Music2,
   Pencil,
-  PlayCircle,
   Plus,
   RefreshCcw,
   RefreshCw,
@@ -47,6 +44,7 @@ import {
   Upload,
   UserRound,
   Video,
+  Workflow,
   X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -359,18 +357,14 @@ export function AppShell() {
   const [modal, setModal] = useState<Modal>(null);
   const [toast, setToast] = useState('');
   const [saveError, setSaveError] = useState('');
-  const [sidebar, setSidebar] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-width: 760px)').matches
-      : false,
-  );
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [search, setSearch] = useState('');
   const [projectTab, setProjectTab] = useState('项目');
   const [category, setCategory] = useState('全部');
-  const [recentOpen, setRecentOpen] = useState(true);
+  const [assetSubTab, setAssetSubTab] = useState<'items' | 'canvas-library' | 'trash'>('items');
+  const [canvasWorkspaceMounted, setCanvasWorkspaceMounted] = useState(false);
+  const [canvasReloadSignal, setCanvasReloadSignal] = useState(0);
   const [sortNewest, setSortNewest] = useState(true);
   const [versionTip, setVersionTip] = useState('');
   const [composerMode, setComposerMode] = useState<'create' | 'canvas'>('create');
@@ -402,7 +396,6 @@ export function AppShell() {
   const routeChangeVersionRef = useRef(0);
   const pendingActionRef = useRef<((freshProjects: ProjectRecord[], status: WorkspaceStatus) => void) | null>(null);
   const initialRouteRestoreConsumedRef = useRef(false);
-  const sidebarRef = useRef<HTMLElement>(null);
 
   const registerEmergencyDraftSaver = useCallback(
     (saver: (() => EmergencyDraftSaveOutcome) | null) => {
@@ -432,6 +425,7 @@ export function AppShell() {
     setWorkspaceStatus('idle');
     setWorkspaceError('');
     setProfileOpen(false);
+    setCanvasWorkspaceMounted(false);
     pendingActionRef.current = null;
     clearRestorePosition();
     clearCanvasBrowserState();
@@ -476,6 +470,7 @@ export function AppShell() {
           setWorkspaceStatus('loading');
           setWorkspaceError('');
           setProfileOpen(false);
+          setCanvasWorkspaceMounted(false);
           pendingActionRef.current = null;
           clearRestorePosition();
           clearCanvasBrowserState();
@@ -532,24 +527,6 @@ export function AppShell() {
       window.removeEventListener('storage', onStorage);
     };
   }, [clearPrivateClientState, syncSessionFromServer]);
-
-  // 移动端关闭侧栏时启用 inert，避免键盘 Tab 聚焦到屏外隐藏项
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(max-width: 760px)');
-    const onChange = () => setIsMobileViewport(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    const el = sidebarRef.current as (HTMLElement & { inert?: boolean }) | null;
-    if (!el) return;
-    const shouldInert = isMobileViewport && !sidebar;
-    el.inert = shouldInert;
-    if (shouldInert) el.setAttribute('aria-hidden', 'true');
-    else el.removeAttribute('aria-hidden');
-  }, [isMobileViewport, sidebar]);
 
   // 热更新刷新后仅在启动时一次性恢复路由，待数据就绪恢复滚动；用户主动导航或目标不存在时立刻消费清理
   useEffect(() => {
@@ -617,7 +594,6 @@ export function AppShell() {
       displayedRouteRef.current = next;
       setRoute(next);
       setSearch('');
-      setSidebar(false);
       setProfileOpen(false);
       window.scrollTo(0, 0);
     };
@@ -661,7 +637,6 @@ export function AppShell() {
       clearRestorePosition();
     }
     if (displayedRouteRef.current === next) {
-      setSidebar(false);
       setSearch('');
       return;
     }
@@ -736,7 +711,13 @@ export function AppShell() {
       clearPrivateClientState();
       broadcastAuthChange(null);
       setToast('已退出当前账号');
-      if (route === '/canvas' || route.startsWith('/canvas/') || route.startsWith('/canvas-settings/') || route.startsWith('/projects/')) {
+      if (
+        route === '/canvas' ||
+        route === '/video' ||
+        route.startsWith('/canvas/') ||
+        route.startsWith('/canvas-settings/') ||
+        route.startsWith('/projects/')
+      ) {
         navigate('/');
       }
     } catch (err) {
@@ -969,8 +950,10 @@ export function AppShell() {
   const trashedProjects = user ? projects.filter((p) => p.deletedAt !== null && matchesSearch(p.name, search)) : [];
   const trashedAssets = user ? assets.filter((a) => a.deletedAt !== null && matchesSearch(a.name, search)) : [];
 
-  const isProjects = route.startsWith('/projects');
-  const page = route === '/' ? 'home' : isProjects ? 'projects' : route.split('/')[1];
+  const isScriptRoute = route === '/script' || route === '/projects';
+  const isVideoRoute = route === '/video';
+  const isAssetsRoute = route === '/assets';
+  const isTrashRoute = route === '/trash';
   const selectedProject =
     user && workspaceStatus === 'ready'
       ? projects.find((p) => route === `/projects/${p.id}` && p.deletedAt === null)
@@ -978,17 +961,57 @@ export function AppShell() {
   const canvasProjectMatch = /^\/canvas\/([^/]+)$/.exec(route);
   const canvasSettingsMatch = /^\/canvas-settings\/(api|comfyui)$/.exec(route);
   const isCanvasRoute = route === '/canvas' || Boolean(canvasProjectMatch) || Boolean(canvasSettingsMatch);
-  const canvasViewMode: CanvasStudioView =
-    canvasSettingsMatch?.[1] === 'api'
-      ? 'api-settings'
-      : canvasSettingsMatch?.[1] === 'comfyui'
-        ? 'comfyui-settings'
-        : 'canvas';
   const canvasProject =
     user && workspaceStatus === 'ready' && canvasProjectMatch
       ? projects.find((p) => p.id === canvasProjectMatch[1] && p.deletedAt === null)
       : undefined;
-  const canvasRouteKey = canvasProject?.id ?? canvasViewMode;
+  const isCanvasAssetsActive = isAssetsRoute && assetSubTab === 'canvas-library';
+  const wantsEmbeddedStudio = isCanvasRoute || isVideoRoute || isCanvasAssetsActive;
+  const activeEmbeddedView: CanvasStudioView =
+    canvasSettingsMatch?.[1] === 'api'
+      ? 'api-settings'
+      : canvasSettingsMatch?.[1] === 'comfyui'
+        ? 'comfyui-settings'
+        : isVideoRoute
+          ? 'video'
+          : isCanvasAssetsActive
+            ? 'assets'
+            : 'canvas';
+  const canvasRouteKey = canvasProject?.id ?? 'studio';
+  const canRenderEmbeddedStudio = Boolean(
+    user &&
+      wantsEmbeddedStudio &&
+      !(canvasProjectMatch && (workspaceStatus !== 'ready' || !canvasProject)) &&
+      !(canvasSettingsMatch && user.role !== 'admin'),
+  );
+
+  useEffect(() => {
+    if (canRenderEmbeddedStudio) {
+      setCanvasWorkspaceMounted(true);
+    }
+  }, [canRenderEmbeddedStudio]);
+
+  const activeTopTool: 'script' | 'canvas' | 'video' | 'assets' | null =
+    isScriptRoute || Boolean(selectedProject) || route.startsWith('/projects/')
+      ? 'script'
+      : route === '/canvas' || Boolean(canvasProjectMatch)
+        ? 'canvas'
+        : isVideoRoute
+          ? 'video'
+          : isAssetsRoute || isTrashRoute
+            ? 'assets'
+            : null;
+
+  const activeEmbeddedExternalHref =
+    activeEmbeddedView === 'video'
+      ? '/canvas-app/static/video-stylize.html'
+      : activeEmbeddedView === 'assets'
+        ? '/canvas-app/static/asset-manager.html'
+        : activeEmbeddedView === 'api-settings'
+          ? '/canvas-app/static/api-settings.html'
+          : activeEmbeddedView === 'comfyui-settings'
+            ? '/canvas-app/static/comfyui-settings.html'
+            : '/canvas-app/static/canvas.html';
 
   const recoveryBanner = blockedRecoveryDraft ? (
     <div className="recovery-banner" role="alert">
@@ -1006,147 +1029,6 @@ export function AppShell() {
       <textarea readOnly value={blockedRecoveryDraft.backupText} rows={4} aria-label="未保存内容应急备份" />
     </div>
   ) : null;
-
-  if (isCanvasRoute) {
-    if (!authLoaded) {
-      return (
-        <>
-          <UpdateNoticeBar scene="workspace" />
-          {recoveryBanner}
-          <div className="wf-loading">正在核验登录状态…</div>
-        </>
-      );
-    }
-    if (!user) {
-      return (
-        <>
-          <UpdateNoticeBar scene="app" />
-          {recoveryBanner}
-          <div className="wf-loading">
-            <p>请先登录玄机万构账号，即可免二次登录直接使用无限智能画布</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
-                立即登录
-              </button>
-              <button type="button" className="secondary" onClick={() => navigate('/')}>
-                返回首页
-              </button>
-            </div>
-            {modal?.type === 'auth' && (
-              <AuthModal
-                smsEnabled={smsEnabled}
-                onClose={handleCloseAuthModal}
-                onSuccess={(u, w) => void handleAuthSuccess(u, w)}
-              />
-            )}
-          </div>
-        </>
-      );
-    }
-    if (canvasProjectMatch && (workspaceStatus === 'loading' || workspaceStatus === 'idle')) {
-      return (
-        <>
-          <UpdateNoticeBar scene="workspace" />
-          {recoveryBanner}
-          <div className="wf-loading">正在载入玄机无限画布…</div>
-        </>
-      );
-    }
-    if (canvasProjectMatch && workspaceStatus === 'error') {
-      return (
-        <>
-          <UpdateNoticeBar scene="app" />
-          {recoveryBanner}
-          <div className="wf-loading" role="alert">
-            <p>{workspaceError || '画布项目数据加载失败，请重试。'}</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
-                重新加载
-              </button>
-              <button type="button" className="secondary" onClick={() => navigate('/canvas')}>
-                直接打开无限画布
-              </button>
-            </div>
-          </div>
-        </>
-      );
-    }
-    if (canvasProjectMatch && !canvasProject) {
-      return (
-        <>
-          <UpdateNoticeBar scene="app" />
-          {recoveryBanner}
-          <div className="wf-loading">
-            <p>没有找到这个画布项目，可能已被删除或移入回收站。</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="primary" onClick={() => navigate('/canvas')}>
-                进入无限画布
-              </button>
-              <button type="button" className="secondary" onClick={() => navigate('/projects')}>
-                返回我的项目
-              </button>
-            </div>
-          </div>
-        </>
-      );
-    }
-    if (canvasSettingsMatch && user.role !== 'admin') {
-      return (
-        <>
-          <UpdateNoticeBar scene="app" />
-          {recoveryBanner}
-          <div className="wf-loading">
-            <p>模型接口与 ComfyUI 设置仅限管理员访问。</p>
-            <button type="button" className="primary" onClick={() => navigate('/canvas')}>
-              返回无限画布
-            </button>
-          </div>
-        </>
-      );
-    }
-    return (
-      <>
-        <UpdateNoticeBar scene="workspace" />
-        {recoveryBanner}
-        <RouteErrorBoundary
-          resetKey={`${user.id}:${canvasRouteKey}`}
-          onBack={() => navigate('/')}
-        >
-          <Suspense fallback={<div className="wf-loading">正在打开玄机无限画布…</div>}>
-            <CanvasStudio
-              key={`${user.id}:${canvasRouteKey}`}
-              user={user}
-              project={canvasProject}
-              initialView={canvasViewMode}
-              onBack={() => navigate(canvasProject ? '/projects' : '/')}
-              onOpenCredits={() => setModal({ type: 'credits' })}
-              onUnauthorized={() => {
-                advanceApiAuthEpoch();
-                clearPrivateClientState();
-                setToast('登录状态已失效，请重新登录');
-                setModal({ type: 'auth' });
-              }}
-              onToast={setToast}
-            />
-          </Suspense>
-        </RouteErrorBoundary>
-        {modal?.type === 'credits' && (
-          <CreditsModal
-            user={user}
-            onClose={() => setModal(null)}
-            onCreditsUpdated={handleCreditsUpdated}
-            onToast={setToast}
-          />
-        )}
-        {toast && (
-          <div className="toast" role="status">
-            <CheckCircle2 size={18} />
-            {toast}
-          </div>
-        )}
-      </>
-    );
-  }
 
   const searchBox = (placeholder: string) => (
     <label className="search-box">
@@ -1206,282 +1088,337 @@ export function AppShell() {
     </article>
   );
 
+  const isFullBleedStage = isCanvasRoute || isVideoRoute;
+
   return (
     <>
-      <UpdateNoticeBar scene={selectedProject ? 'workspace' : 'app'} />
-      {sidebar && (
-        <button type="button" className="sidebar-scrim" onClick={() => setSidebar(false)} aria-label="收起侧栏" />
-      )}
-      <aside ref={sidebarRef} className={`sidebar ${sidebar ? 'open' : ''}`}>
-        <button type="button" className="brand" onClick={() => navigate('/')}>
-          <BrandLogo size={30} />
-          <span>{APP_NAME}</span>
-        </button>
+      <UpdateNoticeBar scene={selectedProject || isFullBleedStage ? 'workspace' : 'app'} />
 
-        <nav className="nav-group" aria-label="工作台导航">
-          <button
-            type="button"
-            className={`nav-item ${page === 'home' ? 'active' : ''}`}
-            onClick={() => navigate('/')}
-            aria-current={page === 'home' ? 'page' : undefined}
-          >
-            <Sparkles size={17} strokeWidth={1.8} />
-            <span>灵感创作</span>
-          </button>
-          <button
-            type="button"
-            className="nav-item"
-            onClick={handleEnterCanvasQuick}
-          >
-            <LayoutGrid size={17} strokeWidth={1.8} />
-            <span>智能画布</span>
-            <Badge tone="warm">Hot</Badge>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${page === 'projects' ? 'active' : ''}`}
-            onClick={() => navigate('/projects')}
-            aria-current={page === 'projects' ? 'page' : undefined}
-          >
-            <FolderOpen size={17} strokeWidth={1.8} />
-            <span>我的项目</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${page === 'assets' ? 'active' : ''}`}
-            onClick={() => navigate('/assets')}
-            aria-current={page === 'assets' ? 'page' : undefined}
-          >
-            <Image size={17} strokeWidth={1.8} />
-            <span>资产与主体</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${page === 'trash' ? 'active' : ''}`}
-            onClick={() => navigate('/trash')}
-            aria-current={page === 'trash' ? 'page' : undefined}
-          >
-            <Trash2 size={17} strokeWidth={1.8} />
-            <span>回收站</span>
-          </button>
-        </nav>
+      <div className={`workspace ${isFullBleedStage ? 'is-stage-mode' : ''}`}>
+        <header className="topbar">
+          <div className="topbar-left">
+            <button type="button" className="topbar-brand" onClick={() => navigate('/')}>
+              <BrandLogo size={26} />
+              <span>{APP_NAME}</span>
+            </button>
+            {(canvasProject || selectedProject || canvasSettingsMatch) && (
+              <div className="topbar-crumb">
+                <span className="topbar-crumb-sep">/</span>
+                <span>
+                  {canvasProject?.name ||
+                    selectedProject?.name ||
+                    (canvasSettingsMatch?.[1] === 'api' ? '模型接口设置' : 'ComfyUI 设置')}
+                </span>
+              </div>
+            )}
+          </div>
 
-        <div className="sidebar-section-label">核心工坊</div>
-        <div className="nav-group">
-          <button
-            type="button"
-            className="nav-item"
-            onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'studio' }))}
-          >
-            <Clapperboard size={17} strokeWidth={1.8} />
-            <span>玄机短剧工坊</span>
-            <Badge>New</Badge>
-          </button>
-          <button
-            type="button"
-            className="nav-item"
-            onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'audio' }))}
-          >
-            <Mic size={17} strokeWidth={1.8} />
-            <span>玄机配音台</span>
-            <Badge>New</Badge>
-          </button>
-          <button
-            type="button"
-            className="nav-item"
-            onClick={handleEnterCanvasQuick}
-          >
-            <PlayCircle size={17} strokeWidth={1.8} />
-            <span>视觉分镜实验室</span>
-          </button>
-        </div>
+          <nav className="top-nav-pill" role="navigation" aria-label="核心工具导航">
+            {[
+              { id: 'script' as const, label: '剧本智能体', target: '/script' },
+              { id: 'canvas' as const, label: '画布', target: '/canvas' },
+              { id: 'video' as const, label: '一键成片', target: '/video' },
+              { id: 'assets' as const, label: '我的资产', target: '/assets' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`top-nav-item ${activeTopTool === item.id ? 'active' : ''}`}
+                aria-current={activeTopTool === item.id ? 'page' : undefined}
+                onClick={() => {
+                  if (item.id === 'assets') setAssetSubTab('items');
+                  navigate(item.target);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
-        <div className="recent">
-          <button
-            type="button"
-            className="recent-heading"
-            onClick={() => setRecentOpen(!recentOpen)}
-            aria-expanded={recentOpen}
-          >
-            最近创作
-            <ChevronDown size={13} className={!recentOpen ? 'rotated' : ''} />
-          </button>
-          {recentOpen &&
-            (activeProjects.length ? (
-              activeProjects.slice(0, 5).map((p) => (
+          <div className="topbar-right">
+            {canRenderEmbeddedStudio && (
+              <>
+                {user?.role === 'admin' && (
+                  <>
+                    <button
+                      type="button"
+                      className={`header-button compact ${canvasSettingsMatch?.[1] === 'api' ? 'active' : ''}`}
+                      title="模型与 API 接口设置（管理员）"
+                      aria-label="模型与 API 接口设置"
+                      onClick={() =>
+                        navigate(canvasSettingsMatch?.[1] === 'api' ? '/canvas' : '/canvas-settings/api')
+                      }
+                    >
+                      <SlidersHorizontal size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`header-button compact ${canvasSettingsMatch?.[1] === 'comfyui' ? 'active' : ''}`}
+                      title="ComfyUI 节点设置（管理员）"
+                      aria-label="ComfyUI 节点设置"
+                      onClick={() =>
+                        navigate(canvasSettingsMatch?.[1] === 'comfyui' ? '/canvas' : '/canvas-settings/comfyui')
+                      }
+                    >
+                      <Workflow size={15} />
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  className="recent-project"
-                  key={p.id}
-                  onClick={() => navigate(p.kind === 'canvas' ? `/canvas/${p.id}` : `/projects/${p.id}`)}
+                  className="header-button compact"
+                  title="重新加载当前工作区"
+                  aria-label="重新加载当前工作区"
+                  onClick={() => setCanvasReloadSignal((n) => n + 1)}
                 >
-                  <span className="recent-icon">{kindIcon(p.kind, 15)}</span>
-                  <span>
-                    <strong>{p.name}</strong>
-                    <small>
-                      {formatDateText(p.updatedAt)} <em>{projectKindLabel(p.kind)}</em>
-                    </small>
-                  </span>
+                  <RefreshCw size={14} />
                 </button>
-              ))
-            ) : (
-              <p className="recent-empty">{user ? '新建项目后，会出现在这里' : '登录后同步你的云端项目'}</p>
-            ))}
-        </div>
+                <a
+                  className="header-button compact hide-mobile"
+                  href={activeEmbeddedExternalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="在新标签页全屏打开"
+                  aria-label="在新标签页全屏打开"
+                >
+                  <ExternalLink size={14} />
+                </a>
+              </>
+            )}
 
-        <div className="sidebar-bottom">
-          <button
-            type="button"
-            className="sidebar-credit-card"
-            onClick={() => requireAuth(() => setModal({ type: 'credits' }))}
-          >
-            <span className="sidebar-credit-left">
+            {!isFullBleedStage && (
+              <>
+                <button
+                  type="button"
+                  className="header-button hide-mobile"
+                  aria-label="创作指引"
+                  title="创作指引"
+                  onClick={() => setModal({ type: 'help' })}
+                >
+                  <BookOpen size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="header-button hide-mobile"
+                  aria-label="创作记录"
+                  title="创作记录"
+                  onClick={() => requireAuth(() => setModal({ type: 'history' }))}
+                >
+                  <Clock3 size={16} />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className="credits-pill"
+              aria-label={`当前积分 ${user ? user.credits : 0}，点击打开积分中心`}
+              onClick={() => requireAuth(() => setModal({ type: 'credits' }))}
+            >
               <span className="credit-star">✦</span>
-              <span>创作积分</span>
-            </span>
-            <strong className="sidebar-credit-val">{user ? user.credits.toLocaleString('zh-CN') : 0}</strong>
-          </button>
-          <button
-            type="button"
-            className="nav-item muted compact"
-            onClick={() => void handleManualVersionCheck()}
-            title={
-              hasUpdate
-                ? `有新版本 ${latestInfo?.displayVersion || ''} 可更新，点击查看`
-                : `当前版本 ${displayVersion}，点击检查更新`
-            }
-          >
-            <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
-            <span>{checkingVersion ? '检查中…' : versionTip || `${displayVersion} · 检查更新`}</span>
-            {hasUpdate && <span className="update-red-dot" aria-label="有新版本可更新" />}
-          </button>
-          <button type="button" className="nav-item muted compact" onClick={() => setModal({ type: 'help' })}>
-            <CircleHelp size={15} />
-            <span>使用帮助</span>
-          </button>
-        </div>
-      </aside>
+              <span>{user ? user.credits.toLocaleString('zh-CN') : 0}</span>
+            </button>
 
-      <div className="workspace">
-        <header className="topbar">
-          <button
-            type="button"
-            className="icon-button mobile-menu"
-            onClick={() => setSidebar(true)}
-            aria-label="打开导航"
-          >
-            <Menu size={21} />
-          </button>
-          <div className="topbar-spacer" />
-
-          <button
-            type="button"
-            className="header-button"
-            aria-label="创作指引"
-            title="创作指引"
-            onClick={() => setModal({ type: 'help' })}
-          >
-            <BookOpen size={16} />
-          </button>
-          <button
-            type="button"
-            className="header-button"
-            aria-label="创作记录"
-            title="创作记录"
-            onClick={() => requireAuth(() => setModal({ type: 'history' }))}
-          >
-            <Clock3 size={16} />
-          </button>
-
-          <button
-            type="button"
-            className="credits-pill"
-            aria-label={`当前积分 ${user ? user.credits : 0}，点击打开积分中心`}
-            onClick={() => requireAuth(() => setModal({ type: 'credits' }))}
-          >
-            <span className="credit-star">✦</span>
-            <span>{user ? user.credits.toLocaleString('zh-CN') : 0}</span>
-          </button>
-
-          {user ? (
-            <div className="profile-wrap">
-              <button
-                type="button"
-                className="avatar"
-                aria-label={`${user.nickname}（打开账号菜单）`}
-                aria-expanded={profileOpen}
-                onClick={() => setProfileOpen(!profileOpen)}
-              >
-                <span>{user.nickname.slice(0, 1) || '玄'}</span>
-                {hasUpdate && <span className="avatar-dot" />}
-              </button>
-              {profileOpen && (
-                <div className="profile-menu">
-                  <strong>{user.nickname}</strong>
-                  <small>
-                    {user.maskedPhone} · {user.role === 'admin' ? '管理员' : '创作者'}
-                  </small>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      setModal({ type: 'credits' });
-                    }}
-                  >
-                    <Coins size={15} />
-                    <span>积分中心（✦ {user.credits}）</span>
-                  </button>
-                  {user.role === 'admin' && (
+            {user ? (
+              <div className="profile-wrap">
+                <button
+                  type="button"
+                  className="avatar"
+                  aria-label={`${user.nickname}（打开账号菜单）`}
+                  aria-expanded={profileOpen}
+                  onClick={() => setProfileOpen(!profileOpen)}
+                >
+                  <span>{user.nickname.slice(0, 1) || '玄'}</span>
+                  {hasUpdate && <span className="avatar-dot" />}
+                </button>
+                {profileOpen && (
+                  <div className="profile-menu">
+                    <strong>{user.nickname}</strong>
+                    <small>
+                      {user.maskedPhone} · {user.role === 'admin' ? '管理员' : '创作者'}
+                    </small>
                     <button
                       type="button"
                       onClick={() => {
                         setProfileOpen(false);
-                        navigate('/canvas-settings/api');
+                        setModal({ type: 'credits' });
                       }}
                     >
-                      <SlidersHorizontal size={15} />
-                      <span>画布模型接口设置</span>
+                      <Coins size={15} />
+                      <span>积分中心（✦ {user.credits}）</span>
                     </button>
-                  )}
-                  <button type="button" onClick={() => void handleManualVersionCheck()}>
-                    <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
-                    <span>
-                      {hasUpdate ? `更新至 ${latestInfo?.displayVersion || '新版'}` : `检查更新（${displayVersion}）`}
-                    </span>
-                    {hasUpdate && <span className="update-red-dot" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      setModal({ type: 'help' });
-                    }}
-                  >
-                    <CircleHelp size={15} />
-                    <span>使用帮助</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="danger-menu-btn"
-                    disabled={loggingOut}
-                    onClick={() => void handleLogout()}
-                  >
-                    <LogOut size={15} />
-                    <span>{loggingOut ? '正在退出…' : '退出登录'}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <button type="button" className="login-pill" onClick={() => setModal({ type: 'auth' })}>
-              登录
-            </button>
-          )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setAssetSubTab('trash');
+                        navigate('/assets');
+                      }}
+                    >
+                      <Trash2 size={15} />
+                      <span>回收站</span>
+                    </button>
+                    {user.role === 'admin' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            navigate('/canvas-settings/api');
+                          }}
+                        >
+                          <SlidersHorizontal size={15} />
+                          <span>模型接口设置</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            navigate('/canvas-settings/comfyui');
+                          }}
+                        >
+                          <Workflow size={15} />
+                          <span>ComfyUI 设置</span>
+                        </button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => void handleManualVersionCheck()}>
+                      <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
+                      <span>
+                        {hasUpdate
+                          ? `更新至 ${latestInfo?.displayVersion || '新版'}`
+                          : versionTip || `检查更新（${displayVersion}）`}
+                      </span>
+                      {hasUpdate && <span className="update-red-dot" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setModal({ type: 'help' });
+                      }}
+                    >
+                      <CircleHelp size={15} />
+                      <span>使用帮助</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="danger-menu-btn"
+                      disabled={loggingOut}
+                      onClick={() => void handleLogout()}
+                    >
+                      <LogOut size={15} />
+                      <span>{loggingOut ? '正在退出…' : '退出登录'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button type="button" className="login-pill" onClick={() => setModal({ type: 'auth' })}>
+                登录
+              </button>
+            )}
+          </div>
         </header>
 
         {recoveryBanner}
 
-        <main key={route === '/' ? 'home' : route.split('/')[1] || 'other'} className="view-enter">
+        {/* 一体化保活内嵌画布/一键成片/素材库引擎：与唯一顶部栏无缝融合，切换其他工具不销毁不重载 */}
+        {user && canvasWorkspaceMounted && (
+          <RouteErrorBoundary
+            resetKey={`${user.id}:${canvasRouteKey}`}
+            onBack={() => navigate('/')}
+          >
+            <Suspense fallback={canRenderEmbeddedStudio ? <div className="wf-loading is-inline">正在打开玄机无限画布…</div> : null}>
+              <CanvasStudio
+                key={`${user.id}:${canvasRouteKey}`}
+                user={user}
+                project={canvasProject}
+                view={activeEmbeddedView}
+                active={canRenderEmbeddedStudio && !isCanvasAssetsActive}
+                reloadSignal={canvasReloadSignal}
+                onBack={() => navigate('/')}
+                onSwitchView={(nextView) => {
+                  if (nextView === 'video') navigate('/video');
+                  else if (nextView === 'assets') {
+                    setAssetSubTab('canvas-library');
+                    navigate('/assets');
+                  } else if (nextView === 'api-settings') navigate('/canvas-settings/api');
+                  else if (nextView === 'comfyui-settings') navigate('/canvas-settings/comfyui');
+                  else navigate('/canvas');
+                }}
+                onUnauthorized={() => {
+                  advanceApiAuthEpoch();
+                  clearPrivateClientState();
+                  setToast('登录状态已失效，请重新登录');
+                  setModal({ type: 'auth' });
+                }}
+                onToast={setToast}
+              />
+            </Suspense>
+          </RouteErrorBoundary>
+        )}
+
+        {/* 画布 / 一键成片 未登录或异常态：仍在同一顶栏下清晰提示 */}
+        {(isCanvasRoute || isVideoRoute) && !canRenderEmbeddedStudio && (
+          <div className="wf-loading is-inline">
+            {!authLoaded ? (
+              <span>正在核验登录状态…</span>
+            ) : !user ? (
+              <>
+                <p>
+                  {isVideoRoute
+                    ? '请先登录玄机万构账号，即可进入一键成片工作台'
+                    : '请先登录玄机万构账号，即可免二次登录直接使用无限画布'}
+                </p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
+                    立即登录
+                  </button>
+                  <button type="button" className="secondary" onClick={() => navigate('/')}>
+                    返回首页
+                  </button>
+                </div>
+              </>
+            ) : canvasSettingsMatch && user.role !== 'admin' ? (
+              <>
+                <p>模型接口与 ComfyUI 设置仅限管理员访问。</p>
+                <button type="button" className="primary" onClick={() => navigate('/canvas')}>
+                  返回画布
+                </button>
+              </>
+            ) : canvasProjectMatch && (workspaceStatus === 'loading' || workspaceStatus === 'idle') ? (
+              <span>正在载入玄机无限画布…</span>
+            ) : canvasProjectMatch && workspaceStatus === 'error' ? (
+              <>
+                <p>{workspaceError || '画布项目数据加载失败，请重试。'}</p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
+                    重新加载
+                  </button>
+                  <button type="button" className="secondary" onClick={() => navigate('/canvas')}>
+                    直接打开画布
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>没有找到这个画布项目，可能已被删除或移入回收站。</p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" className="primary" onClick={() => navigate('/canvas')}>
+                    进入无限画布
+                  </button>
+                  <button type="button" className="secondary" onClick={() => navigate('/script')}>
+                    返回剧本智能体
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {!(isCanvasRoute || isVideoRoute) && (
+          <main key={route === '/' ? 'home' : route.split('/')[1] || 'other'} className="view-enter">
           {route === '/' && (() => {
             const spotlight = HERO_SPOTLIGHT_SLIDES[spotlightIdx];
             const filteredGallery =
@@ -1805,10 +1742,55 @@ export function AppShell() {
             );
           })()}
 
-          {route === '/projects' && (
-            <div className="listing-page">
-              <h1>我的项目</h1>
-              <p className="page-description">管理智能画布、短剧工坊与配音台创作项目，所有进度云端同步</p>
+          {isScriptRoute && (
+            <div className="listing-page script-workbench-page">
+              <div className="listing-head-row">
+                <div>
+                  <h1>剧本智能体</h1>
+                  <p className="page-description">从小说拆解、剧本创作、拉片诊断到多语翻译与质检，全流程云端同步</p>
+                </div>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'studio' }))}
+                >
+                  <Plus size={17} />
+                  新建剧本项目
+                </button>
+              </div>
+
+              <section className="agent-tools-section script-agent-section" aria-label="剧本与影视智能体工具">
+                <div className="agent-tools-grid">
+                  {AGENT_TOOLS.map((tool) => (
+                    <button
+                      key={tool.id}
+                      type="button"
+                      className="agent-tool-card"
+                      onClick={() => requireAuth(() => setModal({ type: 'agent-tool', tool }))}
+                    >
+                      <div className="agent-tool-top">
+                        <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
+                        <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>
+                          {tool.tag}
+                        </span>
+                      </div>
+                      <div className="agent-tool-copy">
+                        <div className="agent-tool-name-row">
+                          <strong>{tool.title}</strong>
+                          {tool.badge && <Badge>{tool.badge}</Badge>}
+                          <ArrowUpRight size={14} className="agent-tool-arrow" />
+                        </div>
+                        <p>{tool.description}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <div className="script-projects-head">
+                <h2>我的创作项目</h2>
+              </div>
+
               {!user ? (
                 <Empty
                   icon={<FolderOpen size={44} strokeWidth={1.2} />}
@@ -1975,10 +1957,33 @@ export function AppShell() {
             </div>
           )}
 
-          {route === '/assets' && (
-            <div className="listing-page assets-page">
-              <h1>资产库</h1>
-              <p className="page-description">沉淀人设、场景、道具、站位与音频素材，供全流程创作复用</p>
+          {isAssetsRoute && (
+            <div className={`listing-page assets-page ${assetSubTab === 'canvas-library' ? 'is-library-stage' : ''}`}>
+              <div className="listing-head-row">
+                <div>
+                  <h1>我的资产</h1>
+                  <p className="page-description">沉淀人设、场景、道具、画布素材与回收站条目，跨工具随时复用</p>
+                </div>
+                <div className="assets-mode-tabs" role="tablist" aria-label="资产视图切换">
+                  {[
+                    { id: 'items' as const, label: '主体与资产' },
+                    { id: 'canvas-library' as const, label: '画布素材库' },
+                    { id: 'trash' as const, label: `回收站${trashedProjects.length + trashedAssets.length ? ` (${trashedProjects.length + trashedAssets.length})` : ''}` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={assetSubTab === tab.id}
+                      className={assetSubTab === tab.id ? 'active' : ''}
+                      onClick={() => setAssetSubTab(tab.id)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {!user ? (
                 <Empty
                   icon={<Box size={44} strokeWidth={1.2} />}
@@ -1989,6 +1994,113 @@ export function AppShell() {
                     立即登录 / 注册
                   </button>
                 </Empty>
+              ) : assetSubTab === 'canvas-library' ? (
+                <div className="assets-canvas-frame-wrap">
+                  <iframe
+                    key={`${user.id}:asset-manager:${canvasReloadSignal}`}
+                    className="assets-canvas-frame"
+                    src={`/canvas-app/static/asset-manager.html?embed=mysticforge${canvasReloadSignal ? `&_r=${canvasReloadSignal}` : ''}`}
+                    title="玄机万构 · 画布素材库"
+                    allow="clipboard-read; clipboard-write"
+                  />
+                </div>
+              ) : assetSubTab === 'trash' ? (
+                workspaceStatus === 'error' ? (
+                  <Empty icon={<Trash2 size={42} strokeWidth={1} />} title="回收站加载失败" description={workspaceError || '请稍后重试。'}>
+                    <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
+                      重新加载
+                    </button>
+                  </Empty>
+                ) : (
+                  <>
+                    <div className="toolbar">
+                      <div className="tabs">
+                        <button type="button" className="selected">
+                          已删除项目与资产
+                        </button>
+                      </div>
+                      {searchBox('搜索已删除的内容…')}
+                    </div>
+                    {trashedProjects.length + trashedAssets.length ? (
+                      <div className="trash-list">
+                        {trashedProjects.map((p) => (
+                          <TrashRow
+                            key={p.id}
+                            name={p.name}
+                            type={projectKindLabel(p.kind)}
+                            date={p.deletedAt!}
+                            onRestore={async () => {
+                              const reqEpoch = getApiAuthEpoch();
+                              try {
+                                const res = await api.restoreProject(p.id, p.updatedAt);
+                                if (reqEpoch !== getApiAuthEpoch()) return;
+                                updateProjectRecord(res.project);
+                                setToast('项目已恢复');
+                              } catch (err) {
+                                if (reqEpoch !== getApiAuthEpoch()) return;
+                                if (err instanceof ApiError && err.status === 409) {
+                                  await refreshWorkspaceSafely();
+                                  setToast('项目状态已变化，已刷新最新列表');
+                                } else {
+                                  setToast(err instanceof ApiError ? err.message : '恢复失败');
+                                }
+                              }
+                            }}
+                            onDelete={() =>
+                              setModal({
+                                type: 'delete',
+                                target: 'project',
+                                id: p.id,
+                                name: p.name,
+                                expectedUpdatedAt: p.updatedAt,
+                              })
+                            }
+                          />
+                        ))}
+                        {trashedAssets.map((a) => (
+                          <TrashRow
+                            key={a.id}
+                            name={a.name}
+                            type={a.category}
+                            date={a.deletedAt!}
+                            onRestore={async () => {
+                              const reqEpoch = getApiAuthEpoch();
+                              try {
+                                const res = await api.restoreAsset(a.id, a.updatedAt);
+                                if (reqEpoch !== getApiAuthEpoch()) return;
+                                setAssets((prev) => prev.map((x) => (x.id === a.id ? res.asset : x)));
+                                setToast('资产已恢复');
+                              } catch (err) {
+                                if (reqEpoch !== getApiAuthEpoch()) return;
+                                if (err instanceof ApiError && err.status === 409) {
+                                  await refreshWorkspaceSafely();
+                                  setToast('资产状态已变化，已刷新最新列表');
+                                } else {
+                                  setToast(err instanceof ApiError ? err.message : '恢复失败');
+                                }
+                              }
+                            }}
+                            onDelete={() =>
+                              setModal({
+                                type: 'delete',
+                                target: 'asset',
+                                id: a.id,
+                                name: a.name,
+                                expectedUpdatedAt: a.updatedAt,
+                              })
+                            }
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <Empty
+                        icon={<Trash2 size={42} strokeWidth={1} />}
+                        title={search.trim() ? '没有找到相关内容' : '回收站空空如也'}
+                        description={search.trim() ? '试试其他关键词' : '删除的项目和资产会出现在这里'}
+                      />
+                    )}
+                  </>
+                )
               ) : workspaceStatus === 'error' ? (
                 <Empty icon={<Box size={44} strokeWidth={1.2} />} title="资产数据加载失败" description={workspaceError || '请稍后重试。'}>
                   <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
@@ -2169,7 +2281,7 @@ export function AppShell() {
             </div>
           )}
 
-          {route !== '/' && !['/projects', '/assets', '/trash'].includes(route) && !selectedProject && (
+          {route !== '/' && !['/script', '/projects', '/assets', '/trash'].includes(route) && !selectedProject && (
             <Empty
               icon={<FolderOpen size={44} />}
               title={
@@ -2203,6 +2315,7 @@ export function AppShell() {
             </Empty>
           )}
         </main>
+        )}
       </div>
 
       {modal?.type === 'auth' && (

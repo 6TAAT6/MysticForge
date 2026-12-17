@@ -328,7 +328,7 @@ export function VersionProvider({ children }: { children: React.ReactNode }) {
     [computeFlags, latestInfo],
   );
 
-  // 遵循自主选择更新基线：所有版本提醒（含兼容下限提高）均允许点「稍后」并在多标签页同步收起，侧栏/头像保留红点入口
+  // 遵循自主选择更新基线：所有版本提醒（含兼容下限提高）均允许点「稍后」并在多标签页同步收起，右上角头像菜单保留红点入口
   const bannerVisible = useMemo(() => {
     if (!hasUpdate || !latestInfo) return false;
     return dismissedBuildId !== latestInfo.buildId;

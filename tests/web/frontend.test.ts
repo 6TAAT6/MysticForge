@@ -261,3 +261,19 @@ test('守卫检查：8 大 Agent 工具齐全，内联品牌图标有效，且�
     }
   }
 });
+
+
+test('守卫检查：已移除左侧边栏，顶部居中四工具为「剧本智能体 / 画布 / 一键成片 / 我的资产」，画布无重复顶栏', () => {
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
+  const canvasSrc = fs.readFileSync(path.join(repoRoot, 'src/components/CanvasStudio.tsx'), 'utf8');
+
+  assert.doesNotMatch(mainSrc, /<aside\b/, '全站不得再渲染左侧边栏 <aside>');
+  assert.match(
+    mainSrc,
+    /label:\s*'剧本智能体'[\s\S]*label:\s*'画布'[\s\S]*label:\s*'一键成片'[\s\S]*label:\s*'我的资产'/,
+    '顶部居中四工具顺序必须为：剧本智能体、画布、一键成片、我的资产',
+  );
+  assert.doesNotMatch(canvasSrc, /<header\b/, '内嵌画布容器不得渲染第二条重复顶栏');
+  assert.doesNotMatch(canvasSrc, /Agent工作流/, '内嵌画布容器不得再叠加旧五栏子页签');
+});

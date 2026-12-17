@@ -88,7 +88,7 @@ export const UpdateNoticeBar = React.memo(function UpdateNoticeBar({
   const subtitle = latestInfo.releaseNotes
     ? latestInfo.releaseNotes
     : mustUpdate
-      ? '当前页面低于建议兼容版本，建议保存后更新；若正在忙也可点「稍后」，侧栏与头像会保留更新入口。'
+      ? '当前页面低于建议兼容版本，建议保存后更新；若正在忙也可点「稍后」，右上角头像菜单会保留更新入口。'
       : isWorkspace
         ? '不着急，做完手头编辑再更；点更新前会先安全保存，刷新后自动回到当前位置。'
         : '你可随时选择立即更新，或点「稍后」继续当前工作。';
