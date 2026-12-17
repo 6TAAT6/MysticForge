@@ -6,6 +6,7 @@ import {
 } from 'node:fs';
 import { createServer, request, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -287,4 +288,144 @@ test('原子归档仅处理哈希文件，支持含连字符哈希且绝不误�
   );
   assert.equal(readFileSync(path.join(archiveDir, current), 'utf8'), '1234');
   assert.equal(readFileSync(path.join(archiveDir, unrelated), 'utf8'), '1234');
+});
+
+test('网关 /canvas-app/* 统一玄机万构鉴权、防伪造请求头、保留 POST 正文、拦截内部接口并支持 WebSocket', async t => {
+  const { root, webDistDir, archivedAssetsDir, listen, upstreamFile, switchTo } = fixture(t);
+  const secret = 'test-canvas-bridge-secret-32chars-xyz';
+  const appServer = createAppServer({
+    dataDir: path.join(root, 'data'),
+    webDistDir,
+    archivedAssetsDir,
+    internalSecret: secret,
+  });
+  await listen(appServer);
+  switchTo(appServer, 'A');
+
+  // 模拟 Python 画布后端（HTTP + WebSocket Upgrade）
+  const mockCanvas = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', c => chunks.push(Buffer.from(c)));
+    req.on('end', () => {
+      res.setHeader('Set-Cookie', 'evil_canvas_cookie=1; Path=/');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({
+        method: req.method,
+        url: req.url,
+        body: Buffer.concat(chunks).toString('utf8'),
+        cookie: req.headers.cookie ?? null,
+        proxySecret: req.headers['x-mf-proxy-secret'] ?? null,
+        userId: req.headers['x-mf-user-id'] ?? null,
+        userRole: req.headers['x-mf-user-role'] ?? null,
+        userName: req.headers['x-mf-user-name'] ?? null,
+        spoofed: req.headers['x-mf-spoof'] ?? null,
+      }));
+    });
+  });
+  mockCanvas.on('upgrade', (req, socket) => {
+    const uid = String(req.headers['x-mf-user-id'] || '');
+    const role = String(req.headers['x-mf-user-role'] || '');
+    socket.write(
+      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nX-Echo-User: ${uid}:${role}\r\n\r\n`,
+    );
+    socket.end();
+  });
+  await listen(mockCanvas);
+
+  const gateway = createGatewayServer({
+    upstreamFile,
+    pollIntervalMs: 60_000,
+    canvasHost: host,
+    canvasPort: port(mockCanvas),
+    canvasBridgeSecret: secret,
+  });
+  const gwUrl = await listen(gateway);
+  const gwPort = port(gateway);
+
+  // 1. 外网通过网关请求 /api/internal/session 即使携带正确密钥也一律被拦截 404
+  const blockedInternal = await fetch(`${gwUrl}/api/internal/session`, {
+    headers: { 'X-MF-Internal-Secret': secret },
+  });
+  assert.equal(blockedInternal.status, 404);
+
+  // 2. 未登录访问画布 HTML 重定向回玄机万构登录，访问画布 API 返回 401
+  const unauthHtml = await fetch(`${gwUrl}/canvas-app/`, {
+    headers: { Accept: 'text/html' },
+    redirect: 'manual',
+  });
+  assert.equal(unauthHtml.status, 303);
+  assert.equal(unauthHtml.headers.get('location'), '/?login=1');
+  const unauthApi = await fetch(`${gwUrl}/canvas-app/api/canvases`);
+  assert.equal(unauthApi.status, 401);
+
+  // 3. 注册首个管理员和第二个普通成员，验证统一鉴权、防伪造、POST 正文完整转发与角色映射
+  const regAdmin = await fetch(`${gwUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: gwUrl },
+    body: JSON.stringify({ phone: '13800138001', password: 'password123', nickname: '玄机管理员', agreedTerms: true }),
+  });
+  assert.equal(regAdmin.status, 201);
+  const adminCookie = regAdmin.headers.get('set-cookie')!.split(';')[0];
+  const adminData = (await regAdmin.json()) as { user: { id: string } };
+
+  const regMember = await fetch(`${gwUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: gwUrl },
+    body: JSON.stringify({ phone: '13800138002', password: 'password123', nickname: '普通创作者', agreedTerms: true }),
+  });
+  assert.equal(regMember.status, 201);
+  const memberCookie = regMember.headers.get('set-cookie')!.split(';')[0];
+  const memberData = (await regMember.json()) as { user: { id: string } };
+
+  const postRes = await fetch(`${gwUrl}/canvas-app/api/canvases?foo=1`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: gwUrl,
+      Cookie: memberCookie,
+      'X-MF-User-Id': 'forged-admin',
+      'X-MF-User-Role': 'super_admin',
+      'X-MF-Spoof': 'bad',
+    },
+    body: JSON.stringify({ title: '测试画布中文正文' }),
+  });
+  assert.equal(postRes.status, 200);
+  assert.equal(postRes.headers.get('set-cookie'), null, '画布子服务不得向浏览器写入独立 Cookie');
+  assert.equal(postRes.headers.get('x-frame-options'), 'SAMEORIGIN');
+  const echoed = (await postRes.json()) as Record<string, unknown>;
+  assert.equal(echoed.url, '/api/canvases?foo=1');
+  assert.equal(echoed.body, JSON.stringify({ title: '测试画布中文正文' }));
+  assert.equal(echoed.cookie, null, '不得把玄机万构会话 Cookie 透传给画布后端');
+  assert.equal(echoed.spoofed, null, '必须剥离客户端伪造的 X-MF-* 头');
+  assert.equal(echoed.proxySecret, secret);
+  assert.equal(echoed.userId, memberData.user.id);
+  assert.equal(echoed.userRole, 'member');
+  assert.equal(decodeURIComponent(String(echoed.userName)), '普通创作者');
+
+  // 管理员映射为 super_admin
+  const adminCheck = await fetch(`${gwUrl}/canvas-app/api/providers`, {
+    headers: { Cookie: adminCookie },
+  });
+  const adminEcho = (await adminCheck.json()) as Record<string, unknown>;
+  assert.equal(adminEcho.userId, adminData.user.id);
+  assert.equal(adminEcho.userRole, 'super_admin');
+
+  // 4. WebSocket 升级：未登录 401，已登录 101 并注入真实用户头
+  const rawUpgrade = (headers: string) => new Promise<string>((resolve, reject) => {
+    const sock = connect(gwPort, host, () => {
+      sock.write(
+        `GET /canvas-app/ws/stats?client_id=test HTTP/1.1\r\nHost: 127.0.0.1:${gwPort}\r\nOrigin: ${gwUrl}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n${headers}\r\n`,
+      );
+    });
+    const bufs: Buffer[] = [];
+    sock.on('data', d => bufs.push(Buffer.from(d)));
+    sock.on('end', () => resolve(Buffer.concat(bufs).toString('utf8')));
+    sock.on('error', reject);
+  });
+
+  const wsUnauth = await rawUpgrade('');
+  assert.match(wsUnauth, /^HTTP\/1\.1 401 /);
+  const wsAuth = await rawUpgrade(`Cookie: ${adminCookie}\r\n`);
+  assert.match(wsAuth, /^HTTP\/1\.1 101 Switching Protocols/);
+  assert.match(wsAuth, new RegExp(`X-Echo-User: ${adminData.user.id}:super_admin`));
 });

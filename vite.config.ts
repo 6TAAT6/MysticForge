@@ -99,6 +99,11 @@ export default defineConfig(({ command }) => {
           target: `http://127.0.0.1:${process.env.MYSTIC_API_PORT || '18176'}`,
           changeOrigin: false,
         },
+        '/canvas-app': {
+          target: `http://127.0.0.1:${process.env.MYSTIC_API_PORT || '18176'}`,
+          changeOrigin: false,
+          ws: true,
+        },
       },
     },
     build: {

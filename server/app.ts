@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -14,6 +15,14 @@ import { handleWorkspace } from './workspace.ts';
 interface AppOptions extends DatabaseOptions {
   webDistDir?: string;
   archivedAssetsDir?: string;
+  internalSecret?: string;
+}
+
+function secretMatched(provided: unknown, expected: string): boolean {
+  if (!expected || typeof provided !== 'string' || !provided) return false;
+  const a = createHash('sha256').update(provided).digest();
+  const b = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(a, b);
 }
 
 interface Reply {
@@ -58,9 +67,16 @@ async function api(
   searchParams: URLSearchParams,
   drain: Drain,
   info: AppVersionInfo,
+  internalSecret: string,
 ): Promise<Reply> {
   const method = req.method === 'HEAD' ? 'GET' : req.method ?? '';
   const route = `${method} ${pathname}`;
+  if (route === 'GET /api/internal/session') {
+    if (!secretMatched(req.headers['x-mf-internal-secret'], internalSecret)) {
+      throw new AppError(404, '接口不存在');
+    }
+    return { body: { user: getSessionUser(db, req) } };
+  }
   if (route === 'GET /api/version') {
     const { hashedAssets: _omit, ...publicInfo } = info;
     return { body: publicInfo };
@@ -157,6 +173,7 @@ export function createAppServer(options: AppOptions = {}) {
   const webDistDir = options.webDistDir ?? (process.env.MYSTIC_WEB_DIST_DIR || 'dist');
   const archivedAssetsDir = options.archivedAssetsDir ??
     (process.env.MYSTIC_ARCHIVED_ASSETS_DIR || path.join(dataDir, 'archived-assets'));
+  const internalSecret = options.internalSecret ?? (process.env.MYSTIC_CANVAS_BRIDGE_SECRET || '');
   const version = readVersion(webDistDir);
   const hashedSet = version.hashedAssets ? new Set(version.hashedAssets) : null;
   const db = openDatabase({ dataDir, dbPath: options.dbPath });
@@ -185,11 +202,11 @@ export function createAppServer(options: AppOptions = {}) {
         if (!res.hasHeader('X-App-Version')) apiHeaders();
         checkOrigin(req);
       }
-      if (pathname !== '/api/health' && pathname !== '/api/version') {
+      if (pathname !== '/api/health' && pathname !== '/api/version' && pathname !== '/api/internal/session') {
         if (drain.draining) throw new AppError(503, '服务正在切换，请稍后重试');
         drain.track(res);
       }
-      if (isApi) json(res, await api(db, req, pathname, searchParams, drain, version));
+      if (isApi) json(res, await api(db, req, pathname, searchParams, drain, version, internalSecret));
       else await serveWeb(req, res, pathname, drain, webDistDir, archivedAssetsDir, hashedSet);
     } catch (error) {
       if (res.headersSent || res.destroyed) return res.destroy();

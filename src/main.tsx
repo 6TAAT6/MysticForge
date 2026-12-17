@@ -41,6 +41,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
@@ -89,7 +90,8 @@ import {
 } from './model';
 import { AuthModal } from './components/AuthModal';
 import { BRAND_LOGO_DATA_URL } from './assets/brandLogo';
-import type { EmergencyDraftSaveOutcome } from './components/CanvasStudio';
+import { clearCanvasBrowserState } from './lib/canvas-session';
+import type { CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { UpdateNoticeBar } from './components/UpdateNoticeBar';
@@ -432,6 +434,7 @@ export function AppShell() {
     setProfileOpen(false);
     pendingActionRef.current = null;
     clearRestorePosition();
+    clearCanvasBrowserState();
     setModal((prev) => (prev && (prev.type === 'auth' || prev.type === 'help') ? prev : null));
   }, []);
 
@@ -475,6 +478,7 @@ export function AppShell() {
           setProfileOpen(false);
           pendingActionRef.current = null;
           clearRestorePosition();
+          clearCanvasBrowserState();
           setModal((prev) => (prev && prev.type === 'help' ? prev : null));
         }
         setUser(res.user);
@@ -664,6 +668,21 @@ export function AppShell() {
     location.hash = next;
   }, []);
 
+  // 外部直访 /canvas-app/* 未登录被网关导向 /?login=1 时自动弹出玄机万构登录框
+  useEffect(() => {
+    if (!authLoaded) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get('login') === '1') {
+      params.delete('login');
+      const nextSearch = params.toString();
+      history.replaceState(null, '', `${location.pathname}${nextSearch ? `?${nextSearch}` : ''}${location.hash}`);
+      if (!user) {
+        pendingActionRef.current = () => navigate('/canvas');
+        setModal({ type: 'auth' });
+      }
+    }
+  }, [authLoaded, navigate, user]);
+
   const requireAuth = (action: (freshProjects: ProjectRecord[], status: WorkspaceStatus) => void) => {
     if (user) {
       action(projects, workspaceStatus);
@@ -717,7 +736,7 @@ export function AppShell() {
       clearPrivateClientState();
       broadcastAuthChange(null);
       setToast('已退出当前账号');
-      if (route.startsWith('/canvas/') || route.startsWith('/projects/')) {
+      if (route === '/canvas' || route.startsWith('/canvas/') || route.startsWith('/canvas-settings/') || route.startsWith('/projects/')) {
         navigate('/');
       }
     } catch (err) {
@@ -756,39 +775,8 @@ export function AppShell() {
   };
 
   const handleEnterCanvasQuick = () => {
-    requireAuth(async (currentProjects, currentStatus) => {
-      const reqEpoch = getApiAuthEpoch();
-      let list: ProjectRecord[] | null = currentStatus === 'ready' ? currentProjects : null;
-      if (list === null) {
-        list = await loadWorkspaceData(reqEpoch);
-        if (reqEpoch !== getApiAuthEpoch()) return;
-        if (list === null) {
-          setToast('项目列表加载失败，请稍后重试（不会重复新建画布）');
-          return;
-        }
-      }
-      const existingCanvas = list
-        .filter((p) => p.deletedAt === null && p.kind === 'canvas')
-        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
-      if (existingCanvas) {
-        navigate(`/canvas/${existingCanvas.id}`);
-        return;
-      }
-      try {
-        const res = await api.createProject({
-          name: '未命名智能画布',
-          kind: 'canvas',
-          style: '真人',
-          description: '',
-        });
-        if (reqEpoch !== getApiAuthEpoch()) return;
-        setProjects((prev) => [res.project, ...prev]);
-        setToast('已为你创建新的智能画布');
-        navigate(`/canvas/${res.project.id}`);
-      } catch (err) {
-        if (reqEpoch !== getApiAuthEpoch()) return;
-        setToast(err instanceof ApiError ? err.message : '创建画布失败');
-      }
+    requireAuth(() => {
+      navigate('/canvas');
     });
   };
 
@@ -987,11 +975,20 @@ export function AppShell() {
     user && workspaceStatus === 'ready'
       ? projects.find((p) => route === `/projects/${p.id}` && p.deletedAt === null)
       : undefined;
-  const canvasMatch = /^\/canvas\/([^/]+)$/.exec(route);
+  const canvasProjectMatch = /^\/canvas\/([^/]+)$/.exec(route);
+  const canvasSettingsMatch = /^\/canvas-settings\/(api|comfyui)$/.exec(route);
+  const isCanvasRoute = route === '/canvas' || Boolean(canvasProjectMatch) || Boolean(canvasSettingsMatch);
+  const canvasViewMode: CanvasStudioView =
+    canvasSettingsMatch?.[1] === 'api'
+      ? 'api-settings'
+      : canvasSettingsMatch?.[1] === 'comfyui'
+        ? 'comfyui-settings'
+        : 'canvas';
   const canvasProject =
-    user && workspaceStatus === 'ready' && canvasMatch
-      ? projects.find((p) => p.id === canvasMatch[1] && p.deletedAt === null)
+    user && workspaceStatus === 'ready' && canvasProjectMatch
+      ? projects.find((p) => p.id === canvasProjectMatch[1] && p.deletedAt === null)
       : undefined;
+  const canvasRouteKey = canvasProject?.id ?? canvasViewMode;
 
   const recoveryBanner = blockedRecoveryDraft ? (
     <div className="recovery-banner" role="alert">
@@ -1010,7 +1007,7 @@ export function AppShell() {
     </div>
   ) : null;
 
-  if (canvasMatch) {
+  if (isCanvasRoute) {
     if (!authLoaded) {
       return (
         <>
@@ -1026,7 +1023,7 @@ export function AppShell() {
           <UpdateNoticeBar scene="app" />
           {recoveryBanner}
           <div className="wf-loading">
-            <p>请先登录后查看和编辑你的智能画布</p>
+            <p>请先登录玄机万构账号，即可免二次登录直接使用无限智能画布</p>
             <div style={{ display: 'flex', gap: 10 }}>
               <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
                 立即登录
@@ -1046,43 +1043,62 @@ export function AppShell() {
         </>
       );
     }
-    if (workspaceStatus === 'loading' || workspaceStatus === 'idle') {
+    if (canvasProjectMatch && (workspaceStatus === 'loading' || workspaceStatus === 'idle')) {
       return (
         <>
           <UpdateNoticeBar scene="workspace" />
           {recoveryBanner}
-          <div className="wf-loading">正在载入玄机智能画布…</div>
+          <div className="wf-loading">正在载入玄机无限画布…</div>
         </>
       );
     }
-    if (workspaceStatus === 'error') {
+    if (canvasProjectMatch && workspaceStatus === 'error') {
       return (
         <>
           <UpdateNoticeBar scene="app" />
           {recoveryBanner}
           <div className="wf-loading" role="alert">
-            <p>{workspaceError || '画布数据加载失败，请重试。'}</p>
+            <p>{workspaceError || '画布项目数据加载失败，请重试。'}</p>
             <div style={{ display: 'flex', gap: 10 }}>
               <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
                 重新加载
               </button>
-              <button type="button" className="secondary" onClick={() => navigate('/')}>
-                返回首页
+              <button type="button" className="secondary" onClick={() => navigate('/canvas')}>
+                直接打开无限画布
               </button>
             </div>
           </div>
         </>
       );
     }
-    if (!canvasProject) {
+    if (canvasProjectMatch && !canvasProject) {
       return (
         <>
           <UpdateNoticeBar scene="app" />
           {recoveryBanner}
           <div className="wf-loading">
             <p>没有找到这个画布项目，可能已被删除或移入回收站。</p>
-            <button type="button" className="primary" onClick={() => navigate('/projects')}>
-              返回我的项目
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="primary" onClick={() => navigate('/canvas')}>
+                进入无限画布
+              </button>
+              <button type="button" className="secondary" onClick={() => navigate('/projects')}>
+                返回我的项目
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    }
+    if (canvasSettingsMatch && user.role !== 'admin') {
+      return (
+        <>
+          <UpdateNoticeBar scene="app" />
+          {recoveryBanner}
+          <div className="wf-loading">
+            <p>模型接口与 ComfyUI 设置仅限管理员访问。</p>
+            <button type="button" className="primary" onClick={() => navigate('/canvas')}>
+              返回无限画布
             </button>
           </div>
         </>
@@ -1093,22 +1109,35 @@ export function AppShell() {
         <UpdateNoticeBar scene="workspace" />
         {recoveryBanner}
         <RouteErrorBoundary
-          resetKey={`${user.id}:${canvasProject.id}`}
-          onBack={() => navigate('/projects')}
+          resetKey={`${user.id}:${canvasRouteKey}`}
+          onBack={() => navigate('/')}
         >
-          <Suspense fallback={<div className="wf-loading">正在打开玄机智能画布…</div>}>
+          <Suspense fallback={<div className="wf-loading">正在打开玄机无限画布…</div>}>
             <CanvasStudio
-              key={`${user.id}:${canvasProject.id}`}
-              userId={user.id}
+              key={`${user.id}:${canvasRouteKey}`}
+              user={user}
               project={canvasProject}
-              onBack={() => navigate('/projects')}
-              onProjectSaved={updateProjectRecord}
+              initialView={canvasViewMode}
+              onBack={() => navigate(canvasProject ? '/projects' : '/')}
+              onOpenCredits={() => setModal({ type: 'credits' })}
+              onUnauthorized={() => {
+                advanceApiAuthEpoch();
+                clearPrivateClientState();
+                setToast('登录状态已失效，请重新登录');
+                setModal({ type: 'auth' });
+              }}
               onToast={setToast}
-              registerExitGuard={registerExitGuard}
-              registerEmergencyDraftSaver={registerEmergencyDraftSaver}
             />
           </Suspense>
         </RouteErrorBoundary>
+        {modal?.type === 'credits' && (
+          <CreditsModal
+            user={user}
+            onClose={() => setModal(null)}
+            onCreditsUpdated={handleCreditsUpdated}
+            onToast={setToast}
+          />
+        )}
         {toast && (
           <div className="toast" role="status">
             <CheckCircle2 size={18} />
@@ -1402,6 +1431,18 @@ export function AppShell() {
                     <Coins size={15} />
                     <span>积分中心（✦ {user.credits}）</span>
                   </button>
+                  {user.role === 'admin' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/canvas-settings/api');
+                      }}
+                    >
+                      <SlidersHorizontal size={15} />
+                      <span>画布模型接口设置</span>
+                    </button>
+                  )}
                   <button type="button" onClick={() => void handleManualVersionCheck()}>
                     <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
                     <span>
@@ -2360,7 +2401,7 @@ export function AppShell() {
           <div className="help-steps">
             {[
               ['01', '账号与积分中心', '手机号注册即赠 100 体验积分，每日可签到领积分，每笔变动均记录在原子账本中。'],
-              ['02', '从智能画布开始', '新建或打开画布自由编排灵感、剧情、分镜与音频卡片，自动保存到云端数据库。'],
+              ['02', '全能无限智能画布', '登录后免二次验证即可直接进入无限节点画布，支持文本、图片、视频、导演台、音频、脚本、素材库与 AI 创作助手。'],
               ['03', '自主热更新不打断', '系统发布新版本时会安静弹出提示条，你可以点「稍后」继续干活，或点「保存并更新」无损切入新版。'],
             ].map(([n, title, text]) => (
               <div key={n}>

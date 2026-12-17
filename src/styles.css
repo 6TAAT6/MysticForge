@@ -1785,8 +1785,168 @@ main { min-height: calc(100vh - 58px); }
 .admin-user-balance { font-size: 13.5px; font-weight: 700; color: var(--cyan-bright); }
 
 /* =====================================================================
-   原生智能画布（统一玄钛极夜冰青风格）
+   玄机无限画布嵌入式旗舰壳（44px 极简顶栏 + 全屏无缝画布引擎）
    ===================================================================== */
+.canvas-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #090b0f;
+  position: relative;
+  z-index: 2;
+}
+.canvas-shell-bar {
+  height: 48px;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: rgba(11, 13, 18, 0.96);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 5;
+}
+.canvas-shell-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.canvas-shell-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.canvas-shell-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(244, 246, 250, 0.72);
+  flex-shrink: 0;
+}
+.canvas-shell-home-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.canvas-shell-crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+}
+.canvas-shell-crumb strong {
+  color: #f4f6fa;
+  font-weight: 600;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.canvas-shell-sep { color: rgba(244, 246, 250, 0.25); }
+.canvas-shell-sub { color: rgba(244, 246, 250, 0.56); font-size: 12.5px; white-space: nowrap; }
+.canvas-shell-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.canvas-shell-tabs button {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(244, 246, 250, 0.62);
+  white-space: nowrap;
+}
+.canvas-shell-tabs button:hover { color: #ffffff; }
+.canvas-shell-tabs button.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+.canvas-shell-credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: var(--cyan-bright);
+  font-size: 12px;
+  font-weight: 600;
+}
+.canvas-shell-credits:hover {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.canvas-shell-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 246, 250, 0.68);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.canvas-shell-icon-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.canvas-shell-icon-btn.active {
+  color: var(--cyan-bright);
+  background: rgba(34, 211, 238, 0.15);
+  border-color: rgba(56, 189, 248, 0.42);
+}
+.canvas-shell-frame-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #090b0f;
+}
+.canvas-shell-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #090b0f;
+  transition: opacity 220ms ease;
+}
+.canvas-shell-iframe.is-loading { opacity: 0; }
+.canvas-shell-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #bae6fd;
+  font-size: 13.5px;
+  z-index: 3;
+}
+
+/* 原生智能画布旧类名兼容占位 */
 .canvas-studio { display: flex; flex-direction: column; height: 100vh; background: #090b0f; position: relative; z-index: 2; }
 .canvas-studio-bar {
   min-height: 56px;
@@ -2069,6 +2229,11 @@ main { min-height: calc(100vh - 58px); }
   .toolbar-right .search-box, .asset-toolbar .search-box { flex: 1; min-width: 140px; width: auto; }
   .admin-form-grid { grid-template-columns: 1fr; }
   .auth-form-pane { padding: 24px 18px 20px; }
+  .canvas-shell-bar { grid-template-columns: auto 1fr auto; padding: 0 8px; gap: 6px; }
+  .canvas-shell-crumb { display: none; }
+  .canvas-shell-tabs { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .canvas-shell-tabs button { padding: 4px 10px; font-size: 11.5px; }
+  .canvas-shell-credits { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -176,8 +176,10 @@ test('防回归守卫：热更新保护、错误边界、画布重挂载键与�
   const creditsSrc = fs.readFileSync(path.join(repoRoot, 'src/components/CreditsModal.tsx'), 'utf8');
 
   assert.match(mainSrc, /<RouteErrorBoundary/, '懒加载工作区必须包裹 RouteErrorBoundary 防止白屏');
-  assert.match(mainSrc, /<CanvasStudio[\s\S]*key=\{`\$\{user\.id\}:\$\{canvasProject\.id\}`\}/, '画布必须按账号+项目重建');
-  assert.match(canvasSrc, /sessionStorage\.getItem\(key\)\s*===\s*serialized/, '画布应急草稿必须回读校验');
+  assert.match(mainSrc, /<CanvasStudio[\s\S]*key=\{`\$\{user\.id\}:\$\{canvasRouteKey\}`\}/, '画布必须按账号与视图重建防串号');
+  assert.match(canvasSrc, /event\.origin !== window\.location\.origin/, '画布跨窗口消息必须严格校验同源');
+  assert.match(canvasSrc, /registerBeforeUpdateHook/, '画布壳必须接入热更新保护钩子防中断生成');
+  assert.match(mainSrc, /clearCanvasBrowserState\(\)/, '退出与换号必须清理画布浏览器残留状态');
   assert.match(mainSrc, /sessionStorage\.getItem\(key\)\s*===\s*serialized/, '备忘应急草稿必须回读校验');
   assert.match(barSrc, /onClick=\{dismissBanner\}/, '所有更新提示均必须保留「稍后」按钮');
   assert.match(creditsSrc, /parseStrictCreditDelta/, '管理员调账必须使用严格整数校验');
