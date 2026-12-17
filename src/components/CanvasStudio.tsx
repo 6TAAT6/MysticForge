@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Coins,
@@ -56,7 +56,7 @@ const VIEW_TO_PATH: Record<CanvasStudioView, string> = {
   'comfyui-settings': '/canvas-app/static/comfyui-settings.html',
 };
 
-function buildCanvasIframeUrl(view: CanvasStudioView, project?: ProjectRecord): string {
+function buildCanvasIframeUrl(view: CanvasStudioView, project?: ProjectRecord, reloadNonce = 0): string {
   const base = VIEW_TO_PATH[view];
   const params = new URLSearchParams();
   params.set('embed', 'mysticforge');
@@ -65,6 +65,7 @@ function buildCanvasIframeUrl(view: CanvasStudioView, project?: ProjectRecord): 
     if (project.name) params.set('mf_title', project.name);
     if (project.description) params.set('mf_prompt', project.description.slice(0, 1500));
   }
+  if (reloadNonce > 0) params.set('_r', String(reloadNonce));
   return `${base}?${params.toString()}`;
 }
 
@@ -79,44 +80,66 @@ export default function CanvasStudio({
 }: CanvasStudioProps) {
   const { registerBeforeUpdateHook } = useAppVersion();
   const isAdmin = user.role === 'admin';
-  const normalizeView = (v: CanvasStudioView): CanvasStudioView =>
-    !isAdmin && (v === 'api-settings' || v === 'comfyui-settings') ? 'canvas' : v;
+  const normalizeView = useCallback(
+    (v: CanvasStudioView): CanvasStudioView =>
+      !isAdmin && (v === 'api-settings' || v === 'comfyui-settings') ? 'canvas' : v,
+    [isAdmin],
+  );
 
-  const [view, setView] = useState<CanvasStudioView>(() => normalizeView(initialView));
-  const [reloadNonce, setReloadNonce] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const firstView = normalizeView(initialView);
+  const [view, setView] = useState<CanvasStudioView>(firstView);
+  // 懒挂载保活池：首次点进某个标签才挂载，切换标签不再销毁重载，切回瞬间 0ms 响应
+  const [mountedViews, setMountedViews] = useState<CanvasStudioView[]>([firstView]);
+  const [readyViews, setReadyViews] = useState<Partial<Record<CanvasStudioView, boolean>>>({});
+  const [reloadNonces, setReloadNonces] = useState<Partial<Record<CanvasStudioView, number>>>({});
   const [loadSlow, setLoadSlow] = useState(false);
 
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const iframeRefs = useRef<Partial<Record<CanvasStudioView, HTMLIFrameElement | null>>>({});
   const busyStateRef = useRef<{ activeTasks: number; unsaved: boolean }>({
     activeTasks: 0,
     unsaved: false,
   });
 
+  const switchView = useCallback(
+    (next: CanvasStudioView) => {
+      const safe = normalizeView(next);
+      setView(safe);
+      setMountedViews((prev) => (prev.includes(safe) ? prev : [...prev, safe]));
+    },
+    [normalizeView],
+  );
+
   useEffect(() => {
-    setView(normalizeView(initialView));
-  }, [initialView, isAdmin]);
+    switchView(initialView);
+  }, [initialView, switchView]);
 
   useEffect(() => {
     clearRestorePosition();
   }, []);
 
-  const iframeSrc = useMemo(() => {
-    const url = buildCanvasIframeUrl(view, project);
-    return reloadNonce > 0 ? `${url}&_r=${reloadNonce}` : url;
-  }, [project, reloadNonce, view]);
+  const currentReady = Boolean(readyViews[view]);
+  const currentNonce = reloadNonces[view] ?? 0;
 
   useEffect(() => {
-    setLoading(true);
+    if (currentReady) {
+      setLoadSlow(false);
+      return;
+    }
     setLoadSlow(false);
     const slowTimer = window.setTimeout(() => setLoadSlow(true), 6000);
-    // 若子页内部分字体或外链延迟触发 window.load，兜底 2.5 秒后渐显避免长时间遮挡已渲染界面
-    const revealTimer = window.setTimeout(() => setLoading(false), 2500);
+    const revealTimer = window.setTimeout(() => {
+      setReadyViews((prev) => (prev[view] ? prev : { ...prev, [view]: true }));
+    }, 2200);
     return () => {
       window.clearTimeout(slowTimer);
       window.clearTimeout(revealTimer);
     };
-  }, [iframeSrc]);
+  }, [currentNonce, currentReady, view]);
+
+  const reloadActiveView = () => {
+    setReadyViews((prev) => ({ ...prev, [view]: false }));
+    setReloadNonces((prev) => ({ ...prev, [view]: (prev[view] ?? 0) + 1 }));
+  };
 
   // 热更新保护钩子：画布存在进行中的生图/生视频任务时温和拦截刷新，避免中断创作
   useEffect(() => {
@@ -130,10 +153,9 @@ export default function CanvasStudio({
       }
       if (busyStateRef.current.unsaved) {
         try {
-          iframeRef.current?.contentWindow?.postMessage(
-            { type: 'mystic:flush-save' },
-            window.location.origin,
-          );
+          Object.values(iframeRefs.current).forEach((frame) => {
+            frame?.contentWindow?.postMessage({ type: 'mystic:flush-save' }, window.location.origin);
+          });
         } catch {
           // 忽略跨窗口消息异常
         }
@@ -143,14 +165,18 @@ export default function CanvasStudio({
     });
   }, [registerBeforeUpdateHook]);
 
-  // 严格校验同源 postMessage，承接画布内返回、401 登录态失效、提示与忙碌状态同步
+  // 严格校验同源 postMessage，承接画布内返回、401 登录态失效、首屏就绪与忙碌状态同步
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data as Record<string, unknown> | null;
       if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
       if (data.type === 'mystic:ready') {
-        setLoading(false);
+        const matched = (Object.entries(iframeRefs.current) as [CanvasStudioView, HTMLIFrameElement | null][]).find(
+          ([, el]) => el && el.contentWindow === event.source,
+        );
+        const targetView = matched ? matched[0] : view;
+        setReadyViews((prev) => (prev[targetView] ? prev : { ...prev, [targetView]: true }));
         return;
       }
       if (data.type === 'mystic:back') {
@@ -167,7 +193,7 @@ export default function CanvasStudio({
       }
       if (data.type === 'mystic:switch-view' && typeof data.view === 'string') {
         const target = data.view as CanvasStudioView;
-        if (target in VIEW_TO_PATH) setView(normalizeView(target));
+        if (target in VIEW_TO_PATH) switchView(target);
         return;
       }
       if (data.type === 'mystic:busy') {
@@ -179,7 +205,11 @@ export default function CanvasStudio({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [onBack, onToast, onUnauthorized]);
+  }, [onBack, onToast, onUnauthorized, switchView, view]);
+
+  const activeExternalUrl = buildCanvasIframeUrl(view, project, 0)
+    .replace(/([?&])embed=mysticforge(&|$)/, '$1')
+    .replace(/[?&]$/, '');
 
   return (
     <div className="canvas-shell">
@@ -213,7 +243,7 @@ export default function CanvasStudio({
               role="tab"
               aria-selected={view === tab.id}
               className={view === tab.id ? 'active' : ''}
-              onClick={() => setView(tab.id)}
+              onClick={() => switchView(tab.id)}
             >
               {tab.label}
             </button>
@@ -226,7 +256,7 @@ export default function CanvasStudio({
               <button
                 type="button"
                 className={`canvas-shell-icon-btn ${view === 'api-settings' ? 'active' : ''}`}
-                onClick={() => setView(view === 'api-settings' ? 'canvas' : 'api-settings')}
+                onClick={() => switchView(view === 'api-settings' ? 'canvas' : 'api-settings')}
                 title="模型与 API 接口设置（管理员）"
                 aria-label="模型与 API 接口设置"
               >
@@ -235,7 +265,7 @@ export default function CanvasStudio({
               <button
                 type="button"
                 className={`canvas-shell-icon-btn ${view === 'comfyui-settings' ? 'active' : ''}`}
-                onClick={() => setView(view === 'comfyui-settings' ? 'canvas' : 'comfyui-settings')}
+                onClick={() => switchView(view === 'comfyui-settings' ? 'canvas' : 'comfyui-settings')}
                 title="ComfyUI 节点设置（管理员）"
                 aria-label="ComfyUI 节点设置"
               >
@@ -255,7 +285,7 @@ export default function CanvasStudio({
           <button
             type="button"
             className="canvas-shell-icon-btn"
-            onClick={() => setReloadNonce((n) => n + 1)}
+            onClick={reloadActiveView}
             title="重新加载当前工作区"
             aria-label="重新加载当前工作区"
           >
@@ -263,7 +293,7 @@ export default function CanvasStudio({
           </button>
           <a
             className="canvas-shell-icon-btn"
-            href={iframeSrc.replace(/([?&])embed=mysticforge(&|$)/, '$1').replace(/[?&]$/, '')}
+            href={activeExternalUrl}
             target="_blank"
             rel="noopener noreferrer"
             title="在新标签页全屏打开"
@@ -275,30 +305,37 @@ export default function CanvasStudio({
       </header>
 
       <div className="canvas-shell-frame-wrap">
-        {loading && (
+        {!currentReady && (
           <div className="canvas-shell-loading" role="status">
             <Loader2 size={22} className="spin" />
-            <span>正在载入玄机无限画布引擎…</span>
+            <span>正在载入玄机无限画布…</span>
             {loadSlow && (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setReloadNonce((n) => n + 1)}
-              >
-                重新连接画布
+              <button type="button" className="secondary" onClick={reloadActiveView}>
+                重新加载当前视图
               </button>
             )}
           </div>
         )}
-        <iframe
-          ref={iframeRef}
-          key={`${user.id}:${view}:${project?.id || 'main'}:${reloadNonce}`}
-          className={`canvas-shell-iframe ${loading ? 'is-loading' : ''}`}
-          src={iframeSrc}
-          title="玄机万构 · 无限创作空间"
-          allow="clipboard-read; clipboard-write"
-          onLoad={() => setLoading(false)}
-        />
+        {mountedViews.map((v) => {
+          const nonce = reloadNonces[v] ?? 0;
+          const isActive = v === view;
+          const isReady = Boolean(readyViews[v]);
+          const src = buildCanvasIframeUrl(v, project, nonce);
+          return (
+            <iframe
+              key={`${user.id}:${v}:${project?.id || 'main'}:${nonce}`}
+              ref={(el) => {
+                iframeRefs.current[v] = el;
+              }}
+              className={`canvas-shell-iframe ${isReady ? '' : 'is-loading'}`}
+              style={{ display: isActive ? 'block' : 'none' }}
+              src={src}
+              title={`玄机万构 · ${v}`}
+              allow="clipboard-read; clipboard-write"
+              onLoad={() => setReadyViews((prev) => (prev[v] ? prev : { ...prev, [v]: true }))}
+            />
+          );
+        })}
       </div>
     </div>
   );

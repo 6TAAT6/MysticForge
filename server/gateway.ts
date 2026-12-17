@@ -215,6 +215,56 @@ function forward(
   else req.pipe(sent);
 }
 
+function isCanvasPublicCodeAsset(rewrittenPath: string, method: string): boolean {
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  const pathname = rewrittenPath.split('?')[0] ?? '';
+  return (
+    pathname.startsWith('/static/js/') ||
+    pathname.startsWith('/static/css/') ||
+    pathname.startsWith('/static/vendor/') ||
+    pathname.startsWith('/static/images/') ||
+    pathname.startsWith('/static/runninghub/')
+  );
+}
+
+function forwardCanvasPublicStatic(
+  req: IncomingMessage,
+  res: ServerResponse,
+  canvasHost: string,
+  canvasPort: number,
+  rewrittenPath: string,
+) {
+  const headers = passHeaders(req.headers, { stripAuthBridge: true, stripCookie: true });
+  const sent = request({
+    host: canvasHost,
+    port: canvasPort,
+    method: req.method,
+    path: rewrittenPath,
+    headers,
+    agent: false,
+  }, incoming => {
+    const outHeaders = passHeaders(incoming.headers);
+    delete outHeaders['set-cookie'];
+    if ((incoming.statusCode ?? 500) === 200) {
+      outHeaders['cache-control'] = 'public, max-age=31536000, immutable';
+    }
+    outHeaders['x-content-type-options'] = 'nosniff';
+    res.writeHead(incoming.statusCode ?? 502, outHeaders);
+    pipeline(incoming, res, error => {
+      if (error) res.destroy();
+    });
+  });
+  const abort = () => sent.destroy();
+  res.once('close', abort);
+  sent.once('error', () => {
+    res.off('close', abort);
+    if (res.destroyed || res.headersSent) return;
+    res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ error: '画布静态资源暂不可用' }));
+  });
+  sent.end();
+}
+
 function forwardCanvasHttp(
   req: IncomingMessage,
   res: ServerResponse,
@@ -317,6 +367,12 @@ export function createGatewayServer({
         return;
       }
       const rewritten = rewriteCanvasPath(urlStr);
+      // 公共前端静态代码与字体（不含任何用户数据与 HTML 页面）：直通强缓存，跳过冗余会话查库
+      if (isCanvasPublicCodeAsset(rewritten, req.method ?? 'GET')) {
+        drain.track(res, true);
+        forwardCanvasPublicStatic(req, res, canvasHost, canvasPort, rewritten);
+        return;
+      }
       // 异步鉴权前先暂停请求体流，确保 POST/上传正文 100% 完整转发不丢失
       req.pause();
       // 画布直连常驻子服务，不占用玄机万构 A/B 槽位，避免热切版卡排空
