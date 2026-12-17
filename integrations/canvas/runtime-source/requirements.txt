@@ -1,9 +1,0 @@
-fastapi
-uvicorn
-websockets
-requests
-pydantic
-python-multipart
-httpx
-pillow
-olefile>=0.47

@@ -1,6 +1,0 @@
-node_modules/
-apps/drama-studio/dist/
-__pycache__/
-.env*
-.hermes*/
-preview-env/

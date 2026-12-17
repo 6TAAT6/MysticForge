@@ -1,8 +1,0 @@
-{
-  "source": "main.py",
-  "baseline_sha256": "6b46c14dc4fd346f69a95c9aa257168f96f2829fd6dfc78300105d607d38add7",
-  "patched_sha256": "8dbf1dbef710a21d54aa055c630791cb820001d41f943d4431fbdaaefa172bec",
-  "scope": "仅增加服务端keyword-only工作台项目ID参数，首次保存前写入标记",
-  "formal_source_modified": false,
-  "runtime_image_id": "sha256:2028d46f8d81064ca693bcbae99abc7bf83bbbaaf67072b694c9bf7c1c293cf0"
-}

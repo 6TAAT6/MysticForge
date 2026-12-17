@@ -1,4 +1,0 @@
-FROM tiangong-canvas-runtime:20261023-r1
-USER root
-RUN pip install --only-binary=:all: --no-cache-dir --no-deps pillow==13.0.0 && pip check
-USER canvas

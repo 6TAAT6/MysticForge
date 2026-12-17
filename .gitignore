@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-server/
+data/
+.releases/
 *.tsbuildinfo
 .DS_Store
 artifacts/

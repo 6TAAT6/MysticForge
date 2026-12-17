@@ -1,5 +1,0 @@
-# 独立文稿解析环境；不安装到正式智能体或系统 Python。
-pypdf==6.21.2
-defusedxml==0.7.1
-striprtf==0.0.29
-xlrd==2.0.2

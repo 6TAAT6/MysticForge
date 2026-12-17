@@ -1,90 +1,87 @@
-export type Project = {
-  id: string;
-  name: string;
-  kind: 'canvas' | 'script' | 'topic';
-  style: string;
-  updatedAt: number;
-  deletedAt: number | null;
-  description: string;
-  workflow?: 'novel' | 'score' | 'quality';
-};
+import type { AssetRecord, CreditBizType, ProjectKind, ProjectRecord } from '../shared/types';
 
-export type Asset = {
-  id: string;
-  name: string;
-  category: '人设' | '场景' | '道具' | '站位' | '音频';
-  description: string;
-  updatedAt: number;
-  deletedAt: number | null;
-  preview?: string;
-};
-
-export type Workspace = { projects: Project[]; assets: Asset[] };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+export function matchesSearch(name: string, search: string): boolean {
+  return name.toLowerCase().includes(search.trim().toLowerCase());
 }
 
-function isTimestamp(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+export const MAX_CREDIT_DELTA = 10_000_000;
+
+/** 严格解析纯整数积分变动（拒绝小数、科学计数法如 1e3、0 及超限金额）。 */
+export function parseStrictCreditDelta(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^[+-]?\d+$/.test(trimmed)) return null;
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num) || num === 0 || Math.abs(num) > MAX_CREDIT_DELTA) {
+    return null;
+  }
+  return num;
 }
 
-function hasCommonFields(value: Record<string, unknown>): boolean {
-  return typeof value.id === 'string' && value.id.trim().length > 0
-    && typeof value.name === 'string'
-    && typeof value.description === 'string'
-    && isTimestamp(value.updatedAt)
-    && (value.deletedAt === null || isTimestamp(value.deletedAt));
+export function formatDateText(time: number): string {
+  const ago = Date.now() - time;
+  if (ago < 60_000) return '刚刚';
+  if (ago < 3_600_000) return `${Math.floor(ago / 60_000)}分钟前`;
+  if (ago < 86_400_000) return `${Math.floor(ago / 3_600_000)}小时前`;
+  return new Date(time).toLocaleDateString('zh-CN');
 }
 
-function isProject(value: unknown): value is Project {
-  return isRecord(value) && hasCommonFields(value)
-    && typeof value.style === 'string'
-    && (value.kind === 'canvas' || value.kind === 'script' || value.kind === 'topic');
+export function formatFullTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-function isAsset(value: unknown): value is Asset {
-  return isRecord(value) && hasCommonFields(value)
-    && (value.category === '人设' || value.category === '场景' || value.category === '道具'
-      || value.category === '站位' || value.category === '音频');
+export function projectKindLabel(kind: ProjectKind): string {
+  if (kind === 'canvas') return '智能画布';
+  if (kind === 'audio') return '配音台';
+  return '短剧工坊';
 }
 
-const bitmapPreview = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,[A-Za-z0-9+/]+={0,2}$/i;
-
-export function decodeWorkspace(raw: string | null): Workspace {
-  const empty: Workspace = { projects: [], assets: [] };
-  if (!raw) return empty;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed)) return empty;
-    return {
-      projects: Array.isArray(parsed.projects) ? parsed.projects.filter(isProject).map(
-        ({ id, name, kind, style, updatedAt, deletedAt, description, workflow }) =>
-          ({ id, name, kind, style, updatedAt, deletedAt, description, ...(workflow === 'novel' || workflow === 'score' || workflow === 'quality' ? { workflow } : {}) }),
-      ) : [],
-      assets: Array.isArray(parsed.assets) ? parsed.assets.filter(isAsset).map(
-        ({ id, name, category, description, updatedAt, deletedAt, preview }) => ({
-          id, name, category, description, updatedAt, deletedAt,
-          ...(typeof preview === 'string' && bitmapPreview.test(preview) ? { preview } : {}),
-        }),
-      ) : [],
-    };
-  } catch {
-    return empty;
+export function creditBizLabel(bizType: CreditBizType): string {
+  switch (bizType) {
+    case 'welcome':
+      return '新人赠礼';
+    case 'daily_checkin':
+      return '每日签到';
+    case 'admin_grant':
+      return '管理员发放';
+    case 'admin_deduct':
+      return '管理员扣减';
+    case 'consume':
+      return '创作消耗';
+    case 'refund':
+      return '失败返还';
+    case 'redeem':
+      return '积分兑换';
+    default:
+      return '积分变动';
   }
 }
 
-export function updateProject(items: Project[], id: string, patch: Partial<Project>): Project[] {
-  return items.map(item => item.id === id ? { ...item, ...patch } : item);
+export function filterActiveProjects(
+  projects: ProjectRecord[],
+  tab: string,
+  search: string,
+): ProjectRecord[] {
+  return projects
+    .filter((p) => p.deletedAt === null)
+    .filter((p) => (tab !== '画布' || p.kind === 'canvas') && matchesSearch(p.name, search))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function validToolUrl(value: string): boolean {
-  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return false;
-  try {
-    const url = new URL(value);
-    return (url.protocol === 'http:' || url.protocol === 'https:')
-      && url.hostname.length > 0 && url.username === '' && url.password === '';
-  } catch {
-    return false;
-  }
+export function filterActiveAssets(
+  assets: AssetRecord[],
+  category: string,
+  search: string,
+  sortNewest: boolean,
+): AssetRecord[] {
+  return assets
+    .filter((a) => a.deletedAt === null)
+    .filter((a) => (category === '全部' || a.category === category) && matchesSearch(a.name, search))
+    .sort((a, b) => (sortNewest ? b.updatedAt - a.updatedAt : a.updatedAt - b.updatedAt));
 }
