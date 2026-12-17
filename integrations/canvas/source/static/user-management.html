@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <script src="/static/js/diagnostics.js?v=20260909-logging-v1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理</title>
+    <style>
+        :root{--bg:#F2F2F2;--panel:#F2F2F2;--ink:#151626;--muted:#8FADBF;--line:#F2F2F2;--soft:#F2F2F2;--danger:#464759;--accent:#151626}
+        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}.page{padding:28px;min-height:100vh}.wrap{max-width:1240px;margin:auto}.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.head h1{margin:0 0 5px;font-size:24px}.head p{margin:0;color:var(--muted);font-size:12px}.head-actions{display:flex;gap:9px}.btn{height:38px;border:1px solid var(--line);border-radius:10px;background:#F2F2F2;color:var(--ink);padding:0 14px;font-weight:750;font-size:12px;cursor:pointer}.btn.primary{background:var(--accent);color:#F2F2F2;border-color:var(--accent)}.btn.danger{color:var(--danger)}.btn:disabled{opacity:.45;cursor:not-allowed}
+        .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.summary-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px 18px}.summary-label{font-size:11px;color:var(--muted);margin-bottom:8px}.summary-value{font-weight:850;font-size:20px}.summary-note{font-size:11px;color:var(--muted);margin-top:5px}
+        .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line)}.panel-title{font-size:14px;font-weight:850}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.form{padding:18px}.field{margin-bottom:14px}.field label{display:block;font-size:11px;font-weight:750;color:#56738C;margin-bottom:7px}.field input,.field select{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;outline:none;color:var(--ink)}.field input:focus,.field select:focus{border-color:#8FADBF;background:#F2F2F2}.form .btn{width:100%;height:43px}.form-note{font-size:10px;line-height:1.65;color:var(--muted);margin-top:13px}.message{min-height:18px;font-size:11px;margin-top:10px}.message.error{color:var(--danger)}.message.ok{color:#8FADBF}
+        .table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}.table th{font-size:10px;color:var(--muted);letter-spacing:.7px;background:#F2F2F2}.user-cell{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:11px;background:#F2F2F2;display:grid;place-items:center;font-weight:900}.user-name{font-weight:800}.username{color:var(--muted);font-size:10px;margin-top:3px}.role{display:inline-flex;padding:5px 9px;border-radius:999px;background:#F2F2F2;font-size:10px;font-weight:800}.role.super_admin{background:#F2F2F2;color:#151626;border:1px solid #8FADBF}.role.admin{background:#151626;color:#F2F2F2}.role.leader{background:#F2F2F2;color:#56738C}.role.member{background:#F2F2F2;color:#56738C}.table-actions{display:flex;align-items:center;gap:6px}.table-actions .btn{height:30px;padding:0 10px}.empty{padding:56px 20px;text-align:center;color:var(--muted);font-size:12px}.current{background:#F2F2F2}.scope{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px 18px;font-size:11px;color:#56738C;line-height:1.8}.scope strong{color:var(--ink)}
+        .edit-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(21, 22, 38, 0.72);backdrop-filter:blur(8px)}.edit-modal[hidden]{display:none}.edit-dialog{width:min(460px,100%);border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 24px 70px rgba(21, 22, 38, 0.42);overflow:hidden}.edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px;border-bottom:1px solid var(--line)}.edit-title{font-size:16px;font-weight:850}.edit-sub{margin-top:5px;color:var(--muted);font-size:11px}.edit-close{width:32px;height:32px;padding:0;font-size:20px;line-height:1}.edit-form{padding:18px}.edit-role{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:750}.edit-role:disabled{color:var(--muted);opacity:1}.edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.edit-actions .btn{min-width:84px}.edit-actions .btn.primary{width:auto}.edit-message{margin-top:12px}
+        :root{color-scheme:dark;--bg:#151626;--panel:#151626;--ink:#F2F2F2;--muted:#8FADBF;--line:#464759;--soft:#151626;--raised:#151626;--danger:#F2F2F2;--accent:#56738C;--accent-ink:#F2F2F2}
+        *{letter-spacing:0}body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}.page{padding:24px}.head{margin-bottom:18px}.head h1{font-size:22px}.btn{border-color:var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.btn:hover{background:var(--raised);border-color:#464759}.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.primary:hover{background:#8FADBF;border-color:#8FADBF}.btn.danger{color:var(--danger)}
+        .summary{gap:10px}.summary-card,.panel,.scope{background:var(--panel);border-color:var(--line);border-radius:8px}.panel-head{border-color:var(--line)}.field label{color:var(--muted)}.field input,.field select{border-color:var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}.field input:focus,.field select:focus{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px rgba(86, 115, 140, 0.24)}
+        .table th,.table td{border-color:var(--line)}.table th{background:#151626;color:var(--muted)}.table tr:hover td{background:var(--raised)}.current{background:#151626}.avatar{background:var(--raised);color:var(--accent)}.role{background:var(--raised);color:var(--muted)}.role.super_admin{background:#F2F2F2;color:#151626;border-color:#F2F2F2}.role.admin{background:var(--accent);color:var(--accent-ink)}.role.leader{background:#464759;color:#8FADBF}.role.member{background:#151626;color:#8FADBF}.scope{color:var(--muted)}.scope strong{color:var(--ink)}.message.ok{color:#8FADBF}
+        ::selection{background:rgba(86, 115, 140, 0.38);color:#F2F2F2}*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+        @media(max-width:800px){.page{padding:16px}.layout{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.head{gap:12px}.head-actions{flex-direction:column}.table th,.table td{padding:12px}.edit-modal{align-items:flex-end;padding:12px}.edit-dialog{width:100%}}
+    </style>
+    <link rel="stylesheet" href="/static/css/studio-ui.css?v=2026.07.15.1785405211">
+</head>
+<body class="user-management-page studio-theme-dark theme-dark">
+<main class="page"><div class="wrap">
+    <header class="head"><div><h1>用户管理</h1><p>按超级管理员、管理员、组长、组员四个层级管理团队账号</p></div><div class="head-actions"><button class="btn" id="refreshBtn">刷新</button><button class="btn danger" id="logoutBtn">退出登录</button></div></header>
+    <section class="summary"><div class="summary-card"><div class="summary-label">当前用户</div><div id="currentName" class="summary-value">—</div><div id="currentUsername" class="summary-note">—</div></div><div class="summary-card"><div class="summary-label">当前角色</div><div id="currentRole" class="summary-value">—</div><div class="summary-note">权限同时在服务端校验</div></div><div class="summary-card"><div class="summary-label">可见用户</div><div id="visibleCount" class="summary-value">0</div><div class="summary-note">仅包含自己和可管理的下级</div></div></section>
+    <div class="layout">
+        <section class="panel" id="createPanel"><div class="panel-head"><div class="panel-title">创建下级用户</div><div id="createSub" class="panel-sub">只能创建比自己低的角色</div></div><form class="form" id="createForm"><div class="field"><label>显示名称</label><input name="display_name" maxlength="40" required placeholder="例如：设计一组"></div><div class="field"><label>登录用户名</label><input name="username" minlength="3" maxlength="32" required autocomplete="off" placeholder="例如：team01"></div><div class="field"><label>初始密码</label><input name="password" type="password" minlength="6" maxlength="128" required autocomplete="new-password" placeholder="至少 6 位"></div><div class="field" id="roleField"><label>角色</label><select name="role"><option value="admin">管理员</option><option value="leader">组长</option><option value="member">组员</option></select></div><button class="btn primary" type="submit">创建用户</button><div id="formMessage" class="message"></div><div class="form-note" id="createNote">超级管理员可创建管理员、组长和组员。新用户会自动获得自己的默认项目。</div></form></section>
+        <section class="panel"><div class="panel-head"><div class="panel-title">用户列表</div><div class="panel-sub">删除用户不会删除项目，相关项目仍由管理员管理</div></div><div class="table-wrap"><table class="table"><thead><tr><th>用户</th><th>角色</th><th>创建者</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="userRows"></tbody></table><div id="empty" class="empty" hidden>暂无用户</div></div></section>
+    </div>
+    <div class="scope"><strong>权限范围：</strong>超级管理员拥有全部权限并可分配其他账号角色；管理员可管理全部项目、API 设置及下级用户；组长可管理自己及其创建的组员；组员只能管理自己的项目。</div>
+</div></main>
+<div class="edit-modal" id="editModal" hidden>
+    <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <header class="edit-head"><div><div class="edit-title" id="editTitle">编辑用户</div><div class="edit-sub" id="editSub"></div></div><button class="btn edit-close" id="editCloseBtn" type="button" title="关闭" aria-label="关闭">×</button></header>
+        <form class="edit-form" id="editForm">
+            <div class="field"><label>显示名称</label><input name="display_name" maxlength="40" required></div>
+            <div class="field"><label>登录用户名</label><input name="username" minlength="3" maxlength="32" required autocomplete="off"></div>
+            <div class="field"><label>角色</label><select class="edit-role" id="editRole" name="role"><option value="super_admin" disabled>超级管理员</option><option value="admin">管理员</option><option value="leader">组长</option><option value="member">组员</option></select></div>
+            <div class="field"><label>新密码</label><input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="留空则不修改，至少 6 位"></div>
+            <div class="message edit-message" id="editMessage"></div>
+            <div class="edit-actions"><button class="btn" id="editCancelBtn" type="button">取消</button><button class="btn primary" type="submit">保存修改</button></div>
+        </form>
+    </section>
+</div>
+<div class="edit-modal" id="assignModal" hidden>
+    <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="assignTitle">
+        <header class="edit-head"><div><div class="edit-title" id="assignTitle">分配用户归属</div><div class="edit-sub" id="assignSub"></div></div><button class="btn edit-close" id="assignCloseBtn" type="button" title="关闭" aria-label="关闭">×</button></header>
+        <form class="edit-form" id="assignForm">
+            <div class="field"><label>归属上级</label><select class="edit-role" id="assignParent" name="created_by" required></select></div>
+            <div class="form-note">分配后，该用户及其项目会归入所选上级的管理范围。</div>
+            <div class="message edit-message" id="assignMessage"></div>
+            <div class="edit-actions"><button class="btn" id="assignCancelBtn" type="button">取消</button><button class="btn primary" type="submit">确认分配</button></div>
+        </form>
+    </section>
+</div>
+<script>
+    const roleLabels={super_admin:'超级管理员',admin:'管理员',leader:'组长',member:'组员'};
+    let state={users:[],current_user:null,editing_user_id:null,assigning_user_id:null};
+    const $=id=>document.getElementById(id);
+    const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+    function dateText(value){
+        if(!value)return '—';
+        return new Date(Number(value)).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    }
+    function creatorName(id){
+        return state.users.find(user=>user.id===id)?.display_name||'—';
+    }
+    function canDelete(user){
+        const me=state.current_user;
+        if(!me||user.id===me.id||user.role==='super_admin')return false;
+        if(me.role==='super_admin')return true;
+        if(me.role==='admin')return !['super_admin','admin'].includes(user.role);
+        return me.role==='leader'&&user.role==='member'&&user.created_by===me.id;
+    }
+    function canEdit(user){
+        const me=state.current_user;
+        if(!me)return false;
+        if(user.id===me.id)return true;
+        if(me.role==='super_admin')return true;
+        if(['super_admin','admin'].includes(user.role))return false;
+        return me.role==='admin'||(me.role==='leader'&&user.role==='member'&&user.created_by===me.id);
+    }
+    function canAssign(user){
+        return state.current_user?.role==='super_admin'&&user.id!==state.current_user.id&&user.role!=='super_admin';
+    }
+    function assignmentCandidates(user){
+        const allowed=user.role==='member'?['super_admin','admin','leader']:user.role==='leader'?['super_admin','admin']:user.role==='admin'?['super_admin']:[];
+        return state.users.filter(item=>item.id!==user.id&&allowed.includes(item.role));
+    }
+    function render(){
+        const me=state.current_user||{};
+        $('currentName').textContent=me.display_name||'—';
+        $('currentUsername').textContent=me.username?'@'+me.username:'—';
+        $('currentRole').textContent=roleLabels[me.role]||'—';
+        $('visibleCount').textContent=String(state.users.length);
+        const manageable=['super_admin','admin','leader'].includes(me.role);
+        $('createPanel').style.display=manageable?'block':'none';
+        const createRole=document.querySelector('#createForm [name=role]');
+        if(me.role==='leader'){
+            $('roleField').style.display='none';
+            createRole.innerHTML='<option value="member">组员</option>';
+            $('createSub').textContent='组长只能创建自己的组员';
+            $('createNote').textContent='组长只能创建组员。新用户会自动获得自己的默认项目。';
+        }else if(me.role==='admin'){
+            $('roleField').style.display='block';
+            createRole.innerHTML='<option value="leader">组长</option><option value="member">组员</option>';
+            $('createSub').textContent='管理员可创建组长和组员';
+            $('createNote').textContent='管理员可创建组长和组员。新用户会自动获得自己的默认项目。';
+        }else if(me.role==='super_admin'){
+            $('roleField').style.display='block';
+            createRole.innerHTML='<option value="admin">管理员</option><option value="leader">组长</option><option value="member">组员</option>';
+            $('createSub').textContent='可创建并分配管理员、组长和组员';
+            $('createNote').textContent='超级管理员可创建管理员、组长和组员。新用户会自动获得自己的默认项目。';
+        }
+        $('userRows').innerHTML=state.users.map(user=>{
+            const actions=[];
+            if(canEdit(user))actions.push('<button class="btn" data-edit="'+esc(user.id)+'">编辑</button>');
+            if(canAssign(user))actions.push('<button class="btn" data-assign="'+esc(user.id)+'">分配</button>');
+            if(canDelete(user))actions.push('<button class="btn danger" data-delete="'+esc(user.id)+'">删除</button>');
+            return '<tr class="'+(user.id===me.id?'current':'')+'"><td><div class="user-cell"><div class="avatar">'+esc((user.display_name||user.username||'?').slice(0,1).toUpperCase())+'</div><div><div class="user-name">'+esc(user.display_name)+'</div><div class="username">@'+esc(user.username)+(user.id===me.id?' · 当前账号':'')+'</div></div></div></td><td><span class="role '+esc(user.role)+'">'+esc(roleLabels[user.role]||user.role)+'</span></td><td>'+esc(creatorName(user.created_by))+'</td><td>'+esc(dateText(user.created_at))+'</td><td><div class="table-actions">'+(actions.join('')||'—')+'</div></td></tr>';
+        }).join('');
+        $('empty').hidden=state.users.length>0;
+        document.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>openEdit(button.dataset.edit));
+        document.querySelectorAll('[data-assign]').forEach(button=>button.onclick=()=>openAssign(button.dataset.assign));
+        document.querySelectorAll('[data-delete]').forEach(button=>button.onclick=()=>deleteUser(button.dataset.delete));
+    }
+    async function load(){
+        const response=await fetch('/api/users');
+        if(response.status===401){location.href='/login';return;}
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.detail||'加载失败');
+        state={...state,...data};
+        render();
+    }
+    async function deleteUser(id){
+        const user=state.users.find(item=>item.id===id);
+        if(!user||!confirm('确定删除用户「'+user.display_name+'」？\n该用户的项目不会被删除。'))return;
+        const response=await fetch('/api/users/'+encodeURIComponent(id),{method:'DELETE'});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok){alert(data.detail||'删除失败');return;}
+        await load();
+    }
+    function openEdit(id){
+        const user=state.users.find(item=>item.id===id);
+        if(!user||!canEdit(user))return;
+        state.editing_user_id=id;
+        const form=$('editForm');
+        form.elements.display_name.value=user.display_name||'';
+        form.elements.username.value=user.username||'';
+        form.elements.password.value='';
+        $('editRole').value=user.role;
+        $('editRole').disabled=state.current_user?.role!=='super_admin'||user.id===state.current_user?.id||user.role==='super_admin';
+        $('editSub').textContent='@'+user.username;
+        $('editMessage').textContent='';
+        $('editMessage').className='message edit-message';
+        $('editModal').hidden=false;
+        form.elements.display_name.focus();
+    }
+    function closeEdit(){
+        state.editing_user_id=null;
+        $('editModal').hidden=true;
+        $('editForm').reset();
+    }
+    function openAssign(id){
+        const user=state.users.find(item=>item.id===id);
+        if(!user||!canAssign(user))return;
+        const candidates=assignmentCandidates(user);
+        if(!candidates.length){alert('当前没有符合该角色层级的可分配上级');return;}
+        state.assigning_user_id=id;
+        $('assignSub').textContent=(user.display_name||user.username)+' · '+(roleLabels[user.role]||user.role);
+        $('assignParent').innerHTML=candidates.map(parent=>'<option value="'+esc(parent.id)+'" '+(parent.id===user.created_by?'selected':'')+'>'+esc(parent.display_name)+'（'+esc(roleLabels[parent.role]||parent.role)+'）</option>').join('');
+        $('assignMessage').textContent='';
+        $('assignMessage').className='message edit-message';
+        $('assignModal').hidden=false;
+        $('assignParent').focus();
+    }
+    function closeAssign(){
+        state.assigning_user_id=null;
+        $('assignModal').hidden=true;
+        $('assignForm').reset();
+    }
+
+    $('editForm').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const message=$('editMessage');
+        const button=form.querySelector('button[type=submit]');
+        const id=state.editing_user_id;
+        if(!id)return;
+        message.textContent='';
+        message.className='message edit-message';
+        button.disabled=true;
+        try{
+            const payload=Object.fromEntries(new FormData(form).entries());
+            if(!payload.password)delete payload.password;
+            const response=await fetch('/api/users/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            const data=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(data.detail||'保存失败');
+            closeEdit();
+            await load();
+        }catch(error){
+            message.textContent=error.message;
+            message.className='message error edit-message';
+        }finally{
+            button.disabled=false;
+        }
+    });
+    $('createForm').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const message=$('formMessage');
+        message.textContent='';
+        message.className='message';
+        const button=form.querySelector('button[type=submit]');
+        button.disabled=true;
+        try{
+            const payload=Object.fromEntries(new FormData(form).entries());
+            if(state.current_user?.role==='leader')payload.role='member';
+            const response=await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+            const data=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(data.detail||'创建失败');
+            form.reset();
+            message.textContent='已创建：'+data.user.display_name+'（'+data.user.role_label+'）';
+            message.className='message ok';
+            await load();
+        }catch(error){
+            message.textContent=error.message;
+            message.className='message error';
+        }finally{
+            button.disabled=false;
+        }
+    });
+    $('assignForm').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const id=state.assigning_user_id;
+        if(!id)return;
+        const form=event.currentTarget;
+        const message=$('assignMessage');
+        const button=form.querySelector('button[type=submit]');
+        button.disabled=true;
+        message.textContent='';
+        message.className='message edit-message';
+        try{
+            const response=await fetch('/api/users/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({created_by:$('assignParent').value})});
+            const data=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(data.detail||'分配失败');
+            closeAssign();
+            await load();
+        }catch(error){
+            message.textContent=error.message;
+            message.className='message error edit-message';
+        }finally{
+            button.disabled=false;
+        }
+    });
+    $('editCloseBtn').onclick=closeEdit;
+    $('editCancelBtn').onclick=closeEdit;
+    $('editModal').onclick=event=>{if(event.target===$('editModal'))closeEdit();};
+    $('assignCloseBtn').onclick=closeAssign;
+    $('assignCancelBtn').onclick=closeAssign;
+    $('assignModal').onclick=event=>{if(event.target===$('assignModal'))closeAssign();};
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('editModal').hidden)closeEdit();if(!$('assignModal').hidden)closeAssign();}});
+    $('refreshBtn').onclick=()=>load().catch(error=>alert(error.message));
+    $('logoutBtn').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST'});location.href='/login';};
+    load().catch(error=>{$('userRows').innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';});
+</script>
+</body>
+</html>

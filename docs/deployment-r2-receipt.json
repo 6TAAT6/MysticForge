@@ -1,0 +1,75 @@
+{
+  "verified_at": "2026-10-23T11:14:38.075980+08:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r2",
+  "previous_release": "20261023-r1",
+  "artifact_comparison": {
+    "files_checked": 275,
+    "mismatches": []
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200,
+      "body": null
+    },
+    {
+      "path": "/api/workflow/status",
+      "status": 200,
+      "body": {
+        "enabled": true,
+        "model": "gemini-3.8-flash-high",
+        "authenticated": false
+      }
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "front_end_tests": 18,
+  "backend_tests": 27,
+  "static_http_checks": 42,
+  "canvas_url": "http://192.168.10.52:18081/",
+  "workflow_generation_receipt": "workflow-generation-receipt.json",
+  "formal_rules_final_verification": "formal-rules-final-verification.json",
+  "full_original_pipeline_acceptance": false,
+  "browser_checks": [
+    "主入口七阶段导航",
+    "独立访问码登录",
+    "正式原章节索引三章",
+    "范围双滑块独立操作与回缩",
+    "gemini-3.8-flash-high真实梗概返回",
+    "主站TXT稿件下载完成",
+    "原18082整项目TXT下载完成",
+    "评分JSON与质检JSON下载完成",
+    "质检P1阻止确认通过",
+    "390px宽度无页面横向溢出",
+    "首页画布入口直达18081无限画布",
+    "画布显示真实生成台灯图片",
+    "主站控制台无error"
+  ],
+  "candidate_service": "tiangong-workflow-candidate.service 已停止且无监听18082",
+  "main_smoke": {
+    "projectId": "mvke74jz-a2o2zkwahfo",
+    "model": "gemini-3.8-flash-high",
+    "stage": "synopsis",
+    "status": "succeeded",
+    "human_confirmed": false,
+    "artifact": "artifacts/main-synopsis.txt",
+    "sha256": "86c54154b21a1cb3b6815bf3405372c986bf00d102e6c8572bcfca23cf5404cb"
+  },
+  "formal_canvas_source_verification": {
+    "files_checked": 109,
+    "changed": [],
+    "service": "active"
+  }
+}

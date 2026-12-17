@@ -1,0 +1,84 @@
+{
+  "published_at": "2026-10-23T04:13:23.719169+00:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r5",
+  "previous_release": "20261023-r4",
+  "artifact_comparison": {
+    "files_checked": 28,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "85283a7a53f8040851ecf17833504d56d2ec0ef3642adc3998b48bf3073c2da6",
+    "workflow_index.py": "aae6cb37c9b7a841225850286cb30f531e3eb61eab000a172d58aba8c8d11527"
+  },
+  "pre_restart_idle": [
+    {
+      "pid": "3361542",
+      "threads": 1,
+      "checked_at": "2026-10-23T04:13:14.613751+00:00"
+    },
+    {
+      "pid": "3361542",
+      "threads": 1,
+      "checked_at": "2026-10-23T04:13:17.622569+00:00"
+    }
+  ],
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false,
+    "directAccess": true
+  },
+  "direct_access": true,
+  "daily_limit": 0,
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "service": "active",
+  "pid": "3448473",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261023-r5",
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-r5-20261023",
+  "browser_checks": [
+    {
+      "check": "进入已有评分项目，无访问码弹窗，显示文字模型已就绪",
+      "passed": true
+    },
+    {
+      "check": "原文项目重新导入，三章索引成功且无需访问码",
+      "passed": true
+    },
+    {
+      "check": "提交一次真实评分，报告生成并保存，旧报告待更新标记消失",
+      "passed": true,
+      "score": 7.7,
+      "project_id": "mvkehcor-tukf58qh9qi",
+      "model_calls": 1
+    }
+  ],
+  "tests": {
+    "frontend_passed": 37,
+    "backend_and_index_passed": 34,
+    "production_build_passed": true
+  },
+  "screenshots": [
+    "artifacts/workbench-r5-direct-score.png",
+    "artifacts/workbench-r5-direct-source.png"
+  ],
+  "formal_tools_modified": false
+}

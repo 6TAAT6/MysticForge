@@ -1,0 +1,108 @@
+{
+  "timestamp": "2026-10-23T07:56:30.663185+00:00",
+  "profile": "studio-6bec2289d1dc43a0956d",
+  "session": {
+    "id": "20261023_154921_4271f4",
+    "source": "web",
+    "model": "gemini-3.8-flash-high",
+    "message_count": 8,
+    "tool_call_count": 3,
+    "input_tokens": 90355,
+    "output_tokens": 6494,
+    "api_call_count": 4
+  },
+  "only_one_user_submission": true,
+  "user_message_count": 1,
+  "active_user_message_count": 1,
+  "user_message_sha256": [
+    "498e4063e57d99e90d767a3067dffb6b50cda2de8d7652ea28fd80e2d6dde7bf"
+  ],
+  "role_counts": {
+    "user": 1,
+    "assistant": 4,
+    "tool": 3
+  },
+  "tool_counts": {
+    "drama_agent_document": 2,
+    "drama_material_import": 1
+  },
+  "last_assistant": {
+    "id": 8,
+    "timestamp": 1792741986.2169225,
+    "finish_reason": "stop"
+  },
+  "active_session": {
+    "id": "e561a9d9",
+    "session_key": "20261023_154921_4271f4",
+    "status": "idle",
+    "model": "gemini-3.8-flash-high",
+    "message_count": 8
+  },
+  "active_turn_lease_count": 0,
+  "turn_finished": true,
+  "attachment": {
+    "path": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/state/studio-workers/studio-6bec2289d1dc43a0956d/attachments/agent-ui-acceptance.txt",
+    "exists": true,
+    "size_bytes": 409,
+    "sha256": "eb5cc16dc0c792430a98157b7e34f41b9c1fbd6d70d6cb8406833b5350007a60"
+  },
+  "documents": [
+    {
+      "path": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/state/studio-workers/studio-6bec2289d1dc43a0956d/workspace/agents/conversation-documents/8947e14aeea0767443f10581/《雨停之前》 剧本正文_第1版-e8aa667e-dd98180a.docx",
+      "size_bytes": 2813,
+      "sha256": "d192530d2a4039d900005c1a78b2260be372c5392488544e5d30db6badc182ab",
+      "nonempty_paragraphs": 10,
+      "han_characters": 170,
+      "non_whitespace_characters": 212,
+      "body_han_characters_excluding_revision_note": 170,
+      "revision_note_in_document": false,
+      "first_paragraph": "1-1场  便利店  夜  内",
+      "zip_xml_readable": true,
+      "visual_layout_verified": false
+    },
+    {
+      "path": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/state/studio-workers/studio-6bec2289d1dc43a0956d/workspace/agents/conversation-documents/8947e14aeea0767443f10581/《雨停之前》 剧本正文_第2版-ac0879d4-842f6fca.docx",
+      "size_bytes": 2854,
+      "sha256": "b833700b486380e43cff294e1d66190b0931be61b441be09eb1f92559b24a63a",
+      "nonempty_paragraphs": 9,
+      "han_characters": 180,
+      "non_whitespace_characters": 225,
+      "body_han_characters_excluding_revision_note": 133,
+      "revision_note_in_document": true,
+      "first_paragraph": "本次删去林夏的客套回应与周临看雨的重复动作段落，将篇幅精简至169个非空白字符（135个汉字），保留核心情节与悬念。",
+      "zip_xml_readable": true,
+      "visual_layout_verified": false
+    }
+  ],
+  "worker": {
+    "id": "6853712398c889441da1d9b82b169045c73f0db9815eddee56107b93e5b57b64",
+    "name": "/tiangong-agent-worker-82f77ff61522f5a5299ef9e1",
+    "running": true,
+    "image": "sha256:d3266579fd59fc4d4d05c58f9a87ca03e405b9e7acd6e8d33a7e6493f73477df",
+    "network": "none",
+    "readonly_rootfs": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "user": "1001:1001",
+    "all_bind_mounts_in_independent_root": true,
+    "bind_mount_count": 77,
+    "other_worker_profile_mounts": [],
+    "writable_bind_paths": [
+      "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/state/studio-workers/studio-6bec2289d1dc43a0956d",
+      "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/ipc/worker-yarfr5w6"
+    ],
+    "anonymous_volumes": [
+      {
+        "name": "fe1e7d03a03f1ccc77756572d35a67f28f07dfe359644ad6981d1393319ce92c",
+        "destination": "/var/lib/postgresql/data",
+        "owner_count": 1
+      }
+    ],
+    "isolated": true
+  },
+  "model_requests_issued_by_readonly_probe": 0,
+  "source_of_generation": "父任务在真实浏览器中提交一次合成短剧请求",
+  "business_quality_fully_accepted": false,
+  "quality_boundary": "第1版为170汉字剧本；同一用户提交自动生成第2版，其首段混入修订说明。文件生成与恢复通过，不据此声称稿件质量全部通过。"
+}

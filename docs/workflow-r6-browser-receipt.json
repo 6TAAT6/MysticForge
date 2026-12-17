@@ -1,0 +1,94 @@
+{
+  "checked_at": "2026-10-23T06:44:35.286068+00:00",
+  "release": "20261023-r6-ui2",
+  "url": "http://192.168.10.52:18076/",
+  "synthetic_project": {
+    "id": "mvkkympa-vx1t3ungzyg",
+    "name": "界面验收 · 雨夜归灯",
+    "source_kind": "outline",
+    "input_files": [
+      "雨夜归灯.docx",
+      "创作补充.md"
+    ],
+    "selected_source_characters": 338,
+    "episode_count": 1,
+    "episode_minutes": 2
+  },
+  "browser_checks": [
+    "免访问码自动连接",
+    "Word与Markdown同时导入、完整预览",
+    "真实梗概六字段卡",
+    "真实三人物小传",
+    "林夏年龄24改18并保存、离开重开保留",
+    "真实分集大纲四场景卡",
+    "真实正文生成、任务中刷新恢复查询",
+    "ui2更新后稿件保留、裸第1集正确显示",
+    "真实五维评分完成并导出JSON",
+    "真实质检完成并导出JSON",
+    "完整稿件TXT下载并核验正文末尾及六阶段内容",
+    "最终刷新后评分确认状态、质检报告和已编辑人物字段保留"
+  ],
+  "score": {
+    "overall": 8.3,
+    "dimensions": 5,
+    "first_ui_attempt": "模型审阅结构校验失败，未标记完成",
+    "diagnostic_replay": "一次近似相同上下文真实诊断返回有效结构，未复现原失败",
+    "second_ui_attempt": "成功",
+    "root_cause": "原失败响应未保留，精确原因未确认；没有声称修复模型格式偏差"
+  },
+  "quality": {
+    "verdict": "revise",
+    "incomplete": false,
+    "counts": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 1
+    },
+    "human_confirmed": false,
+    "business_quality_accepted": false
+  },
+  "downloads": [
+    {
+      "path": "/Users/apple/Downloads/界面验收 · 雨夜归灯·剧本评分.json",
+      "bytes": 3431,
+      "sha256": "38c9017795257a61819cd949a072194f6fe7d3045b424d02773b990b26f1e419"
+    },
+    {
+      "path": "/Users/apple/Downloads/界面验收 · 雨夜归灯·剧本质检.json",
+      "bytes": 4000,
+      "sha256": "49e5eb5dfca3c369d5669e350054e288c6d24bb0e31275b9954ae49c5352bcb1"
+    },
+    {
+      "path": "/Users/apple/Downloads/界面验收 · 雨夜归灯·创作稿件 (1).txt",
+      "bytes": 35678,
+      "sha256": "9c3b2e80d737f0f746511ed652972519da830484e551c4b8fb38082f6b12186e"
+    }
+  ],
+  "canvas_checks": [
+    "首页原两节点画布内嵌",
+    "外壳返回工作台",
+    "项目绑定独立画布并刷新保持",
+    "内外返回键回到对应项目",
+    "嵌入页键盘节点菜单正常"
+  ],
+  "canvas_limits": [
+    "自动化工具无法定位iframe内直接点击，未完成嵌入后的新增节点和创作助手交互",
+    "本轮未重复生图，原图和模型配置核验保留"
+  ],
+  "automated_tests": {
+    "frontend": 73,
+    "workflow_python": 73,
+    "canvas_frozen_image": 26,
+    "independent_title_review": 12
+  },
+  "formal_tools_modified": false,
+  "screenshots": [
+    "workflow-r6-synopsis.png",
+    "workflow-r6-characters.png",
+    "workflow-r6-outline.png",
+    "workflow-r6-script.png",
+    "workflow-r6-score.png",
+    "workflow-r6-quality.png",
+    "canvas-embedded-r6.png"
+  ]
+}

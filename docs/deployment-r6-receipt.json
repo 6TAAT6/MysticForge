@@ -1,0 +1,78 @@
+{
+  "verified_at": "2026-10-23T06:17:40.050825+00:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r6",
+  "previous_release": "20261023-r5",
+  "service": "active",
+  "pid": "3767247",
+  "artifact_comparison": {
+    "files_checked": 33,
+    "mismatches": []
+  },
+  "deployed_sha256": {
+    "releases/20261023-r6/index.html": "51900249c22d6e5c3eb747d676a1d2f00a86be8107ca436fb4199865b6c0b591",
+    "releases/20261023-r6/assets/CanvasWorkspace-DfmGruoy.css": "82e339cdfeb243fa47a69f5c6c66cd5b8e21d3f8425b4d38b76a7620dd677bc5",
+    "releases/20261023-r6/assets/loader-circle-B-eQwF6x.js": "0eebe4059c851e08c94bd475b94d918bc09c23b4171d3326e7402c46fc98001e",
+    "releases/20261023-r6/assets/CanvasWorkspace-Bx59VG5Y.js": "4db44bb298ab82190d42a89cbeb0546ca8e9ca15a48833b1d256e304f565f38e",
+    "releases/20261023-r6/assets/index-jt2aSRed.css": "b135e629cf1621cb7fbc0d80be9eab8e01fbc2c3293e56ee51bf48cbb7bce670",
+    "releases/20261023-r6/assets/Workflow-BFru3ZWs.css": "b5eb8e37412ea902065e5813f2f99ee55b506fba7717ba6f117b30d75521bdc8",
+    "releases/20261023-r6/assets/index-sE_kwWPg.js": "bdda0affb3fc60ef2c802c09068d7995f5215c95d4928c3478a57d170f374ace",
+    "releases/20261023-r6/assets/Workflow-DCwu6gga.js": "6d79f8e930a0c3a19f70cdce13c40c9dd3ca0b27aceefcb2affa97b28a351fb7",
+    "releases/20261023-r6/reference/ic-chevron-right.svg": "70fd40436ba3c09d3d39c1bffe054561228db9087a50447352f077efeb0bf0bb",
+    "releases/20261023-r6/reference/sources.json": "b982fe0dc23b11b7c50e24ca95049b36a2a8b1134f34df07853790d251aa48e4",
+    "releases/20261023-r6/reference/ic-home-video-color.svg": "3a873ece090813a78a62967b7025434a56fbc3f7f908a32bbdbed9ee0e1db1ff",
+    "releases/20261023-r6/reference/ic-project-fill.svg": "135773bf779605bf7c77792474d8204eec4510a90485f80fd8d434261f6d7b67",
+    "releases/20261023-r6/reference/ic-home-script-scoring-color.svg": "00b9dd8bc17bcfe836127404de2617d0cf933ea22b16a72034578ead4d55ad7b",
+    "releases/20261023-r6/reference/ic-home-novel-color.svg": "db44ffba042224a8fbee7d9b59e300854f98fa3ade6d5cf3f5c04a639d110913",
+    "releases/20261023-r6/reference/ic-trash.svg": "6f405ca13c313b3fc0d788e0975d27b18ef20278032f610fdfc8d13ebf908997",
+    "releases/20261023-r6/reference/ic-canvas.svg": "4581e8f050f5856fb7bbe43b3164f238936f24866e555d68b4e907247f92d01e",
+    "releases/20261023-r6/reference/ic-add.svg": "83ab20c84b0a2fac5821138f97ec821d21ef1b6270cc16661991752049d55f24",
+    "releases/20261023-r6/reference/ic-right.svg": "73e4eeecddaa586afb1b7dc60a26f6591d68f0435e9d9dc366652c3b50d8b244",
+    "releases/20261023-r6/reference/ic-assets-fill.svg": "f4f703cab04d66f8fd804b65ab53c518bcfd928ce8e95cf51a0be702d981d5b3",
+    "releases/20261023-r6/reference/ic-question-mark-circle.svg": "4cef2d8439566a09f94b8dbd41e7891559e8ebc6fdb941c3461eebed37f420ce",
+    "releases/20261023-r6/reference/ic-home-video-qc-color.svg": "5b50e05a9558440e5739e3345886e212c0f147111972a5839146c9753794368e",
+    "releases/20261023-r6/reference/ic-skyproduction-logo-color.svg": "fa95a87f19f65f34de86fc2a6695999456f609374b0bed75dbd191291389e7fa",
+    "releases/20261023-r6/reference/ic-home-video-parse-color.svg": "c6f4f402f8e3089a3c180ccc08d8b60ba8fd9cd1258fd67e8777b82ff9105129",
+    "releases/20261023-r6/reference/ic-home-script-color.svg": "ba505dbf4c49c9057a463618f226164e055a8b652d035de9c99fc6afe975818c",
+    "releases/20261023-r6/reference/ic-home-pic-color.svg": "41a271dc13235f59c3562ed49d84f00531e9f2e0d9ff3302b52b76129ec03bbf",
+    "releases/20261023-r6/reference/ic-home-fill.svg": "e1befd0f711e088453739a5cc40e80c76b415ccd50cfe1532db6ce086a35f554",
+    "releases/20261023-r6/reference/ic-home-agent-color.svg": "51f0fabf87b5afe0d32b72973f9410310963ac9a377df9dac2cd2aa90a639a13",
+    "releases/20261023-r6/reference/ic-book-open-fill.svg": "c5d87c3edf479cc121342e24b796b283e7ac3da9425738c24338b489fec1038b",
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "d71447acfae72cc64d14cce5d4eeffe6b05ba83d79f71635233c4fc3272ab9bc",
+    "workflow_index.py": "3ca12fcce6f00b5b86ecb433f2f2b0177360ade236fc98979e7f3b7ea0cf3882",
+    "workflow_longform.py": "75e1ad83d20c58c6f85acb3ec44a23dedae163ba3329c62d1536825bbf2b8b3a",
+    "workflow_files.py": "dd4fa1f4614d3d642c73b113bd7e3fd11795e9962eba4708269d98f50a1061ce"
+  },
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false,
+    "directAccess": true
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "import_endpoint_test": "完整UTF-8原文一致",
+  "memory_max": "3G",
+  "document_python": "/home/admin/services/tiangong-workbench/integrations/document-python/venv/bin/python",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261023-r6",
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-r6-20261023",
+  "deployment_note": "发布与检查完成后记录输出因http变量重名失败；本回执重新只读核对运行态和全部产物，并复测导入接口，未重复切换或重启。",
+  "browser_checks": []
+}

@@ -1,0 +1,1289 @@
+{
+  "captured_at": "2026-10-23T09:52:36.878301+08:00",
+  "host": "yutong-first",
+  "host_address": "192.168.10.36",
+  "current_link": "/home/admin1/services/jubao-hermes/current",
+  "resolved_release": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6",
+  "source_kind": "正式current的实际规则快照",
+  "rule_environment_label": "原规则入口仍带测试版文字，保持原文不更改",
+  "files": [
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/SKILL.md",
+      "bytes": 5121,
+      "sha256": "e8e15e979ee56301bda148bae72d68a0687a7f589fcb6da02a46a2941cb0048c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/module-index.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/module-index.md",
+      "bytes": 3516,
+      "sha256": "6c5b08184e4b7e69a45a6612911976534100f2ac4817efad6f6aab069ca9cd0c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/assets/report.webp",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/assets/report.webp",
+      "bytes": 154436,
+      "sha256": "16cd1d0f3ff3fe097a25982ee7f1d6edc3910c0d47ffd174a87563545909b72c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/report-style.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/report-style.md",
+      "bytes": 2512,
+      "sha256": "291c83df686938afe1b9f802ce9bde2ffb2166d7f04e25ae6f099bc8d6bef472"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/sheet.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/sheet.md",
+      "bytes": 4190,
+      "sha256": "d8953ce066e05721990c6cb25252f3371c7bc2baceff755c50a7ec0f47d3df1a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/prop-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/prop-pass.md",
+      "bytes": 2963,
+      "sha256": "bc056eff974c6cf7ab0936cc8e0972a0581f58c4ad75f86587b2b3fec0ea149b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/schema.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/schema.md",
+      "bytes": 5493,
+      "sha256": "95a3a307f4d5c6cd989a5ce08fc6622d6a0377a1df94e46235a15461f58afdf8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/scene-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/references/scene-pass.md",
+      "bytes": 3047,
+      "sha256": "8d86c6dc0ac118f5865b1ffd07d5ee9f02b22c4cda7f36e13ae19075758b38d8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/scripts/selftest.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/scripts/selftest.mjs",
+      "bytes": 20048,
+      "sha256": "703292498a5f909e38245e12b23a77ac26e12979cae57f69a5aec109eb55c608"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/scripts/novel-art.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/scripts/novel-art.mjs",
+      "bytes": 54457,
+      "sha256": "714a5d369c196f463e1e3db4c448b3ecbb69ca956f25094118fc8d5554552eae"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/README.en.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/README.en.md",
+      "bytes": 4145,
+      "sha256": "a69709b32ee87f25bdc542a21bc3bc2757d4637e01c5eb5d64f8bdb9c6f9d635"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/README.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/README.md",
+      "bytes": 5580,
+      "sha256": "2a9b974f12273d1310f330bc41095746c96df2ddd52289fa7a5f472923521eac"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-art/source-SKILL.md",
+      "bytes": 9264,
+      "sha256": "2e3ec7fa9223f85395b661822ef009822f3865b413e4fd649642488f2b78b222"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/assets/report.webp",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/assets/report.webp",
+      "bytes": 190454,
+      "sha256": "4a0cc55de66ba058ca7525c6685da718a0a42b0215e5bd7ee235bfeddac2c953"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/report-style.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/report-style.md",
+      "bytes": 3196,
+      "sha256": "b49686d33bcd5e18d514e716d78b1542b0aa1d9f4e67671cb1ce7d8d39908537"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/hands-tell.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/hands-tell.md",
+      "bytes": 184,
+      "sha256": "d3d7f1cc14f2d4b7c6a5ad5f91cbeb5bc5042ee45740d29c62c634e1421f2a37"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/insert-beat.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/insert-beat.md",
+      "bytes": 191,
+      "sha256": "ccabaabf21a42eacf40e27684e56d40d39c9754601b728d301fe08b1b2032aee"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/ots-shot-reverse.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/test-fixtures/shot-recipes/ots-shot-reverse.md",
+      "bytes": 217,
+      "sha256": "090939b70e2c856926f2d417e69a1a0b34bd5c94781783b6355d8ab73f408885"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/h3-prompt.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/h3-prompt.md",
+      "bytes": 4017,
+      "sha256": "c14c5fe7c3cb07828d7a53f8b8bca891192e83256f9477640242a8c79a817a7d"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/frame.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/frame.md",
+      "bytes": 3864,
+      "sha256": "cf8e03eda08c9b87370d7e15088ccc493ffb03fd3a91bddb035c9b42c8220300"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/storyboard-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/storyboard-pass.md",
+      "bytes": 4964,
+      "sha256": "b8bea26f1683093ab011872cacd4c95141d17d9487a33e3ef11821c182ec99cc"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/schema.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/references/schema.md",
+      "bytes": 5967,
+      "sha256": "c92dd1eea779ee0faa49a05b2de2fe769d929564a046c68765d6aaf1165ba5bf"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/scripts/novel-storyboard.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/scripts/novel-storyboard.mjs",
+      "bytes": 91209,
+      "sha256": "4df0886f8235ab151a55e052ac1fa81ab59e9c9692fee5c6b2e52f2ce393403b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/scripts/selftest.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/scripts/selftest.mjs",
+      "bytes": 34626,
+      "sha256": "53df29c8a8babf062556fe8e028c78ccb55d876d34307a92f194730cfa7499b8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/README.en.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/README.en.md",
+      "bytes": 11046,
+      "sha256": "625054cc6bdaecd786a528c276b3e00098f63f068480443357213c274ad615a8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/README.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/README.md",
+      "bytes": 11560,
+      "sha256": "86f6745ef5f72248d59d0c4d97c00b752700f8dbac15de5fe9ef93cc4e54a8e5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-storyboard/source-SKILL.md",
+      "bytes": 12829,
+      "sha256": "5e7a52d78cbb1fc74826313e7c290cdcfa70e80d110c4b1250f1b365bcbf66d5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/assets/report.webp",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/assets/report.webp",
+      "bytes": 106104,
+      "sha256": "ea0f7dde8e8b4a662f9420892ced730475541647276051b00341ebbfc37aabc5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/report-style.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/report-style.md",
+      "bytes": 3192,
+      "sha256": "582818c595f23fca69de4a4224200413cb761828563461961dfefdd2eb6e1a01"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/script-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/script-pass.md",
+      "bytes": 5515,
+      "sha256": "825aea57b0118dc3ef1b470bf5a7db7f0f94b7dccfa1135549bac5abbe85dfc0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/schema.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/references/schema.md",
+      "bytes": 3589,
+      "sha256": "610e4131dae47fc534ec5b075d68351abe6982890c44fedfb296d39c3fadf4aa"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/scripts/selftest.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/scripts/selftest.mjs",
+      "bytes": 18341,
+      "sha256": "fc91d7e895f8353d4c98980cf0f65366413c4b5fd290a12ce9e5dd4f24ad6c9c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/scripts/novel-script.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/scripts/novel-script.mjs",
+      "bytes": 53238,
+      "sha256": "833511f3dcc01373687f12065cb8c843e505958fb344d015535ffb4c928bc7bc"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/README.en.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/README.en.md",
+      "bytes": 7017,
+      "sha256": "77c12b05e7747651275057c384b12a2ac91d33d1f139439308916136f39f63b5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/README.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/README.md",
+      "bytes": 7217,
+      "sha256": "8e62ed6d6a6b92d2bde2821b985b96bf197961e9ce34b754c83560d955709d9c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-script/source-SKILL.md",
+      "bytes": 9204,
+      "sha256": "5e653561304e51593a6bd0c36d134fe7076b6352883752912085d312e1e12b7c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/assets/episode-candidate.example.jsonl",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/assets/episode-candidate.example.jsonl",
+      "bytes": 3020,
+      "sha256": "ff257557966291ca079d58186de298096e1ece8586cecc8816028596b4fd0604"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/adaptation-value.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/adaptation-value.md",
+      "bytes": 6232,
+      "sha256": "d3b63d9fbe25f55ab672266718bcab284057fde09b297da81134e2bb8aa3f783"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/chapter-extraction.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/chapter-extraction.md",
+      "bytes": 6794,
+      "sha256": "b6ce53738164dfbc5b5b311c479cb41cb2e28c91a10a0e244c0f289bd19ca64a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/aggregation-and-entities.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/aggregation-and-entities.md",
+      "bytes": 7382,
+      "sha256": "68622da45f01833c2152a5726104a50c8d4fe7d8fb07047fccfcc91809b59d27"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/stage-contract.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/stage-contract.md",
+      "bytes": 5866,
+      "sha256": "3806294a7d1f8e19f823b512ccb7a4f4ef2d3c13598ec638821f5c1717b6c045"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/adaptation-triage.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/references/adaptation-triage.md",
+      "bytes": 4703,
+      "sha256": "0d996171c27493dae16b627a72554765fc0b510d6794cd00f2e3dce9f7a689a8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/agents/openai.yaml",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/agents/openai.yaml",
+      "bytes": 283,
+      "sha256": "9dbae200bdc6f07ff8e186a5420584394f8dd4e59f9f39a389d38958c3a9939a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/scripts/project_tool.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/scripts/project_tool.py",
+      "bytes": 205612,
+      "sha256": "fb9432d08ee05b04b45c18fa876d4ce115b178282bc8681fb51b417f16b6cadd"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/scripts/novel_index.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/scripts/novel_index.py",
+      "bytes": 24931,
+      "sha256": "2ac9d845a5a48f4dabf7a9652587ccbdee6cb420131e0b3832ff9db163ce26c1"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/suite-ref.json",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/suite-ref.json",
+      "bytes": 288,
+      "sha256": "882065787dae6bea4ac4c96977bac3bafa46ca1247ac6dbaea6b1bd028f79765"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/short-drama-novel-analyze/source-SKILL.md",
+      "bytes": 13545,
+      "sha256": "283b89ec12de2985d96835bcec18159a0094c94f3abdd0d560f6534ce67cbab4"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/assets/report.webp",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/assets/report.webp",
+      "bytes": 46594,
+      "sha256": "232f96ad45838dfd71717c14f06dc1410b3ff94e13a5d2e16d0027097f53ef37"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/report-style.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/report-style.md",
+      "bytes": 5311,
+      "sha256": "f491d22ee8ec32441fa5c8af360fee44e331ef5f8c2febcebf4c6fbf8d7e2549"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/outline-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/outline-pass.md",
+      "bytes": 3515,
+      "sha256": "9ca4c4a5b98eb2eb6e366549fbd0709387fbb7e679b49da8cef08dba9b8f3a71"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/episode-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/episode-pass.md",
+      "bytes": 1627,
+      "sha256": "33b2a3f75e1a0cf1c5ce48d41b7097988c4c65fb5745bd90189a517bcf26936a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/volume-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/volume-pass.md",
+      "bytes": 1392,
+      "sha256": "35eb510c39fc9e5c9c83a47114854a4f306cc6dd2ea21e8747570d5e557ddef8"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/schema.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/references/schema.md",
+      "bytes": 7464,
+      "sha256": "3411cab8074f304870f58421ccd11c98237e6b5c84ceb9647d9d43397635ea53"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/scripts/novel-outline.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/scripts/novel-outline.mjs",
+      "bytes": 82516,
+      "sha256": "33f1469123333b98b5e56f4b81cd64df80b58e1878e0cf7212b585f6e8ac8597"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/scripts/selftest.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/scripts/selftest.mjs",
+      "bytes": 31150,
+      "sha256": "b900b1d0aff7d3af922f5b59805b3de6f9f01e8c8b6db506e5201b8580fee633"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/README.en.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/README.en.md",
+      "bytes": 7131,
+      "sha256": "641aab1a79c64aab33d72ea6e858f554a9c87315f9067ef977d30e4cb324a13b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/README.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/README.md",
+      "bytes": 8581,
+      "sha256": "503c8cfd67411ce73f7dac26424b72be1115fdf112cd17c40842a2728aeaf662"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-outline/source-SKILL.md",
+      "bytes": 8991,
+      "sha256": "e611c46f54513ae200eff525fc83ef16e7b0531a84ab6a456923d7c534988dde"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/assets/sheet.jpg",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/assets/sheet.jpg",
+      "bytes": 169114,
+      "sha256": "9a693cc8c274f5b143d40cb221a486d21f6d7295f45539878595545b96a57707"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/assets/report.webp",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/assets/report.webp",
+      "bytes": 129052,
+      "sha256": "2f989189dba3d645148ba40577dbb47833cc1d1748f795b143bd888639786bbb"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/report-style.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/report-style.md",
+      "bytes": 8771,
+      "sha256": "c550951b591152bc490ecb3af587ce2d3fea9663847b34648316ee437f0ce14e"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/sheet.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/sheet.md",
+      "bytes": 8757,
+      "sha256": "7edfbcf42350a3808aff984935a8fb07d28834338b5c38bebafebcab1a120be7"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/roster-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/roster-pass.md",
+      "bytes": 1505,
+      "sha256": "c2a0955b1b02fb045cd48c999d0c84e0c1295f47406c8d943cc9519cb4315b7f"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/style-presets.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/style-presets.md",
+      "bytes": 2081,
+      "sha256": "a8545503b5393a1aa24cb087c4b1d97e9292be37b209a07d6939cdd3c09fb612"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/profile-pass.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/profile-pass.md",
+      "bytes": 12564,
+      "sha256": "873122efac8b65dfc02360844432190e1ef4896d864056b54def81b0452e16a5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/schema.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/references/schema.md",
+      "bytes": 5777,
+      "sha256": "8ba262e81f9e8d271b48e1ccaddfa8da0720e5ab6d1077dcf9b711a2e5c815dd"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/scripts/novel-characters.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/scripts/novel-characters.mjs",
+      "bytes": 92503,
+      "sha256": "146cef28dbbe21a2f800de61ca10052cf3d13f79375aaae57c25ce398e15b864"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/scripts/selftest.mjs",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/scripts/selftest.mjs",
+      "bytes": 44244,
+      "sha256": "f227c41d5a05c9c6af977fe98625b282150e98291c6f15bc76a4b53fe27794af"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/README.en.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/README.en.md",
+      "bytes": 12314,
+      "sha256": "f5acbfccd97a0d6bd3b7fe1e3e43e876d9806fc382944e4b088d203de5e638b3"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/README.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/README.md",
+      "bytes": 11114,
+      "sha256": "a069a76f50911d8841d847953316dd2f4630008b461059c852dffc5c74763e94"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-agent-novel-adaptation/references/modules/novel-characters/source-SKILL.md",
+      "bytes": 13690,
+      "sha256": "4ea2fbbdfa31cde78da6f038c27e6ec4758efe4bcf322a5099b72dae3d0e4da0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/SKILL.md",
+      "bytes": 5830,
+      "sha256": "7bbb5433635ff37ebce569e0f51ec0787d204b7bd2126a29e624c76fc5ccd7bb"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/module-index.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/module-index.md",
+      "bytes": 12246,
+      "sha256": "adf33eebe987cd1f818204334bccea5f4668dc9518108db68e48604987630f98"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/references/examples.md",
+      "bytes": 4515,
+      "sha256": "a03eef7387aecda32c6a93b471f3d57062a779571a3c61ab6fd6a77615a2000c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/score-analyzer/source-SKILL.md",
+      "bytes": 5245,
+      "sha256": "3a1fbf628adf8c6db9f720cb633198536fbf6d0db3cfca1176e9e424128c7a4d"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/references/examples.md",
+      "bytes": 5118,
+      "sha256": "f5b49f1dc236812f6ebef021e32172a577af66e78aeae263679fa2a8ad7b00af"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-points-analyzer/source-SKILL.md",
+      "bytes": 4054,
+      "sha256": "e6de772777c8fe883b2d99bde681502753479c87bb1b40319dee7582e909bc8e"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/references/examples.md",
+      "bytes": 2957,
+      "sha256": "cdeb42ed5ef648c0cd2bfdfa9a3ca9e9c753965ce3a153c88fb87626bacb2a03"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/web-search/source-SKILL.md",
+      "bytes": 3657,
+      "sha256": "3fb548c6ee9fda5c18d7e849b5037c0d5d373d84c2b40e3897b8a62c1c2a627a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/references/examples.md",
+      "bytes": 4355,
+      "sha256": "8851f12241700513a12caff622d4f46f2c68e7add8b2a88d29a5e901172fd187"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/scripts/mind_map_generator.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/scripts/mind_map_generator.py",
+      "bytes": 14942,
+      "sha256": "4cb90a97ace2e1faf9b8112407e3a904de6e78f678bc39bb94b0f9e727d35a2c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/mind-map-generator/source-SKILL.md",
+      "bytes": 4122,
+      "sha256": "f450f0b7fbb03f3f762f4d02d1e846b892282f7d93b25c4c7df3697ff238c940"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/references/examples.md",
+      "bytes": 2687,
+      "sha256": "79be7eb4c284d07ced63eaca34ed8227c772451953e0b05a2dc8565005787d1b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/scripts/novel_truncator.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/scripts/novel_truncator.py",
+      "bytes": 14266,
+      "sha256": "46eef8de0e2dbb55f01c002f6cc1892f9a021b98ebc6a5999a3d4f3111e4dcef"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-truncator/source-SKILL.md",
+      "bytes": 3193,
+      "sha256": "5ce553d9a5ed25ad21f5aef4578933b2c25b42c9cb6bcf4e5369034b4f3989cc"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/references/examples.md",
+      "bytes": 2121,
+      "sha256": "33b492548c476b8bd0a5cf01caa5db3b37f5d34d88d8d15afbca1a0196e52bbd"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/scripts/text_truncator.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/scripts/text_truncator.py",
+      "bytes": 7419,
+      "sha256": "0ad1c3f96adb0287d1885e4bda8a2e55834e34c5602f5a35a345ce919820c287"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-truncator/source-SKILL.md",
+      "bytes": 3830,
+      "sha256": "14386a01268c9568b02026ac34acc95035e8490332fa70af943679cb50f906ea"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/references/examples.md",
+      "bytes": 6582,
+      "sha256": "770eab667b2f88c064b623e2fb129245c6dabd9a915d9391148a8f9bf12a6882"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/references/guide.md",
+      "bytes": 7252,
+      "sha256": "e918ee728c3ab518810c7214537d0cdc63e40831483ee7a72cb733080da9ca64"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/script-evaluator/source-SKILL.md",
+      "bytes": 5226,
+      "sha256": "9ffd1a5e0a0d5c49b33015f4254953ec534a15e47aad7fed0498258cc89bc989"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/references/examples.md",
+      "bytes": 2656,
+      "sha256": "2067b9c0190f24ae79a6cc9d3f2c2905117990c7abc1a764d8911dcb1b155e55"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/output-formatter/source-SKILL.md",
+      "bytes": 4196,
+      "sha256": "c0ff4e7fb317c110335bc8961537fa8b8227bcee07bd5d42dd555163ff5c0392"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/references/examples.md",
+      "bytes": 5532,
+      "sha256": "d4c5ba1388f1b9b08fba7ea78fa9a217e3e8d20cf9414ceb37a1c7f9c62fa3cc"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/references/guide.md",
+      "bytes": 2302,
+      "sha256": "adde61fbc1887bfb42f984cee29071dd8412b8d1dca4258fcb09040228061403"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-relationships/source-SKILL.md",
+      "bytes": 4112,
+      "sha256": "087cdc6f6e6b1b66c980135e1123f3f958eb3a83404d3746a4b3307948e7bfa3"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/references/examples.md",
+      "bytes": 3319,
+      "sha256": "c4630b477401c8c1c76855ae806dd5931b62d36c508fa954a2895208ab265e44"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/references/guide.md",
+      "bytes": 6771,
+      "sha256": "e3eed003b76e666cc85178d82ffea9317943813315b7417e419561aa0cac1307"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outline-evaluator/source-SKILL.md",
+      "bytes": 4852,
+      "sha256": "c295c8b1b78afb3bb8900ac590620e0d9dd9e5b5d144d3aa20ee698b443b9397"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/references/examples.md",
+      "bytes": 8674,
+      "sha256": "15037ff37c3b143c86946d7f080cc4f6cebf73c12d1261de7951182fefa53c51"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/references/guide.md",
+      "bytes": 5899,
+      "sha256": "f5a6caefb2b840e2d795bfbb49b2b684b71774d4f3fd5475c0a05952d95b3135"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-keypoints/source-SKILL.md",
+      "bytes": 3633,
+      "sha256": "d680edf5b3ad91f9b0722beda8b0fda751dbc873f6f877956d1e7b36d22a6ef0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/references/examples.md",
+      "bytes": 5191,
+      "sha256": "0513d41eefe8eab33dd4d73ed3beb8d5d51beeb81e9adecf22df54f1655b3ca0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/detailed-plot-analyzer/source-SKILL.md",
+      "bytes": 3313,
+      "sha256": "70b3f2176ac410d7a63fa81c51d43d927422bc463e84bbdddd23113ef859909a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/references/examples.md",
+      "bytes": 6146,
+      "sha256": "6f520ce007eecd23ab57704614662b6165d94e65a6f2ab79acfdfa5e31de57ff"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/references/guide.md",
+      "bytes": 1772,
+      "sha256": "56a401aabe828ae5b33c2bab224e49e0f3362217466d7a30e0fdd40b10c0f096"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-analyzer/source-SKILL.md",
+      "bytes": 4198,
+      "sha256": "b803b36d14a3f509f8678600e2a8d1578447468983d682d4a494c65c5a7c17b5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/references/examples.md",
+      "bytes": 10767,
+      "sha256": "a07286cb54a61035838d86009ea3c38ebfa7358e2e7001c7ea05cbc16c267b31"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/scripts/drama_workflow.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/scripts/drama_workflow.py",
+      "bytes": 14763,
+      "sha256": "96a8a9316f6c7bc05fc709f42ed4c4631e763444de90bcfb5aa1846dc09afcff"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-workflow/source-SKILL.md",
+      "bytes": 4247,
+      "sha256": "9188c8d09cddea7f7c33d07bb1d895bb9d0979fc62cfe88c16e016ad56baf5b5"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/references/examples.md",
+      "bytes": 13652,
+      "sha256": "bf061d770a45f61f9fc4562d376dc732e72fe808ec230d791533388a81475306"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/references/guide.md",
+      "bytes": 6277,
+      "sha256": "26e3a76f41a290fbcf9080e405ab95d641c883a3bdca366ebc98b9da8dbdfe49"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-five-elements/source-SKILL.md",
+      "bytes": 4777,
+      "sha256": "4008a7a885701d5dbfd8a6eb0d3bda1de6931d76cda979a24f859c2e46b2ddc4"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/references/examples.md",
+      "bytes": 6395,
+      "sha256": "83837f1942425a93693ae5c797804a606f7aae41cf2c173d5a93bd7487feaf4c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/result-integrator/source-SKILL.md",
+      "bytes": 4783,
+      "sha256": "166f7a6f1c63fec8771701c62f8d5286f224f9776c44dd67f011e252884f793d"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/references/examples.md",
+      "bytes": 7329,
+      "sha256": "9eeee30da5482603947b0c72e61a7a63c459e9b7f2011863fb08dfa8683e3b96"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-summarizer/source-SKILL.md",
+      "bytes": 3283,
+      "sha256": "44a64f678580ce35cbb95d533bf4df4ebedccfede8bae0830e37f9c6a25283ad"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/references/examples.md",
+      "bytes": 2033,
+      "sha256": "68246ba46c80e549b5d57ff8e706c022b6077125fcd430644f661a09ac00f32b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/scripts/text_splitter.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/scripts/text_splitter.py",
+      "bytes": 8782,
+      "sha256": "5b22309b0ecdfde092446d2643d278c45fca3a053bfcb71223ffd59096b8008c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/text-splitter/source-SKILL.md",
+      "bytes": 3922,
+      "sha256": "6c161bcd30841a969474298a2cba0dce1de0faf1be1a7b0698b67ec5afcc1538"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/references/examples.md",
+      "bytes": 7241,
+      "sha256": "135594bf246b7051283a115cfde574df797204f14b4242bb84a0d2c381414c54"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-outliner/source-SKILL.md",
+      "bytes": 3468,
+      "sha256": "6c2905b3f98f4821b119e6dfc0afd2d638062fd443d7d8e15ca1dc11eb925b82"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/references/examples.md",
+      "bytes": 3584,
+      "sha256": "bc84d332de7a6ceeaf06d343bc314dfef6aa8c1534241fab9d79eee8163ce999"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/knowledge-query/source-SKILL.md",
+      "bytes": 4015,
+      "sha256": "2dfc7539623350f3ff8378d2f62a290735a558dae397d6d2e546991c9d6a7695"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/references/examples.md",
+      "bytes": 4844,
+      "sha256": "72ff8ab3971a4d57a8932eaa603eb735e437cda8a5499438c91a6ab54abebf15"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/references/guide.md",
+      "bytes": 5891,
+      "sha256": "f47c404535d4f17b7a0b1397cca373f94672288b907921e2d783d4a8d676912d"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/novel-evaluator/source-SKILL.md",
+      "bytes": 5350,
+      "sha256": "c43474f7a33d403d49acb1804389d4fa6d87c658536f8908efb3e243a2176002"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/references/examples.md",
+      "bytes": 4979,
+      "sha256": "e1a000cc4aa817b66c419f00d7275d4d581d79c9b923c5c4af625e0b02456dc7"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/references/guide.md",
+      "bytes": 7423,
+      "sha256": "6be23b27b9c232c4fdd135d3e2ac2acbef933820123cb2f2a2dbea8d7381d77f"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/ip-evaluator/source-SKILL.md",
+      "bytes": 4613,
+      "sha256": "ab10a2142a4a072539b09130298e7d70af16f156df7477b04eb5b712a25a9e9c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/references/examples.md",
+      "bytes": 5503,
+      "sha256": "2737c7004f500ec79b5250073e54999fc31ba33e6c3214792adec07ae15c8a5c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/references/guide.md",
+      "bytes": 2397,
+      "sha256": "1b7a9370b3a550c4b12a26baec29349557256eb4f2df6edf7a1365b78a2a98ac"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-type-analyzer/source-SKILL.md",
+      "bytes": 3833,
+      "sha256": "9c57fb986500cb2fdbef8297f432d64b6b0a305f44223366be2fb62ed9f2438b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/references/examples.md",
+      "bytes": 2115,
+      "sha256": "230e773f32078f1d79f0f26ea40baf397b51746e199d4b60be33ad1e06afe664"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/scripts/file_reference.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/scripts/file_reference.py",
+      "bytes": 14204,
+      "sha256": "22c09074d3441898ae688f11d9833deb881458c2e0c5ddda8232c4eb4abeac1f"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/file-reference/source-SKILL.md",
+      "bytes": 4269,
+      "sha256": "fb5a556bd9112b2c5d77e484fa1c6de8059ba65f32c1cc923a89ddeb9fa2c091"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/references/examples.md",
+      "bytes": 8720,
+      "sha256": "f198364ba0a7803f48c20b60e6b6047661dbb004394ef4de61c4be755aeaa6cc"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/story-summarizer/source-SKILL.md",
+      "bytes": 3486,
+      "sha256": "a3d4186c3860314d09abae7e828b2a5d2bf7ccc3c192b3130de2efa798ef865a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/references/examples.md",
+      "bytes": 4516,
+      "sha256": "fe243b9a1c100bd2460a56a4cbac723b8e373fc6b58f09ef362a76a66121c21a"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/references/guide.md",
+      "bytes": 2277,
+      "sha256": "a85ef64e45d386e8340753e79f8a6bb33db58a51ad9710776ba17105b586c0d1"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/scripts/character_profile.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/scripts/character_profile.py",
+      "bytes": 16306,
+      "sha256": "f4ab8bdb05106bb66c3be9fc957a115721e1d112a98b17cb8e865151a5a05305"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/character-profile/source-SKILL.md",
+      "bytes": 4832,
+      "sha256": "e3ff5bc1471728d6794bcb00d37d21cb0ba262b82769fdbe72481a688984d2dd"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/references/examples.md",
+      "bytes": 3514,
+      "sha256": "a73984684bfa937fd94133314bb8a1397f58db7474ab33cb3f7206bb276f3ae0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/series-analyzer/source-SKILL.md",
+      "bytes": 6494,
+      "sha256": "981f0aba27fc298b40b1798f5236154fb9ab1654a7bd72f5d01f92d21cb5bfc3"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/market-analysis.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/market-analysis.md",
+      "bytes": 4868,
+      "sha256": "e5f8b0ba9cfe4bb5f3c5b0f8106d7d5863664465c6937d265806d5363ae261ed"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/examples.md",
+      "bytes": 8168,
+      "sha256": "720810a97efdfade5c33e2110927204fe94d71cbd226e3571720e4e3b0d1e16b"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/guide.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/guide.md",
+      "bytes": 7998,
+      "sha256": "1fdebf3be77a9e0f71bcdae6aff1ffd4247adfd59c8399267e0618d61a0eea9f"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/evaluation-standards.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/references/evaluation-standards.md",
+      "bytes": 4376,
+      "sha256": "7e8a515c44ed72d89da3041b0a2cceb85a4ca30bfdf36abfb8d8eea32b9bcd89"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/drama-evaluator/source-SKILL.md",
+      "bytes": 6032,
+      "sha256": "d754ae96eb3af077417690cf7a52fb6920b874c6533f16a8b7c1f38f4e7e0d4c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/references/examples.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/references/examples.md",
+      "bytes": 12806,
+      "sha256": "77daf3a393d052283f470ae839f41ab2980d38542f806efd85e887bc2d3a5e5c"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/scripts/plot_workflow.py",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/scripts/plot_workflow.py",
+      "bytes": 13281,
+      "sha256": "fa8ec91c179bf0b45997b15ad26cc95a3373dd678ff6baec9c809fe97ec10630"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/provenance/4a14e1c8-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/provenance/4a14e1c8-LICENSE",
+      "bytes": 1063,
+      "sha256": "c6489d3f1227eb09e2ce6adaa22f6b236bad5bc1264ff2a7c9812a798801ddd9"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/provenance/8fb22cde-LICENSE",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/provenance/8fb22cde-LICENSE",
+      "bytes": 1067,
+      "sha256": "dceac5a51344325d47b452e56ea28d4eedf97a40c7568dd385d8967f6c6564b0"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/source-SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-script-review/references/modules/plot-workflow/source-SKILL.md",
+      "bytes": 3925,
+      "sha256": "012d094c982f7b6a8cfdba8928949c9dcb09d715d8d08f4cb139e6e021610ca3"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/skills/jubao-skill-content-compliance/SKILL.md",
+      "path": "formal/extensions/jubao-drama/skills/jubao-skill-content-compliance/SKILL.md",
+      "bytes": 51517,
+      "sha256": "f5cb8b9c1475c1877f4acb4db1da811713621ac33b2adf608ac9da9f9af5faec"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/extensions/jubao-drama/capabilities.json",
+      "path": "formal/extensions/jubao-drama/capabilities.json",
+      "bytes": 5129,
+      "sha256": "a19bd07dc9d702500a7ae1a0e91b2922ffb14d811bb3c56da4c8ea442474d442"
+    },
+    {
+      "source_path": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6/apps/drama-studio/shared/script-format.md",
+      "path": "formal/apps/drama-studio/shared/script-format.md",
+      "bytes": 2744,
+      "sha256": "6603a92b33bbd6ada51fc466a71170348d1ca3b69a40eca1fa793254f8bc6430"
+    }
+  ]
+}

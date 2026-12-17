@@ -1,0 +1,78 @@
+{
+  "verified_at": "2026-10-23T10:31:08.816147+00:00",
+  "version": "canvas-r7",
+  "url": "http://192.168.10.52:18076/#/canvas",
+  "canvas_id": "29ceb99698d44610bd1ef222c2a7fec7",
+  "desktop": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "document_scroll_width": 1280,
+    "text_stage_width": 420,
+    "text_stage_height": 280,
+    "composer_width": 420,
+    "composer_height": 120,
+    "composer_bottom": 644.671875,
+    "composer_fully_visible": true
+  },
+  "narrow": {
+    "viewport": [
+      805,
+      845
+    ],
+    "document_scroll_width": 805,
+    "text_stage_width": 420,
+    "text_stage_height": 360,
+    "composer_width": 420,
+    "composer_height": 120,
+    "composer_bottom": 724.671875,
+    "composer_fully_visible": true
+  },
+  "text_scrolling": {
+    "client_height": 318,
+    "scroll_height": 2977,
+    "end_scroll_top": 2659,
+    "world_coordinates_unchanged_by_test": true
+  },
+  "embedded": {
+    "loaded": true,
+    "ready_label": "创作空间已打开",
+    "return_to_workbench": true,
+    "existing_canvas_id_retained": true
+  },
+  "chat": {
+    "provider": "custom-api-6",
+    "model": "gpt-6-astra",
+    "user_submission_count": 1,
+    "reply": "已收到，可以开始创作。",
+    "waiting_label": "正在回复…",
+    "reply_rendered": true,
+    "history_after_refresh_reopened": true,
+    "transport": "现有/api/chat普通回复一次请求，不在失败后补发",
+    "original_input_cleared_on_success": true
+  },
+  "boundaries": [
+    "内嵌页面实际渲染与父页返回已实测。CUA对iframe点击报目标不可用，节点选择、滚动及发送在同一副本原页或相同embed=agent助手页操作；未将工具限制误作应用故障。",
+    "测量选择了现有文字节点，原文与用户节点位置未改；默认节点宽度按新版布局迁移为420。",
+    "本轮未重新发起生图。"
+  ],
+  "screenshots": [
+    {
+      "path": "canvas-r7-desktop.png",
+      "sha256": "7a57e18f3f817e56e78f8230c5382a86f954b76577ebcddaf4ec0e9b6d26f972"
+    },
+    {
+      "path": "canvas-r7-narrow.png",
+      "sha256": "f7442911ac8942d574add224085a9e989dae17ec081ca9573df879eaa37458c2"
+    },
+    {
+      "path": "canvas-r7-embedded.png",
+      "sha256": "4a08759ae071d555c3b019e1287ef518468248a83bfbb2fa0ec311ef27f5e41e"
+    },
+    {
+      "path": "canvas-r7-chat-success.png",
+      "sha256": "539d87594d85bb61af62e637fe4530c2a22077381589dae3243ac8b496865095"
+    }
+  ]
+}

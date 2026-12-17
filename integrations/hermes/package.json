@@ -1,0 +1,33 @@
+{
+  "name": "@jubao/hermes-workbench-copy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "巨豹智能体隔离前端副本",
+  "scripts": {
+    "build": "tsc --project apps/drama-studio/tsconfig.json --noEmit && vite build --config apps/drama-studio/vite.config.ts",
+    "start": "python3 scripts/preview-server.py",
+    "test:preview": "python3 scripts/test-preview-server.py"
+  },
+  "dependencies": {
+    "@nanostores/react": "1.1.0",
+    "fflate": "0.8.3",
+    "lucide-react": "0.577.0",
+    "nanostores": "1.4.2",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "streamdown": "2.7.1",
+    "ws": "8.21.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.2",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "jsdom": "29.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "4.1.12",
+    "@types/node": "22.20.1"
+  }
+}

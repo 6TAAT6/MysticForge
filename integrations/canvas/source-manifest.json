@@ -1,0 +1,1708 @@
+{
+  "created_at": "2026-10-23T09:20:15.337900+08:00",
+  "source_directory": "/Users/apple/Documents/ChatGPT/巨豹画布 2",
+  "source_commit": "4a6bee2d95cc79bb969d5d0cabc592b093fe94e2",
+  "source_is_dirty": true,
+  "production_equivalence_verified": false,
+  "source_status": [
+    " M VERSION",
+    " M diagnostics.py",
+    " M main.py",
+    " M remote_media.py",
+    " M static/api-settings.html",
+    " M static/canvas.html",
+    " M static/css/release-notice.css",
+    " M static/gpt-chat.html",
+    " M static/index.html",
+    " M static/js/api-settings.js",
+    " M static/js/canvas.js",
+    " M static/js/release-notice.js",
+    " M static/js/smart-canvas.js",
+    " M static/release-notice.json",
+    " M static/smart-canvas.html",
+    " M static/update-notes.json",
+    " M tasks/plan-storage-read-fault-20260916.md",
+    " M tests/async-targets.test.cjs",
+    " M tests/canvas-editor-regressions.test.cjs",
+    " M tests/canvas-metadata-sync.test.cjs",
+    " M tests/canvas-save.test.cjs",
+    " M tests/chat-agent-reliability.test.cjs",
+    " M tests/release-notice.test.cjs",
+    " M tests/smart-editor-regressions.test.cjs",
+    " M tests/smart-metadata-sync.test.cjs",
+    " M tests/test_chat_agent_fixture.py",
+    " M tests/test_experience_backend.py",
+    " M tests/test_image_moderation.py",
+    " M tests/test_image_retry_integration.py",
+    " M tests/test_live_stats.py",
+    " M tests/test_main_diagnostics.py",
+    " M tests/test_remote_media.py",
+    "?? docs/2026-09-20-保存恢复与下载错误修复.md",
+    "?? docs/2026-09-28-性能优化正式发布.md",
+    "?? docs/2026-10-01-生图审核档位午夜发布.md",
+    "?? docs/2026-10-03-根盘媒体迁移至SSD.md",
+    "?? docs/2026-10-05-Gemini全员生图修复与验收.md",
+    "?? image_work.py",
+    "?? static/images/gemini-3.1-flash-image.png",
+    "?? static/js/page-activity.js",
+    "?? tasks/plan-performance-reliability-20260928.md",
+    "?? tasks/repair-20260920.md",
+    "?? tasks/todo-performance-reliability-20260928.md",
+    "?? tests/background-polling.test.cjs",
+    "?? tests/benchmark_backend_performance.py",
+    "?? tests/canvas-ime-render.test.cjs",
+    "?? tests/canvas-style-hotpath.test.cjs",
+    "?? tests/canvas-viewport-scheduling.test.cjs",
+    "?? tests/gemini-settings.test.cjs",
+    "?? tests/page-activity.test.cjs",
+    "?? tests/save-recovery-20260920.test.cjs",
+    "?? tests/smart-image-scheduling.test.cjs",
+    "?? tests/smart-render-performance.test.cjs",
+    "?? tests/smart-snapshot-performance.test.cjs",
+    "?? tests/test_auth_storage_failure.py",
+    "?? tests/test_download_error_diagnostics.py",
+    "?? tests/test_gemini_global_generation.py",
+    "?? tests/test_gemini_native_protocol.py",
+    "?? tests/test_generation_resilience.py",
+    "?? tests/test_project_storage_failure.py",
+    "?? tests/test_remote_media_errors.py",
+    "?? 交付资料/"
+  ],
+  "copied_files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 167,
+      "sha256": "c157fb18ca8c868ad739045ecc3eb4b9eb5e3f50fba55a6f0f8451dd548a27bc",
+      "tracked": true
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 375,
+      "sha256": "5996d6dfdb3da7e268f7c161cc3df6e5c79f852f761af19b6b6ce67178ce33b2",
+      "tracked": true
+    },
+    {
+      "path": "CLI/README.md",
+      "bytes": 1264,
+      "sha256": "24c2c8c088e872e892afb3ea308b955fedc5cd5adee5419a199f02830e1c28b2",
+      "tracked": true
+    },
+    {
+      "path": "CLI/linux/openai/install_openai_codex_cli.sh",
+      "bytes": 2116,
+      "sha256": "426188ccb2d395cfe45de62ec1c90b1f409ca8140c21dd9744c23c3a2e21b62e",
+      "tracked": true
+    },
+    {
+      "path": "CLI/macos/gemini/2-start_gemini_cli.command",
+      "bytes": 751,
+      "sha256": "aca071f2e0046b621dd2ed66e85d1a46d18ad23ebac29209e4d08dcf331872e3",
+      "tracked": true
+    },
+    {
+      "path": "CLI/macos/gemini/install_gemini_cli.command",
+      "bytes": 2060,
+      "sha256": "c3988a8eba474ed2e9480c91c98150d6b1f71f44db06c7e52ac05ae7b9b98a9a",
+      "tracked": true
+    },
+    {
+      "path": "CLI/macos/jimeng/install_jimeng_cli.command",
+      "bytes": 2130,
+      "sha256": "49fa437b1817284f3d81c255946ae3d56054b899b910829b33c9299fd352438e",
+      "tracked": true
+    },
+    {
+      "path": "CLI/macos/jimeng/login_jimeng_cli.command",
+      "bytes": 1419,
+      "sha256": "924b84d9ff0a5097788854eedc2e5dcc5f5282d3f2851d85aa35a9c4654c190e",
+      "tracked": true
+    },
+    {
+      "path": "CLI/macos/openai/install_openai_codex_cli.command",
+      "bytes": 2149,
+      "sha256": "99fcbb743d957916532674b9d3c5dac842c10a34e8ec7f000bf08134c1eb356c",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/gemini/1-install_gemini_cli.bat",
+      "bytes": 164,
+      "sha256": "95664051ed8c0e228ec4070fe84bfcd602e20846c5c7d4815cdf410357d3d92f",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/gemini/2-start_gemini_cli.bat",
+      "bytes": 641,
+      "sha256": "3d14643ffea321fe76600d1963c89aabd622b01cd80463245c067ca42ac55dbe",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/gemini/install_gemini_cli.ps1",
+      "bytes": 2481,
+      "sha256": "8c24450dc5910e97b6348935dbc6e8945718a6384d052a5f2f0c9632c7c1f563",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/gemini/说明.txt",
+      "bytes": 550,
+      "sha256": "0aeddc1aab1ff5aa8586114e15ef8c083af7485d55449d019cc9aafbaf0d308a",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/jimeng/install_jimeng_cli.bat",
+      "bytes": 129,
+      "sha256": "0e4e0b252a2cbff4d78b6f4760de674bc5e791f703f821c25139581c49c87777",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/jimeng/install_wsl_ubuntu.bat",
+      "bytes": 477,
+      "sha256": "d7e94bac3398b060e25d9b42122b64ceee3e2558f636980031df33bdc7ee141b",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/jimeng/jimeng_cli_install.ps1",
+      "bytes": 8710,
+      "sha256": "1c5b68e3b54300e60624a0cf4acbdbb204173af9f876b60901a689a04bdeea87",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/jimeng/jimeng_cli_login.ps1",
+      "bytes": 4929,
+      "sha256": "78922f7579e42e650eba85821139b6effd3d0a2bdb8e25fef8a19561646402b2",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/jimeng/login_jimeng_cli.bat",
+      "bytes": 127,
+      "sha256": "0f9da6ac00d25acf50a1a324ab954076022cc7b0db094f0e25831ccdc894dadb",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/openai/1-install_openai_codex_cli.bat",
+      "bytes": 135,
+      "sha256": "bab51f09c9b79a47549e890e922d940c07c4fa5994309d73d6e2feb772095904",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/openai/2-start_openai_codex_cli.bat",
+      "bytes": 285,
+      "sha256": "31f010767712065b6082f808e04020d8c0d4f51d72e3e2355c20a2d0cbd24abd",
+      "tracked": true
+    },
+    {
+      "path": "CLI/windows/openai/install_openai_codex_cli.ps1",
+      "bytes": 3866,
+      "sha256": "d642a86d7b39e00813ddd7b47fad8ae76d2b85879237fa88269e98447cdaea22",
+      "tracked": true
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 705,
+      "sha256": "3f671d5c43d0b0b9d5ba110a3d7ff0d7aa4c4f6e1dd0754371b272de2e045015",
+      "tracked": true
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 544,
+      "sha256": "c7ea98b3dbd9c30de7b963b05da470d23e70a74bce62fff4b33f1db80dd96f67",
+      "tracked": true
+    },
+    {
+      "path": "MAC-使用说明.md",
+      "bytes": 2202,
+      "sha256": "666d7426c2e1f005fbf48649bb07d45a5c8b5bf6938f2506ff532f5383add830",
+      "tracked": true
+    },
+    {
+      "path": "README.md",
+      "bytes": 4707,
+      "sha256": "e77fbe08423175c5c56f6a1f571341bff1a399cd64254949fd124df061f46de4",
+      "tracked": true
+    },
+    {
+      "path": "VERSION",
+      "bytes": 11,
+      "sha256": "9ab4a13461601c4d57e665b363d7b793b453f76233b23c89ce9225b97ce174b7",
+      "tracked": true
+    },
+    {
+      "path": "canvas_enhancements.py",
+      "bytes": 18112,
+      "sha256": "23a57fd0eceda4eed8109fb3dce7964874087fe26deab653c046d2e0926c0644",
+      "tracked": true
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 647,
+      "sha256": "80aad7674b07cffdee533af9c9dace5b8f6af513f756f944c25fc7e62c714df2",
+      "tracked": true
+    },
+    {
+      "path": "diagnostic_http.py",
+      "bytes": 6614,
+      "sha256": "c4a4ad03a5e77452783f0f4305920e6b03322146e3526c5d1e74f5a93050a582",
+      "tracked": true
+    },
+    {
+      "path": "diagnostics.py",
+      "bytes": 25188,
+      "sha256": "2f061c9a85a9d0faf0808c8de3c1ae20b543a11f6a4382a537cf927f9af1aaea",
+      "tracked": true
+    },
+    {
+      "path": "image_work.py",
+      "bytes": 2978,
+      "sha256": "8f5a47a2c8bf68dd7bcee3263061e22fe975280e981581d17e306048d3a30aa5",
+      "tracked": false
+    },
+    {
+      "path": "live_stats.py",
+      "bytes": 3266,
+      "sha256": "5660b0637ce3b51218ffeba49848db39f434903d200505c05113296c6851a233",
+      "tracked": true
+    },
+    {
+      "path": "mac-修复权限.command",
+      "bytes": 1578,
+      "sha256": "89b22175bc34a2bdfaa723f4c14f2ceb97138a1fee788804742c2985735ecce0",
+      "tracked": true
+    },
+    {
+      "path": "mac-启动服务.command",
+      "bytes": 1681,
+      "sha256": "261663b59478540c6f3a142be411b4cc1531c9e39d885d1f71417bd3b4f14c59",
+      "tracked": true
+    },
+    {
+      "path": "mac-启动服务.sh",
+      "bytes": 541,
+      "sha256": "27cc06bd0c5a527e1742f900f56d2d6c80686a20ded4a76a4a0b10d390259782",
+      "tracked": true
+    },
+    {
+      "path": "mac-安装依赖.sh",
+      "bytes": 980,
+      "sha256": "036676d1b600b2fba60be9553917c749281b7fe122b395618535cee6f467b255",
+      "tracked": true
+    },
+    {
+      "path": "main.py",
+      "bytes": 911318,
+      "sha256": "168b5c1724de1f926d63438f029b068d06b5fe3848dcbb8851ba45ddfa50cc2e",
+      "tracked": true
+    },
+    {
+      "path": "media_security.py",
+      "bytes": 2891,
+      "sha256": "3bb6f634e7d62efe550347ca76b1fb460d2d0f2c0a304e61ab44378a3b9e901f",
+      "tracked": true
+    },
+    {
+      "path": "prompt_catalog.py",
+      "bytes": 8583,
+      "sha256": "9b76752fd663e0d9260d55264acdc4d34d92965e358a5245034d051a80785392",
+      "tracked": true
+    },
+    {
+      "path": "remote_media.py",
+      "bytes": 11808,
+      "sha256": "37fd9bf822a7b6123dbf8b6f5c5db0f3f44178f522ad4a3993312d9c7d7be25d",
+      "tracked": true
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 94,
+      "sha256": "23271ad49443d98d492f5a7dbb90d78bf9f145d0fb90bd91be10fcf467a53c1c",
+      "tracked": true
+    },
+    {
+      "path": "run.bat",
+      "bytes": 358,
+      "sha256": "7eeb47960bc8c7eaf653cc1bd5038f2898c68cf7cbd80d4ed7b401cd1d752433",
+      "tracked": true
+    },
+    {
+      "path": "static/angle.html",
+      "bytes": 57886,
+      "sha256": "9542782cc4576abbdb3b4bd4a564b0278c7044a583261f13946f38854c877d7e",
+      "tracked": true
+    },
+    {
+      "path": "static/api-settings.html",
+      "bytes": 38629,
+      "sha256": "deb3a257b60d5d09e5cd8f50cb90f4687e37e1813428766d52ddab61734bc7c4",
+      "tracked": true
+    },
+    {
+      "path": "static/asset-manager.html",
+      "bytes": 3643,
+      "sha256": "a302b0c812185afd63a27cb39f3da03914b5f98fc58f8c72d9382abedba98d89",
+      "tracked": true
+    },
+    {
+      "path": "static/canvas-list.html",
+      "bytes": 7736,
+      "sha256": "d9971f5d48ab1a37a51f1aab6c1ea2b773433c3b146f618fe139541948d91e1d",
+      "tracked": true
+    },
+    {
+      "path": "static/canvas.html",
+      "bytes": 47450,
+      "sha256": "cb0643c0638a5dbb0973054b0e44d58819cbe90255eb6f58cc8d49fc07957c2a",
+      "tracked": true
+    },
+    {
+      "path": "static/comfyui-settings.html",
+      "bytes": 8601,
+      "sha256": "15f42b8cf204b10d9a8b9069987bb50cc5518b4dceb4d8c4b53933fc8cb3ef00",
+      "tracked": true
+    },
+    {
+      "path": "static/css/admin-live-stats.css",
+      "bytes": 961,
+      "sha256": "0aa024163368c8226e0e4f4f61f19242f9d657838d40f772013645f99532dedf",
+      "tracked": true
+    },
+    {
+      "path": "static/css/api-settings.css",
+      "bytes": 211258,
+      "sha256": "cd1a2a48e23209ac7f89bdd2c56f59d22ce8a9140be6c76c5a21c6cba7254b73",
+      "tracked": true
+    },
+    {
+      "path": "static/css/asset-enhancements.css",
+      "bytes": 4619,
+      "sha256": "b67ef974d559134c3f7e724e22c9f76ae925b6043c7d3c83715fd2067ca0b9d5",
+      "tracked": true
+    },
+    {
+      "path": "static/css/asset-manager.css",
+      "bytes": 52772,
+      "sha256": "2651968294f63b80242e40672ea873763ed326ca0e211f67b0cd72804323ed1f",
+      "tracked": true
+    },
+    {
+      "path": "static/css/canvas-enhancements.css",
+      "bytes": 2926,
+      "sha256": "ebe56bcf74259b55acd06638da762e389bf5cf4664ccedc3d5ac8a0f491526c6",
+      "tracked": true
+    },
+    {
+      "path": "static/css/canvas-list.css",
+      "bytes": 27080,
+      "sha256": "6d50e50511eb374fd128205df34bfa4711c5a0c0ff3d54cb39d529bada57ceb4",
+      "tracked": true
+    },
+    {
+      "path": "static/css/canvas.css",
+      "bytes": 263977,
+      "sha256": "e9275390a2bee87a63f8e34fcc812472e2f9841e15848e4dceec13868e04e888",
+      "tracked": true
+    },
+    {
+      "path": "static/css/comfyui-settings.css",
+      "bytes": 26291,
+      "sha256": "3511192aff4889cbb3af859c4c13be516bcf94cceead6a72fc422cad5a2cacaf",
+      "tracked": true
+    },
+    {
+      "path": "static/css/quick-tooltip.css",
+      "bytes": 759,
+      "sha256": "48e31ff6fc5c976e43edf111393c93910871616782d504e6a2c53316c1e18d98",
+      "tracked": true
+    },
+    {
+      "path": "static/css/release-notice.css",
+      "bytes": 2728,
+      "sha256": "2706af160c5ccab273b93be86fe74e9fd80eb33900d2b21620e13f560c59f168",
+      "tracked": true
+    },
+    {
+      "path": "static/css/smart-canvas.css",
+      "bytes": 176412,
+      "sha256": "a25e57c9b456517f28712f7d8d78e6bb0224b2831264754209579ebfb84fda8a",
+      "tracked": true
+    },
+    {
+      "path": "static/css/studio-ui.css",
+      "bytes": 62345,
+      "sha256": "e5b2eb8bb5106e56fedc2d319d1f2a6263fe0c3fdff74a2e5005dc2397a20e0c",
+      "tracked": true
+    },
+    {
+      "path": "static/css/theme.css",
+      "bytes": 67368,
+      "sha256": "a26ec20af85774e757a9984075ca76694dbb7917139d2a4663341bb5d50ff3c3",
+      "tracked": true
+    },
+    {
+      "path": "static/css/video-stylize.css",
+      "bytes": 37404,
+      "sha256": "81bd37243570410a5c697b9ee7f7cdf50517c0ea082ba9c5e728f28cda45e239",
+      "tracked": true
+    },
+    {
+      "path": "static/enhance.html",
+      "bytes": 37215,
+      "sha256": "2b74f9a2a208d0c0ad45cecfbad71896a77fd0cc866516857469fe82b9a2f0e2",
+      "tracked": true
+    },
+    {
+      "path": "static/gpt-chat.html",
+      "bytes": 189447,
+      "sha256": "5df0555bebe836c0bb0aac9e4abd9c846c87a380bd4d2d71d07b1db0a5fa0817",
+      "tracked": true
+    },
+    {
+      "path": "static/images/RunningHub-B.png",
+      "bytes": 2970,
+      "sha256": "7a7a959db97870de28b88324de58b94a0099a4f29aad31d166566f3070d88842",
+      "tracked": true
+    },
+    {
+      "path": "static/images/RunningHub-W.png",
+      "bytes": 1806,
+      "sha256": "72ce8c3c3601c57f58e1b72710ef834161be91752320eab4b4a08a23ceb5d097",
+      "tracked": true
+    },
+    {
+      "path": "static/images/canvas-shortcuts-windows.png",
+      "bytes": 65765,
+      "sha256": "99c535d06713dd27be417e1be76742fee6a8901242206cae81e2e03849df734c",
+      "tracked": true
+    },
+    {
+      "path": "static/images/gemini-3.1-flash-image.png",
+      "bytes": 7271,
+      "sha256": "f6cd56ed0859338bbae86d986f8a4122ed05094407801cde086b17bb89ae1170",
+      "tracked": false
+    },
+    {
+      "path": "static/images/jubao-mark.png",
+      "bytes": 34829,
+      "sha256": "47450eb69240dcf183d5d7fb4ae6abd54427732565d949912c6750bda97b3e17",
+      "tracked": true
+    },
+    {
+      "path": "static/images/logo.png",
+      "bytes": 2764,
+      "sha256": "e429ca63292aac861e8864b3adc43e94a2090d4bf974f20e9e35fe02cd8f5969",
+      "tracked": true
+    },
+    {
+      "path": "static/images/modelscope-1.gif",
+      "bytes": 49941,
+      "sha256": "cee529c910b262afaa0f3cc8934aa3d29048ec85e2c1440351fa28181e37c4cc",
+      "tracked": true
+    },
+    {
+      "path": "static/images/modelscope.gif",
+      "bytes": 35929,
+      "sha256": "38f8e5e8ce17319a6541ebf8acc4063247f8da3df05e89b3715e2b4b2a30cf7a",
+      "tracked": true
+    },
+    {
+      "path": "static/images/volcengine-theme-dark.svg",
+      "bytes": 5038,
+      "sha256": "0e193b2312a966ee98545a3bbc6030cb564a3869c6257587734411eb02826f05",
+      "tracked": true
+    },
+    {
+      "path": "static/images/volcengine-theme-light.svg",
+      "bytes": 5038,
+      "sha256": "12bd786bd0acb8c2ca617aafd9d1bb47b5ebef91cde68a260edf0444e928041f",
+      "tracked": true
+    },
+    {
+      "path": "static/index.html",
+      "bytes": 122434,
+      "sha256": "ca22e168320bfbbc102b41fa1ae1a7d6cacf5b18c45dff2cef62ef4bed6dc87f",
+      "tracked": true
+    },
+    {
+      "path": "static/js/admin-live-stats.js",
+      "bytes": 4683,
+      "sha256": "f1292bcd3430f727974430c8d208a1548677d7473630b1332400e11e342b63a8",
+      "tracked": true
+    },
+    {
+      "path": "static/js/api-settings.js",
+      "bytes": 205952,
+      "sha256": "aa8ecc977f484d4b8dc86bfcd09233c1ec6e9d9ef2fbd327c70dfbe7a6508c4f",
+      "tracked": true
+    },
+    {
+      "path": "static/js/asset-enhancements.js",
+      "bytes": 25728,
+      "sha256": "37f2265aa30282a47589b7672666e023aaefe209ede2a5777523c84e4f74cd85",
+      "tracked": true
+    },
+    {
+      "path": "static/js/asset-manager.js",
+      "bytes": 267531,
+      "sha256": "d2195231234c4ea48281a13b66983fb23f0444486b46d1e1e3830baf589be08d",
+      "tracked": true
+    },
+    {
+      "path": "static/js/canvas-enhancements-core.js",
+      "bytes": 3226,
+      "sha256": "bc350b87fa75f04d8ef93c4502b35c04d310e6d12408d73e165c375269f53d1c",
+      "tracked": true
+    },
+    {
+      "path": "static/js/canvas-enhancements-ui.js",
+      "bytes": 14810,
+      "sha256": "ab57e98d4d6ec5945ba83733f29ccb95ae29e250e6992c8bf69538ba3f5d626a",
+      "tracked": true
+    },
+    {
+      "path": "static/js/canvas-list.js",
+      "bytes": 45555,
+      "sha256": "783428418ee7cc9b842877a1d8e4ca54d8e928edeb41e61232eea1d59ad38958",
+      "tracked": true
+    },
+    {
+      "path": "static/js/canvas-performance.js",
+      "bytes": 4224,
+      "sha256": "509dbebc432c8926dfe9f79d6973520354a53571e7cb045c8309cf8f19635e71",
+      "tracked": true
+    },
+    {
+      "path": "static/js/canvas.js",
+      "bytes": 991000,
+      "sha256": "c47c1f64ebaf3b0170d17e2203d2055baedce39d648cee49dffabd5fce7767fa",
+      "tracked": true
+    },
+    {
+      "path": "static/js/comfyui-settings.js",
+      "bytes": 69942,
+      "sha256": "455b56b7def915157dc44509ef12caa2173e735994090c531239bd3ecb87b443",
+      "tracked": true
+    },
+    {
+      "path": "static/js/diagnostics.js",
+      "bytes": 15130,
+      "sha256": "7e2d5179129ff84e59d40cb562fdf20673f14c2efbb66efad993d80fa8a08bdc",
+      "tracked": true
+    },
+    {
+      "path": "static/js/history-bulk-manager.js",
+      "bytes": 10265,
+      "sha256": "ef050be7f5112bf164c024a2ddcea1ed3c9941584ee392c66dcb2ac9a22a5124",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n-core.js",
+      "bytes": 2386,
+      "sha256": "622ef2950cb6d44784a421d14fa62c56063f1794aa5b03da66b79693f840cbbf",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n.js",
+      "bytes": 1031,
+      "sha256": "14170ed7f62f0c7424133113d98b536b9975669711865bbf00c3b1d0e4b2b6bb",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/api-settings.js",
+      "bytes": 19618,
+      "sha256": "0dc3e670dc281f61bbff371ee4f46bc61712f3b9bbc12aa21841a5d7d1c55e54",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/canvas.js",
+      "bytes": 29571,
+      "sha256": "7590cc91fb64f0fa9182a799870e52d73a07199e70115162cb7310ea878e8e51",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/comfyui-settings.js",
+      "bytes": 6133,
+      "sha256": "0a316fa932eee76650ad547625d03b50b57d80a424a9d4e17b32572ae2658a32",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/common.js",
+      "bytes": 2812,
+      "sha256": "c6927ec1f16a3e0c955a01e82453b67ad89e2d283ade54e6b8c384b7b3645e51",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/smart-canvas.js",
+      "bytes": 25933,
+      "sha256": "c401d41b6dd581e6f4a3b3f5f1e9113a6e78d5a386a48c8c93ba904bd2dc2546",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/studio.js",
+      "bytes": 8770,
+      "sha256": "b90af04f31bc9112daa8b207669ec3c2a98fb8ae0d48fe4ad0e89e90b0091863",
+      "tracked": true
+    },
+    {
+      "path": "static/js/i18n/validate-i18n.js",
+      "bytes": 2956,
+      "sha256": "e31100d03db688576fbcb32d8d8554aea0ffa826d32bf24873e0578966cc7d54",
+      "tracked": true
+    },
+    {
+      "path": "static/js/image-preview.js",
+      "bytes": 5247,
+      "sha256": "e271c23732a3ed7760ca96d885b3dc37b8df7515f38d8f909c68a533141f2854",
+      "tracked": true
+    },
+    {
+      "path": "static/js/ltx-director-timeline.js",
+      "bytes": 150499,
+      "sha256": "828081b2d29bbbcf7c5bd01d1e5df69f8ed164b2ba80d423e4167a301160c625",
+      "tracked": true
+    },
+    {
+      "path": "static/js/page-activity.js",
+      "bytes": 1288,
+      "sha256": "aa219bbbbb12530098189bdf3d22d9f90d6e21c36429d2b7c6deff0dce6731ca",
+      "tracked": false
+    },
+    {
+      "path": "static/js/quick-tooltip.js",
+      "bytes": 7176,
+      "sha256": "3311310e4d5aa20e3c18fcead69962964b89d923147fdc8ce9da30e78423a83a",
+      "tracked": true
+    },
+    {
+      "path": "static/js/release-notice.js",
+      "bytes": 7153,
+      "sha256": "ce5467b37d7b063be1b0ef45176acf590c92aa13080f81be193a6065b863ae43",
+      "tracked": true
+    },
+    {
+      "path": "static/js/smart-canvas.js",
+      "bytes": 918071,
+      "sha256": "31947b36b65189dd393e569416a7ade75990cd64f7386f39e3c80fcaae0bd136",
+      "tracked": true
+    },
+    {
+      "path": "static/js/theme.js",
+      "bytes": 10947,
+      "sha256": "4352ac69dec1acba698ebe229fcb40ebb3730a4af5791da69ed5e0fb46cb2426",
+      "tracked": true
+    },
+    {
+      "path": "static/js/touch-mouse.js",
+      "bytes": 6113,
+      "sha256": "44e687594d160a3dbc350da88b72bab68d4da079145fbb4de4fcc1cbffc84bd0",
+      "tracked": true
+    },
+    {
+      "path": "static/js/video-stylize.js",
+      "bytes": 44956,
+      "sha256": "e0f199e6921cade3ccb7ffe1f034dd407688cf2ec475ec04eea84e4cb7ca0b23",
+      "tracked": true
+    },
+    {
+      "path": "static/klein.html",
+      "bytes": 43945,
+      "sha256": "3fe89b0466f44ebcf0ad01ffd35a7023dcb5db3039cda9e84f735f4d5f030eb3",
+      "tracked": true
+    },
+    {
+      "path": "static/login.html",
+      "bytes": 5744,
+      "sha256": "8edc4406b2d556e61ace5275d78d23476d4d9b6a49b051135ae8ad34337d4ee7",
+      "tracked": true
+    },
+    {
+      "path": "static/online.html",
+      "bytes": 47986,
+      "sha256": "e20279fdb7947a8dbc82aaeea15c2ffd60329aab79f46a17aae5485147d7c4d9",
+      "tracked": true
+    },
+    {
+      "path": "static/release-notice.json",
+      "bytes": 413,
+      "sha256": "a593d4880dab42ed29cb934056236d95791f58e50d14e3372a4568755f907446",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/api_providers.json",
+      "bytes": 129591,
+      "sha256": "a0c8dea74f8f3d85cc8dc87279f4be89d2973b152de1fe9360ec87b57ad0a41e",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/thumbnails/workflow-2058541134623891458.jpg",
+      "bytes": 5143,
+      "sha256": "2436280857d86acef00df78ed05aa98fb838bb36f5d64ee39de67f1f974bbc92",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/thumbnails/workflow-2058554058318897153.jpg",
+      "bytes": 4546,
+      "sha256": "40a479af3a05bc7e58b24a3ea8f4ddb29d1b51ebf84b2b0feb55aa106ffe9248",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/thumbnails/workflow-2058818588181622785.jpg",
+      "bytes": 4976,
+      "sha256": "8b940c930f918275f5b292f65ef3cc9f8fd40a72dcf9e1b0ebb50ca4729d1e80",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/thumbnails/workflow-2058824859437850625.jpg",
+      "bytes": 5074,
+      "sha256": "2d2c8cbafc026d8530e4f09cac917bb1e2e458afe1d5324dc2b34f1b55ff4b35",
+      "tracked": true
+    },
+    {
+      "path": "static/runninghub/thumbnails/workflow-2064542485938008065.jpg",
+      "bytes": 8245,
+      "sha256": "52442dccf2d24122c34bc4c4c5eb3124b25a08db9652634d39218b300099d84d",
+      "tracked": true
+    },
+    {
+      "path": "static/smart-canvas.html",
+      "bytes": 41295,
+      "sha256": "d57927746689e40a35078cd6360e2abc5d14f415f301a2740f2ee0f42a1b34a7",
+      "tracked": true
+    },
+    {
+      "path": "static/system-prompts/infinite-canvas-prompt-templates.md",
+      "bytes": 27955,
+      "sha256": "9d39115b0a6954fb102c1fec3f42760172a48691e8a77c308ae8d64cfa014768",
+      "tracked": true
+    },
+    {
+      "path": "static/update-notes.json",
+      "bytes": 417,
+      "sha256": "b0ff046224361274d8bfe070611fcc632ef4b457c32863fae3b369dd89885326",
+      "tracked": true
+    },
+    {
+      "path": "static/user-management.html",
+      "bytes": 24572,
+      "sha256": "5387d333b2f97cced6b4195347e6a839104c4358c5bffe516a9bf306d0bc2203",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/MANIFEST.md",
+      "bytes": 886,
+      "sha256": "6a2cd7def49aa3446128d6b8449ab5c8c869c71963bbcfead3008b5830b7aace",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/css/fonts.css",
+      "bytes": 1794,
+      "sha256": "f2bdaa899c2224e824c3737648c3d92b41bc4bdd810c17062f2b8c6ee71d8e93",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/inter-1.ttf",
+      "bytes": 327324,
+      "sha256": "eec66af7f2337bd34fe6e801cf92ededcb57a20c0d7bc40a61d4eefcbe3dd40c",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/inter-2.ttf",
+      "bytes": 326048,
+      "sha256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/inter-3.ttf",
+      "bytes": 325304,
+      "sha256": "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/inter-4.ttf",
+      "bytes": 324820,
+      "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/inter-5.ttf",
+      "bytes": 325748,
+      "sha256": "d0f4bc7faca468376e3db9b5e57afcdc2192134c9ac82a9511f32767b56853a4",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/jetbrains-mono-6.ttf",
+      "bytes": 112092,
+      "sha256": "a1d92abc6b02a87faed23d98067ab1027e8e95242fd7c9978a072ea383b89d1a",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/jetbrains-mono-7.ttf",
+      "bytes": 112172,
+      "sha256": "44ce4a84f20d60f24539bd0cef11f79c29e38609e0f8adf18551c9794a5d9dc3",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/space-grotesk-10.ttf",
+      "bytes": 69416,
+      "sha256": "3e699ead1876244fa392243054ddefe7cf631b488438828a8a100731a22ab995",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/space-grotesk-8.ttf",
+      "bytes": 69308,
+      "sha256": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/fonts/space-grotesk-9.ttf",
+      "bytes": 69400,
+      "sha256": "2f29b31d803a928d21f96dbe7a5f8bfa5c5c98917736c2d195bc7c737bc906ba",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/js/lucide.js",
+      "bytes": 401894,
+      "sha256": "187a756625c5ce7499c207d1b0d1cf4e1ab95e3f666c7e0cd0fafc3e6842d040",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/js/tailwindcss-cdn.js",
+      "bytes": 407279,
+      "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15",
+      "tracked": true
+    },
+    {
+      "path": "static/vendor/js/three-0.160.0.module.js",
+      "bytes": 1272972,
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "tracked": true
+    },
+    {
+      "path": "static/video-stylize.html",
+      "bytes": 13426,
+      "sha256": "612670370542677605fb6305cc7e573aeac8db47a9730be314c435ad70a76612",
+      "tracked": true
+    },
+    {
+      "path": "static/zimage.html",
+      "bytes": 23814,
+      "sha256": "d991bd0d51972b3ea4f393017a6159c019538c67e2e0f45ce2fd56a8a94918b8",
+      "tracked": true
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 3256,
+      "sha256": "a6ea7296fd2fef58d0aaf41f8722c4ee42ec72bcc5e36359980190a37d6d06ff",
+      "tracked": true
+    },
+    {
+      "path": "tests/admin-live-stats.test.cjs",
+      "bytes": 6898,
+      "sha256": "47a8b2cd9b70bc5c4716d5fa12339d995ada9bf5d92566d7cb9d794139ec496e",
+      "tracked": true
+    },
+    {
+      "path": "tests/angle-auth.test.cjs",
+      "bytes": 6162,
+      "sha256": "67281b7af8f74b5e47eff64f583fe6d99e83521a412a4bfd96b8e7291269bc1c",
+      "tracked": true
+    },
+    {
+      "path": "tests/angle-resources.test.cjs",
+      "bytes": 5091,
+      "sha256": "077490636b306ec6f7003ba059a9392686796bdee883079b65835107afc96de8",
+      "tracked": true
+    },
+    {
+      "path": "tests/asset-enhancements.test.cjs",
+      "bytes": 5312,
+      "sha256": "0d6fbda7e2425cf4f8e3a6adc9d0fb3315510cb17e854aaf85876ad8aa8e1263",
+      "tracked": true
+    },
+    {
+      "path": "tests/astra-defaults.test.cjs",
+      "bytes": 7690,
+      "sha256": "f22a1cd8ff8b5664d4e8d2401679e84d05d25942e176bdcb88be72afab65d6ff",
+      "tracked": true
+    },
+    {
+      "path": "tests/async-targets.test.cjs",
+      "bytes": 17045,
+      "sha256": "43e19d72d6022549112688bc7c35dff5875961184f681dfbb350319affd2af31",
+      "tracked": true
+    },
+    {
+      "path": "tests/background-polling.test.cjs",
+      "bytes": 10235,
+      "sha256": "cd4c98c432a7a5c849e4ebe5e25f56a84e26c6b84a143eabe28cadd5c3a8d089",
+      "tracked": false
+    },
+    {
+      "path": "tests/benchmark_backend_performance.py",
+      "bytes": 3669,
+      "sha256": "af832e6fba9449bc7618a23597be66b2276fbdc74870acdb69ddffce3232ab09",
+      "tracked": false
+    },
+    {
+      "path": "tests/canvas-editor-regressions.test.cjs",
+      "bytes": 17595,
+      "sha256": "3a918ab85ac44112154f8e59394d231ddf16ffd86f41c82cf0446f418b637cfb",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-enhancements.test.cjs",
+      "bytes": 17114,
+      "sha256": "383b59eeb394b414d4aedd43bcf8d883115aba876decd3ffd9ea14f77f252e93",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-ime-render.test.cjs",
+      "bytes": 6476,
+      "sha256": "9ff02d20e33cfe31782e0b4d832a7b78cce5a37fa2940d6363292092ce98881f",
+      "tracked": false
+    },
+    {
+      "path": "tests/canvas-links-performance.test.cjs",
+      "bytes": 11493,
+      "sha256": "89b646ea96e5ebc3b269e7e9d927cf784d1df2ff2c18c31702b7cd971b7df155",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-metadata-sync.test.cjs",
+      "bytes": 11816,
+      "sha256": "d4e15af41e1fc716fcb88a1c25d16f6fc1d3daff57e68dfdeb0b2f062823cb27",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-render-performance.test.cjs",
+      "bytes": 7255,
+      "sha256": "fafc89893e3c38351ef627ae9d3e607b6e9df1d3874673b2326037c85413cb36",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-save.test.cjs",
+      "bytes": 14901,
+      "sha256": "f143d8dfe6bf07e4dcf675618a15543fa6e8f9614fc2e5d125ff17d9e7fe24b3",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-sidebar-performance.test.cjs",
+      "bytes": 13130,
+      "sha256": "0f2998f5192460f935829486d7c9fb957f1df8b20b9e4ecee5639851d19a41e2",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-style-hotpath.test.cjs",
+      "bytes": 5196,
+      "sha256": "bd2d40e9729eeed896dc1bc333832b3679c2738616ea5821bfeb3b2df8996391",
+      "tracked": false
+    },
+    {
+      "path": "tests/canvas-viewport-integration.test.cjs",
+      "bytes": 10444,
+      "sha256": "4874d53bdf6a11c79a06c1e401cadadada06284110b8072b04344da501efadc6",
+      "tracked": true
+    },
+    {
+      "path": "tests/canvas-viewport-scheduling.test.cjs",
+      "bytes": 3095,
+      "sha256": "d403b563c0dd4f083d6f33e4686df01871a7e57ca4720d2422460152d2547544",
+      "tracked": false
+    },
+    {
+      "path": "tests/chat-agent-layout.test.cjs",
+      "bytes": 1450,
+      "sha256": "98e4324530dcbece2155d2651fd6711de802111284b85a65da4333f6e0b4dab5",
+      "tracked": true
+    },
+    {
+      "path": "tests/chat-agent-reliability.test.cjs",
+      "bytes": 12461,
+      "sha256": "42adf009897a15ce5527768dd63e0d3f67a2380e15d57ce41eb19a3b2b51460c",
+      "tracked": true
+    },
+    {
+      "path": "tests/classic-task-recovery.test.cjs",
+      "bytes": 13241,
+      "sha256": "6c5ec6c36d3f916cd059c46d0845e1f42c43201ab81cb942317da280447c2bf4",
+      "tracked": true
+    },
+    {
+      "path": "tests/cli-model-selection.test.cjs",
+      "bytes": 2099,
+      "sha256": "dcf55a1afd3fa5af79b0adbfd6592c0238aed0152b4b140ad5fc2fcf47bb616e",
+      "tracked": true
+    },
+    {
+      "path": "tests/client-diagnostics.test.cjs",
+      "bytes": 17122,
+      "sha256": "d72982ff3cc1a6ffde9257d00f0ac463c43dcebf5658212dbcf8aef7da43d288",
+      "tracked": true
+    },
+    {
+      "path": "tests/evening-frontend-review.test.cjs",
+      "bytes": 11905,
+      "sha256": "78f4a1a017073aa79abea1550c54f302c053f29a6ab84a2eda6cf484184c1de2",
+      "tracked": true
+    },
+    {
+      "path": "tests/evening-settings-review.test.cjs",
+      "bytes": 2463,
+      "sha256": "1ef473a28e3667fc93439cd5033b16d405c643015de0d624eb4609a6ba6762c8",
+      "tracked": true
+    },
+    {
+      "path": "tests/fixtures/prompt-catalog-v2.1.json",
+      "bytes": 21933,
+      "sha256": "515f0f025362669dc9faa854b3b4ba75dc5ce0f3df65b79700792ffc6c2e4e1c",
+      "tracked": true
+    },
+    {
+      "path": "tests/gemini-settings.test.cjs",
+      "bytes": 840,
+      "sha256": "9402f013072f70a5c9837dd5333b96cb5c0f807761e1c2568f4822befa9221fe",
+      "tracked": false
+    },
+    {
+      "path": "tests/integration_diagnostics.py",
+      "bytes": 4399,
+      "sha256": "cd015e960fcc0821b029bb58098f01e978c1482056223ff423e67f3733cf237d",
+      "tracked": true
+    },
+    {
+      "path": "tests/integration_live_stats.py",
+      "bytes": 4264,
+      "sha256": "22615b93cdf3761509d49d56bd1d0fde2237e4a17dcd162ca100b0fbdae45b5e",
+      "tracked": true
+    },
+    {
+      "path": "tests/integration_security.py",
+      "bytes": 7131,
+      "sha256": "ae322548c7fe72fb96818012487afcb8f12287404f32e91644ac5c08ddafe797",
+      "tracked": true
+    },
+    {
+      "path": "tests/package-lock.json",
+      "bytes": 19132,
+      "sha256": "0f7e49a93f7bfa1c53e413ef21fed8610ac0214ead235a40343505bede70d908",
+      "tracked": true
+    },
+    {
+      "path": "tests/package.json",
+      "bytes": 197,
+      "sha256": "e197550561d76f43f7b543c63accd3ad6f9a1ff4d96772a7d1e8411390d9ec1e",
+      "tracked": true
+    },
+    {
+      "path": "tests/page-activity.test.cjs",
+      "bytes": 3468,
+      "sha256": "094721c881eb4978b28326e719dff716368f2bf4626c7802ca9765973b45fe16",
+      "tracked": false
+    },
+    {
+      "path": "tests/quick-tooltip.test.cjs",
+      "bytes": 9129,
+      "sha256": "49bb9ab68e955f203ded8550897fe7caa2201e256a6f62f7c5d19690b9363aee",
+      "tracked": true
+    },
+    {
+      "path": "tests/release-notice.test.cjs",
+      "bytes": 4228,
+      "sha256": "76790400c27729643e1a3d8339055f91de427d950b32ede2129e211ac7f29bfd",
+      "tracked": true
+    },
+    {
+      "path": "tests/save-recovery-20260920.test.cjs",
+      "bytes": 25018,
+      "sha256": "3786fcc99b162cd045bdea6fc40546258ca70b278f8fa93e06438cc739f2975a",
+      "tracked": false
+    },
+    {
+      "path": "tests/serve_editor_fixture.py",
+      "bytes": 4874,
+      "sha256": "1cde6140b73a18712bc8f888579f1ba1e4990114e19157c2c5c4c93765d3b134",
+      "tracked": true
+    },
+    {
+      "path": "tests/serve_experience_fixture.py",
+      "bytes": 15094,
+      "sha256": "3bf8068d099cd4230ff418b7590e43434813f798fed319c71d6717b73c5d3269",
+      "tracked": true
+    },
+    {
+      "path": "tests/serve_retry_fixture.py",
+      "bytes": 15209,
+      "sha256": "af78bfe2fdc44d451be8934b64246f2178b3ca8abe2de76ce49658b03805cd1c",
+      "tracked": true
+    },
+    {
+      "path": "tests/settings-binding.test.cjs",
+      "bytes": 13501,
+      "sha256": "647d01ddbf1ac69c86e09fab7727f743610d5a483b8c34e992105f2dffe7cf1f",
+      "tracked": true
+    },
+    {
+      "path": "tests/smart-editor-regressions.test.cjs",
+      "bytes": 22269,
+      "sha256": "eb0fff5f9f4e1cc418d57c39895df06bb763cb36fb9eb7c003cd3127019f6a0a",
+      "tracked": true
+    },
+    {
+      "path": "tests/smart-image-scheduling.test.cjs",
+      "bytes": 8523,
+      "sha256": "7c3177454fac09d4da99d22af5eee519fa93cdff8d73e69a269668e96ac83c6f",
+      "tracked": false
+    },
+    {
+      "path": "tests/smart-metadata-sync.test.cjs",
+      "bytes": 8137,
+      "sha256": "d3b9424456b5e6d88a41855e2e6616f0fb677e3052fb3f75a9fa45fdd8f2fdd6",
+      "tracked": true
+    },
+    {
+      "path": "tests/smart-render-performance.test.cjs",
+      "bytes": 16797,
+      "sha256": "79b3241d4789a47e7c1ca4ef31b7b9da595338b127499b32eac17055f246f610",
+      "tracked": false
+    },
+    {
+      "path": "tests/smart-snapshot-performance.test.cjs",
+      "bytes": 3011,
+      "sha256": "ee3544d1ae3b867d2996fac74988b1ed87795b7f476e7e63ac8b3efe84b623d2",
+      "tracked": false
+    },
+    {
+      "path": "tests/smart-task-recovery.test.cjs",
+      "bytes": 18281,
+      "sha256": "718ad30d625c6ef53b336a159df2035473df9b7d6342349861c5a9bd0eee1cfb",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_admin_boundaries.py",
+      "bytes": 9030,
+      "sha256": "4be92ea035f54dc809fb20291b2b72ad6b05676b7563030f37b3cc1a058de60d",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_asset_move_safety.py",
+      "bytes": 8437,
+      "sha256": "0f0192a27d975d9e54f807c4a8eb4d4781e56b5fa49e23ed1aaadc20b061aaf0",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_auth_session_version.py",
+      "bytes": 13834,
+      "sha256": "11bf025dd05c6e2a2a7a23d31bdf4265ef5b4ea3efc051a5064edbf19a9e76b4",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_auth_storage_failure.py",
+      "bytes": 6154,
+      "sha256": "3d55c5188cff8242d9b7d37ce6541c4cd76b051167b6fd4a8fe651962a9241ac",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_backend_stability.py",
+      "bytes": 15458,
+      "sha256": "ff255821a1bed977fc4c7e570c5fc49498230c8963b5d69c730f30934de38d8c",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_canvas_enhancements.py",
+      "bytes": 21620,
+      "sha256": "0eb3e50a9adafc554397c0f9dca6d24b806fd2281d3b5ab3cbfdddb7e9d81cab",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_canvas_metadata_ownership.py",
+      "bytes": 6049,
+      "sha256": "11a9c1f687b06e5ca65fd64687e24f5c5af85d4171b8974ffdb030472a6257a0",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_chat_agent_fixture.py",
+      "bytes": 3138,
+      "sha256": "86e0a36d4cdfb470ae4c08c0ceab22253b45f71dbb4c18a89256843f5ad9d146",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_cli_model_selection.py",
+      "bytes": 2365,
+      "sha256": "d5334e886004e0545969aaf094660d4cf7e8961eb7057d4b982589958ae63abe",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_client_rejection.py",
+      "bytes": 6262,
+      "sha256": "fe45ca074d1e306ad120ff300469629d5906aacdf420b767149654f39627a5b7",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_diagnostic_http.py",
+      "bytes": 6354,
+      "sha256": "8c928323abebb047b1b5fe3a81ee1dc5b46d2f38a4495a65a5be6668bea57e7b",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_diagnostics.py",
+      "bytes": 16105,
+      "sha256": "9428a819fdfdf579894173d448611b83eee02736fdf562ddba7ac98c4742a15e",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_download_error_diagnostics.py",
+      "bytes": 3449,
+      "sha256": "a047993fc546ef409adf5e67767646610e193417feeaeea3a2106d14e4c0631e",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_evening_backend_review.py",
+      "bytes": 6470,
+      "sha256": "4b145e584bb3c312f1337f55bd1ee960e12a2a1022a4a61643be7ce05b34f9e3",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_experience_backend.py",
+      "bytes": 14980,
+      "sha256": "464fa0a86a948ef8bd4cd0c9ef7089ee44a7287f505cd7049d925d12131b02c5",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_gemini_global_generation.py",
+      "bytes": 6597,
+      "sha256": "286d821db0f63aa3dea722fd71afd9ebecb7ef1c9dc29406aaef32f4a1670902",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_gemini_native_protocol.py",
+      "bytes": 8259,
+      "sha256": "6f2c4ca7895fba7e5d0a1a27fd3a4e9b0e5234525dcf1e0a3a9e8cc2f82231e1",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_generation_resilience.py",
+      "bytes": 23523,
+      "sha256": "3a6d20e3bc49b13ae58d1644ebe46c558007cc0aefef833b0857da875586436a",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_group_export_safety.py",
+      "bytes": 10811,
+      "sha256": "b0ea3b596c118fa753077234098c54eb2d0ceedb08cc8fd18a426440ea4fddb7",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_image_moderation.py",
+      "bytes": 8711,
+      "sha256": "004e2f3c3e21127c30e1ee7343f0a56b59d822354961f11d8a8305a9cb987025",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_image_retry_integration.py",
+      "bytes": 9801,
+      "sha256": "a5bd3ea4b789b2a1d28cc510eba603d169b6b8b8d49d464a839264080ecdde7c",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_image_retry_review.py",
+      "bytes": 4975,
+      "sha256": "41239c46a1ad2b506ff8bc04ea5495bfeeba778d50debce10668f9b47a8c55db",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_live_stats.py",
+      "bytes": 7475,
+      "sha256": "a8ee0da95ca49b8f023d58593c95f5b2301888ef1e793bfdf4f9daa289355ad9",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_main_diagnostics.py",
+      "bytes": 7225,
+      "sha256": "d5be62366d10d6386fd43a391167e901d808b4b17b5654fb42ec376a74ed916b",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_media_security.py",
+      "bytes": 5431,
+      "sha256": "5c353668be75f2a31554a092736c49e0114cdfc91402da40446ee9d5d908698b",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_prepare_provider_cleanup.py",
+      "bytes": 2265,
+      "sha256": "2183422c9572b895763ab559b7782f52528ae0548def80b2dd6485d9cd9494d3",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_project_storage_failure.py",
+      "bytes": 2199,
+      "sha256": "bd09fff58f251f4ed0e2efc22c5d1cff14082dacf6fdf059c9e258553ff0ddd1",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_prompt_catalog.py",
+      "bytes": 13039,
+      "sha256": "2ded36bb1edb3bec5c5b27c2b0092cefa38acb0229207a56b5b708818d2fe076",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_query_diagnostics.py",
+      "bytes": 6888,
+      "sha256": "00b3a866d0a3a837cc31b6ea5ece86c7876695bbf4c293dc96fbd75654dec517",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_remote_media.py",
+      "bytes": 24195,
+      "sha256": "ec44f56d147654e691df3989c0beaebcd2073655eef8b4e26f6c445a050a640a",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_remote_media_errors.py",
+      "bytes": 7452,
+      "sha256": "0ab06424379dcf32f455e810fae9e4c6a7ae71cba1f8170fb31bf404de936cb1",
+      "tracked": false
+    },
+    {
+      "path": "tests/test_runninghub_origin.py",
+      "bytes": 6279,
+      "sha256": "a239701593bffbd1f8f2d6026001439d12ac7df1c418a8f05ab789cbf42c9dac",
+      "tracked": true
+    },
+    {
+      "path": "tests/test_upstream_retry.py",
+      "bytes": 13169,
+      "sha256": "3959856077c8dd49ed429d84a9ac7bc159cb2958c4aaa34205768dc3eff113a2",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/README.md",
+      "bytes": 3355,
+      "sha256": "f7059c20540a5ec1b94976fb0b2f2d95122c001a7f79cea9b81649e7a38fcc5d",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/background.js",
+      "bytes": 2365,
+      "sha256": "f84ef8419ebc0b47bb6534645d950a14a331a5f75a519c8d82e51d70fab763fc",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/icons/icon128.png",
+      "bytes": 2764,
+      "sha256": "e429ca63292aac861e8864b3adc43e94a2090d4bf974f20e9e35fe02cd8f5969",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/icons/icon16.png",
+      "bytes": 242,
+      "sha256": "280a7954a69aea58c1d4c89d0a5550d61abdc585aad128c5000e0c90670ed1ce",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/icons/icon32.png",
+      "bytes": 381,
+      "sha256": "83b877d118c25c817947320bf5ffb09bbeffd8b68f932eee610e8aa4a6803610",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/icons/icon48.png",
+      "bytes": 572,
+      "sha256": "a4ecea795f202a3777774aa505f20a69a1146b5f79c74ce98e6efd0ee4834b0c",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/manifest.json",
+      "bytes": 917,
+      "sha256": "744daac3622d427fd4f5de5920a6b77adf4f4ff8d6f7ea39a788a477a65924b6",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/popup.css",
+      "bytes": 11720,
+      "sha256": "91c6ae545105d40ffc935d6e4f154167b4b32f1f1a37343b490e435b00a161bf",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/popup.html",
+      "bytes": 5753,
+      "sha256": "ebc45cac2b059dfcad2d86d589f57f99591cbdc871b7f75fe627dcb104ead7e2",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/popup.js",
+      "bytes": 57484,
+      "sha256": "873e3526b7d71d9219360592d96a4a87a310868aaf17653833a5dfe4811cdd98",
+      "tracked": true
+    },
+    {
+      "path": "tools/chrome-local-asset-importer/sidepanel.html",
+      "bytes": 5778,
+      "sha256": "d4285a60e72f72092f8588e502283365efcddebaf96bdd7873dde0cd822dd26b",
+      "tracked": true
+    },
+    {
+      "path": "tools/jimeng_cli_install.ps1",
+      "bytes": 8704,
+      "sha256": "9298bf5ff5aebeefdee3314e56973f884ec55d039ff187e5531be74e12b4cc3e",
+      "tracked": true
+    },
+    {
+      "path": "tools/jimeng_cli_login.ps1",
+      "bytes": 4923,
+      "sha256": "4e8730aba16d0a6e7c51d7bc9bc2d2ea05225e82150fdb1f2c45f40d5ddb4f3a",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/README.md",
+      "bytes": 4153,
+      "sha256": "401456cbe837b98d7430027a7f6d29eca2edeff0f85c395ec3784087bb32fdb0",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/index.html",
+      "bytes": 9917,
+      "sha256": "6a0e3112186dc9b90ac1ad8e0ed8caa4db66a58af249423f0eafa5406a3144e6",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/agent.js",
+      "bytes": 26003,
+      "sha256": "59f02b154cb8ad6a5834e731e643c2dc56851edb31af627bfaee3e74f080cdc4",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/app.js",
+      "bytes": 18939,
+      "sha256": "126486bc49d000506d2f647ad35cd16101349998be06f86d06968e250a1b8623",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/generate.js",
+      "bytes": 38430,
+      "sha256": "d3f01800c165c0a427a74d39d47cf20aa9545bfd83bcf83727c1d9598b39cd35",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/net.js",
+      "bytes": 4723,
+      "sha256": "89c203abc263749ad8b512a3fc4cc1990a4c4b1dc2845d0d1a2876db451f4e95",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/ps.js",
+      "bytes": 18831,
+      "sha256": "451ef507d5356a4f6e02c2802c3711024ba9e9fead5b749ab492901748e51039",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/socket.js",
+      "bytes": 1916,
+      "sha256": "af90feacd6c85a0e301d64ced72060722d9eee4f600e28114795c55266a6b147",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/sources.js",
+      "bytes": 5994,
+      "sha256": "987cc0b2e9be78026350f8ca66c2a4816b9e1c266491cdbe3194c7fa2b6f0357",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/state.js",
+      "bytes": 675,
+      "sha256": "8ea8d05b229e7fd7eb37859d9b4121881a653b53c47af337203a9c9d7136e86c",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/js/ui.js",
+      "bytes": 3690,
+      "sha256": "b7dcfbb67af16edb2a49c28c94cc7c1d313c6fcfb88336fc127fe136fae5d027",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/manifest.json",
+      "bytes": 825,
+      "sha256": "6003c28bdd5a559820c5448a57ed253700fc25306779583a4d75c8581a8e7d9a",
+      "tracked": true
+    },
+    {
+      "path": "tools/photoshop-asset-connector/style.css",
+      "bytes": 25968,
+      "sha256": "05f1a3d2940435db173808682ffe93b263bf44dbfd7e37ed0fe7b7e729d2c9b4",
+      "tracked": true
+    },
+    {
+      "path": "tools/prepare_provider_cleanup.py",
+      "bytes": 2661,
+      "sha256": "4a2c349a20ecb3df624f7374e9d1173ae3c35c967f10df7a6c1d7bbdfd8145c8",
+      "tracked": true
+    },
+    {
+      "path": "tools/query_diagnostics.py",
+      "bytes": 5614,
+      "sha256": "791de45acfb5899fa2bb1ff9c647d837494ecc67c841ca4b5a32c719045095ad",
+      "tracked": true
+    },
+    {
+      "path": "upstream_retry.py",
+      "bytes": 4560,
+      "sha256": "d5147d0eadd32d8342d041920f287b720a06f4d26e6a8c1bc1e5418b8b21c13f",
+      "tracked": true
+    },
+    {
+      "path": "workflows/2511.json",
+      "bytes": 4596,
+      "sha256": "b6195d6988d658d7e1ad16c6d8a526b718d03ae869b6cbcfde708068c0a18c4a",
+      "tracked": true
+    },
+    {
+      "path": "workflows/Flux2-Klein.json",
+      "bytes": 8267,
+      "sha256": "0c8f4d3f200d1d2df36e095b53788827f23df7d19689e0426ff1dc0a8eb8262e",
+      "tracked": true
+    },
+    {
+      "path": "workflows/LTXDirectorv2-API.config.json",
+      "bytes": 3221,
+      "sha256": "ca403037770a4bff9b84943030ba55d2453789ca1c2805bcc9402729cf1eec81",
+      "tracked": true
+    },
+    {
+      "path": "workflows/LTXDirectorv2-API.json",
+      "bytes": 9549,
+      "sha256": "981aa8c4f5e44430a388358b61b5032321b4661d7dad07a2d1c9c42c2c9882cb",
+      "tracked": true
+    },
+    {
+      "path": "workflows/Z-Image-Enhance.json",
+      "bytes": 6611,
+      "sha256": "fd16b8ae7fac691d8fadd7bbe6b6c34133e05c5f44d46e491c7222131ab8fef0",
+      "tracked": true
+    },
+    {
+      "path": "workflows/Z-Image.json",
+      "bytes": 3214,
+      "sha256": "06fdc7022be1bcd7486e26ba4a9ce549d19b056bb72c5b299cf20e9a1af679ab",
+      "tracked": true
+    },
+    {
+      "path": "workflows/upscale.json",
+      "bytes": 1883,
+      "sha256": "b5071ace17524fb3486bdaf85efa4c90f7359848b351c6d33fc0107439d4eb95",
+      "tracked": true
+    },
+    {
+      "path": "安装依赖.bat",
+      "bytes": 2103,
+      "sha256": "08e7eb69f679d3243d42ac1ed8792ca2064b5a18446d408a68a3d518ca4883e2",
+      "tracked": true
+    },
+    {
+      "path": "安装即梦CLI.bat",
+      "bytes": 140,
+      "sha256": "2f010be976f9567b7cbb26102668e3c6c3ecb868b0b19192d0e7314cb6e519b6",
+      "tracked": true
+    },
+    {
+      "path": "安装即梦CLI.command",
+      "bytes": 2037,
+      "sha256": "6556c653ac9b888fdb42d616c84666c575624b441eeea4016df7d02f6e2a0368",
+      "tracked": true
+    },
+    {
+      "path": "新手运行与使用教程.md",
+      "bytes": 25269,
+      "sha256": "b8d0fab8d6d62642a116c726509960ba9c2f5bb0bb1626267dd85fa4a465191d",
+      "tracked": true
+    },
+    {
+      "path": "登录即梦CLI.bat",
+      "bytes": 138,
+      "sha256": "b94507f5d178a447e4a3060142454c313d4b58c7b99a51a434f9402f51239373",
+      "tracked": true
+    },
+    {
+      "path": "登录即梦CLI.command",
+      "bytes": 1334,
+      "sha256": "15db2cac5e3ea1e7ad73b6426a3ffbe4e06dc3c14e91145de35808a796be670a",
+      "tracked": true
+    },
+    {
+      "path": "赞赏.png",
+      "bytes": 517714,
+      "sha256": "f865b1f561d1bc867e0d9a004aba0ba325798a354d2e973db574d74ae0db89d6",
+      "tracked": true
+    },
+    {
+      "path": "运行说明.txt",
+      "bytes": 1836,
+      "sha256": "829c23ba1304bb2fa604e65742f83d577075d85cf0f9339389e78861d3a1c871",
+      "tracked": true
+    }
+  ],
+  "excluded_paths": [
+    "deploy/jubao-canvas-2.service",
+    "docs/2026-09-09-Astra默认与并发拒绝重试上线.md",
+    "docs/2026-09-09-Image2.5模型同步.md",
+    "docs/2026-09-09-修复边界与复核记录.md",
+    "docs/2026-09-09-日志系统上线记录.md",
+    "docs/2026-09-09-紧急生图故障处理记录.md",
+    "docs/2026-09-09-首批修复上线记录.md",
+    "docs/2026-09-09-首批稳定性修复与验证.md",
+    "docs/2026-09-10-上线后五条电脑操作验收.md",
+    "docs/2026-09-10-体验修复第一批.md",
+    "docs/2026-09-10-体验修复第一批上线记录.md",
+    "docs/2026-09-10-巨豹画布2.1与改名修复上线记录.md",
+    "docs/2026-09-10-巨豹画布2.1品牌本地预览.md",
+    "docs/2026-09-10-画布改名覆盖修复.md",
+    "docs/2026-09-11-admin实时统计上线记录.md",
+    "docs/2026-09-11-admin实时统计本地验收.md",
+    "docs/2026-09-11-代码审阅清理与晚间交付.md",
+    "docs/2026-09-11-六组问题本地修复与验收.md",
+    "docs/2026-09-11-安全修复电脑操作验收.md",
+    "docs/2026-09-11-安全修复登录页版本公告上线记录.md",
+    "docs/2026-09-11-安全边界修复与验证.md",
+    "docs/2026-09-11-晚间发布计划.md",
+    "docs/2026-09-11-服务器更新与任务恢复边界.md",
+    "docs/2026-09-11-正式版功能验收与问题清单.md",
+    "docs/2026-09-11-版本更新公告本地预览.md",
+    "docs/2026-09-11-错误弹窗修复与两轮电脑验收.md",
+    "docs/2026-09-13-正式版发布与验收.md",
+    "docs/2026-09-15-中文助手与提示词模板更新.md",
+    "docs/2026-09-15-画布性能优化计划.md",
+    "docs/2026-09-15-第一批午夜上线.md",
+    "docs/2026-09-16-图片审核拒绝排查.md",
+    "docs/2026-09-20-保存恢复与下载错误修复.md",
+    "docs/2026-09-20-画布四天运行与日志检查.md",
+    "docs/2026-09-28-性能优化正式发布.md",
+    "docs/2026-10-01-生图审核档位午夜发布.md",
+    "docs/2026-10-03-根盘媒体迁移至SSD.md",
+    "docs/2026-10-05-Gemini全员生图修复与验收.md",
+    "docs/日志查询与故障定位.md",
+    "docs/稳定性评估与优化计划.md",
+    "tasks/plan-performance-reliability-20260928.md",
+    "tasks/plan-storage-read-fault-20260916.md",
+    "tasks/plan.md",
+    "tasks/repair-20260920.md",
+    "tasks/todo-performance-reliability-20260928.md",
+    "tasks/todo-storage-read-fault-20260916.md",
+    "tasks/todo.md",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/01-普通画布-合成测试.png",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/02-智能画布-合成测试.png",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/03-测试输入-横图.png",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/04-测试输入-竖图.png",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/05-大画布交互对照.png",
+    "交付资料/2026-10-16-PPT成果资料/展示素材/05-大画布交互对照.svg",
+    "交付资料/2026-10-16-PPT成果资料/巨豹画布2-PPT可用内容.md",
+    "交付资料/2026-10-16-PPT成果资料/巨豹画布2-PPT成果资料-完整汇编.md",
+    "交付资料/2026-10-16-PPT成果资料/证据索引与内部核查说明.md",
+    "交付资料/2026-10-16-PPT成果资料/资料核验清单.json"
+  ],
+  "exclusions": [
+    ".git 历史",
+    "环境变量文件和凭据",
+    "用户数据、会话、数据库、上传与输出",
+    "依赖环境和缓存",
+    "docs/tasks/交付资料/deploy 等工作记录和部署目录"
+  ],
+  "secret_pattern_scan": "私钥、sk-* 和 GitHub token 扫描通过；唯一合成凭据测试字符串已核查，未复制运行态凭据文件",
+  "synthetic_fixture_matches": [
+    "tests/client-diagnostics.test.cjs"
+  ]
+}

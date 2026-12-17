@@ -1,0 +1,71 @@
+{
+  "verified_at": "2026-10-23T11:06:32.857606+08:00",
+  "host": "192.168.10.52",
+  "validation_origin": "http://192.168.10.52:18082",
+  "project_title": "雨夜来信 · 完整流程验收",
+  "source_chapters": 3,
+  "source_non_whitespace_characters": 394,
+  "settings": {
+    "episodeCount": 1,
+    "episodeMinutes": 1
+  },
+  "stages": {
+    "source": "原novel_index.py已调用",
+    "synopsis": "succeeded / gpt-6.1-sol",
+    "characters": "succeeded / gemini-3.8-flash-high",
+    "outline": "succeeded / gemini-3.8-flash-high",
+    "script": "succeeded / gemini-3.8-flash-high",
+    "score": "succeeded / gemini-3.8-flash-high",
+    "quality": "succeeded / gemini-3.8-flash-high"
+  },
+  "overall_score": 8.2,
+  "score_dimensions": [
+    "hook",
+    "genre",
+    "character",
+    "relationship",
+    "plot"
+  ],
+  "quality_verdict": "revise",
+  "quality_incomplete": false,
+  "quality_issue_counts": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 2
+  },
+  "quality_confirmation_blocked_in_browser": true,
+  "quality_confirmation_message": "本轮质检尚未通过：请核对材料完整性，处理 P0/P1 问题后重新检查。",
+  "content_acceptance": "测试稿需压缩时长并人工复核，不作为可直接拍摄成片的通过稿",
+  "original_pipeline_all_quality_gates_executed": false,
+  "formal_service_modified": false,
+  "model_failures_before_final_configuration": [
+    "gpt-6.1-sol人物阶段provider server_error",
+    "gpt-6-astra人物阶段240秒超时"
+  ],
+  "human_review_edits": [
+    "梗概更正周成为项目负责人，标明林父被误解",
+    "人物设定标明外貌年龄属于改编补设，警方仅登记调查",
+    "大纲强调1集1分钟与不提前定罪"
+  ],
+  "artifacts": {
+    "workflow-synopsis-original.md": "42de1d61bd43d7a113633dc3de5c9822ab3ce40a871aefe2dfa6de4a8accd136",
+    "workflow-characters.md": "d929d51ea4821e240268228e01ebb5e4183e7a950d5cc737ab620044c88a4e54",
+    "workflow-outline.md": "102b987059e793425e1e1652d368acdb63e1f00e48c54c2983551764473e6c5d",
+    "workflow-script.md": "e0f4fed8bd1ea606432748dca1f084d7a125de5275ab6c67386a4116744a23e4",
+    "workflow-score.json": "dfd7be752670596ed3fa3520f02e95f8a5490b7f92cb86c98683104dc110374b",
+    "workflow-quality.json": "65e1c89193fe48c304460a0ea3040d10f4df892bcf110d55e66877dc27fca990",
+    "workflow-quality-live.jpg": "9d3ac2370bae5e60491f64d67c6696718dffe82e13192cd4a695cc682e94e7e1"
+  },
+  "whole_project_export": {
+    "format": "TXT，保留Markdown正文",
+    "download_completed": true,
+    "sha256": "8e576d5594b74d02d8d2159e6e9e3a559d9718337ad0c6688b4c960fe7b056f6"
+  },
+  "post_release_smoke": {
+    "model": "gemini-3.8-flash-high",
+    "stage": "synopsis",
+    "status": "succeeded",
+    "url": "http://192.168.10.52:18076/",
+    "human_confirmed": false
+  }
+}

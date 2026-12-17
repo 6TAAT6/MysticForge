@@ -1,0 +1,42 @@
+{
+  "original_source": "/home/admin1/services/jubao-hermes/releases/20261021-v2.1.0-r6",
+  "changed_files": [
+    "apps/drama-studio/scripts/serve.mjs",
+    "apps/drama-studio/server/accounts.mjs",
+    "apps/drama-studio/server/index.mjs",
+    "apps/drama-studio/server/linux_worker.py",
+    "apps/drama-studio/server/serve.mjs",
+    "apps/drama-studio/server/static-boundary.mjs",
+    "apps/drama-studio/src/accounts/AuthGate.tsx",
+    "apps/drama-studio/src/accounts/api.ts",
+    "apps/drama-studio/src/components/Composer.tsx",
+    "apps/drama-studio/src/main.tsx",
+    "apps/drama-studio/src/store/workspace-sync.ts",
+    "apps/drama-studio/src/store/workspace.ts",
+    "apps/drama-studio/vite.config.ts",
+    "apps/drama-studio/vitest.config.ts",
+    "package-lock.json",
+    "package.json"
+  ],
+  "added_files": [
+    ".npmrc",
+    "apps/drama-studio/dist/assets/MarkdownBody-GEBdehHv.js",
+    "apps/drama-studio/dist/assets/highlighted-body-JLMTFACH-vpiEVYqS.js",
+    "apps/drama-studio/dist/assets/index-7R57ywoT.js",
+    "apps/drama-studio/dist/assets/index-B3-u4qc-.css",
+    "apps/drama-studio/dist/assets/mermaid-WFAXDIZX-D4KpbPH3.js",
+    "apps/drama-studio/dist/assets/office-preview-DLxsC2gH.js",
+    "apps/drama-studio/dist/index.html",
+    "apps/drama-studio/dist/jubao-mark.png",
+    "apps/drama-studio/src/accounts/direct-entry.test.tsx",
+    "apps/drama-studio/src/lib/agent-embedding.test.ts",
+    "apps/drama-studio/src/lib/agent-embedding.ts",
+    "apps/drama-studio/src/store/session-drafts.ts",
+    "apps/drama-studio/src/store/workspace-drafts.test.ts",
+    "apps/drama-studio/src/store/workspace-sync-ready.test.ts",
+    "build-env/.env.production",
+    "source-manifest.json"
+  ],
+  "removed_files": [],
+  "unchanged_original_files": 5122
+}

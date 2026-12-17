@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="theme-dark studio-theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <script src="/static/js/diagnostics.js?v=2026.10.01.1789266326"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频转绘</title>
+    <script>
+        try {
+            localStorage.setItem('studio_theme', 'dark');
+            localStorage.setItem('canvas_theme', 'dark');
+        } catch(e) {}
+    </script>
+    <link rel="stylesheet" href="/static/vendor/css/fonts.css?v=2026.10.01.1784190809">
+    <link rel="stylesheet" href="/static/css/studio-ui.css?v=2026.10.01.1785405211">
+    <link rel="stylesheet" href="/static/css/video-stylize.css?v=2026.10.01.1785303796">
+    <script src="/static/vendor/js/lucide.js?v=2026.10.01.1784190809"></script>
+</head>
+<body>
+    <div id="projectListView" class="projects-page">
+        <header class="projects-toolbar">
+            <div class="projects-heading">
+                <h1>视频转绘</h1>
+                <label class="project-search">
+                    <i data-lucide="search"></i>
+                    <input id="projectSearchInput" type="search" placeholder="搜索项目名称..." autocomplete="off">
+                </label>
+            </div>
+            <button id="createProjectBtn" class="create-project-btn" type="button">
+                <i data-lucide="plus"></i><span>创建项目</span>
+            </button>
+        </header>
+
+        <main class="projects-content">
+            <div id="projectGrid" class="project-grid"></div>
+            <section id="projectEmpty" class="projects-empty" hidden>
+                <span class="projects-empty-icon"><i data-lucide="clapperboard"></i></span>
+                <h2>还没有视频转绘项目</h2>
+                <p>创建项目后即可上传视频并开始转绘。</p>
+                <button id="emptyCreateProjectBtn" class="create-project-btn" type="button"><i data-lucide="plus"></i><span>创建项目</span></button>
+            </section>
+        </main>
+
+        <footer id="projectPagination" class="project-pagination">
+            <span id="projectRange">0 个项目</span>
+            <div>
+                <button id="projectPrevBtn" type="button" title="上一页" aria-label="上一页"><i data-lucide="chevron-left"></i></button>
+                <span id="projectPageNumber">1</span>
+                <button id="projectNextBtn" type="button" title="下一页" aria-label="下一页"><i data-lucide="chevron-right"></i></button>
+            </div>
+        </footer>
+    </div>
+
+    <div id="editorView" class="stylize-page" hidden>
+        <header class="stylize-head">
+            <div class="stylize-title-wrap">
+                <button id="backBtn" class="back-btn" type="button"><i data-lucide="chevron-left"></i><span>返回</span></button>
+                <h1 id="editorProjectTitle">视频转绘项目</h1>
+                <span id="pageStatus" class="page-status" data-tone="ready">就绪</span>
+            </div>
+            <button id="refreshModelsBtn" class="icon-btn" type="button" title="刷新模型" aria-label="刷新模型"><i data-lucide="refresh-cw"></i></button>
+        </header>
+
+        <main class="stylize-workspace">
+            <section class="upload-panel" aria-label="上传视频">
+                <header class="panel-head"><div class="panel-title"><i data-lucide="video"></i><h2>上传视频</h2></div></header>
+                <p class="panel-description">上传后自动建立分镜切分，在右侧任务卡片中查看结果。</p>
+                <dl class="upload-summary">
+                    <div><dt>视频比例</dt><dd id="sourceRatioSummary">自动识别</dd></div>
+                    <div><dt>转绘风格</dt><dd id="styleSummary">欧美写实</dd></div>
+                </dl>
+                <div id="videoDropZone" class="video-drop-zone" role="button" tabindex="0" aria-label="上传一集视频">
+                    <span id="sourceEmpty" class="media-empty">
+                        <i data-lucide="upload"></i>
+                        <strong>拖拽视频到此处，或点击上传</strong>
+                        <small>支持 MP4 / WebM / MOV，单文件最大 50MB</small>
+                        <span class="choose-video-btn">选择视频</span>
+                    </span>
+                    <video id="sourceVideo" controls playsinline preload="metadata" hidden></video>
+                    <span id="uploadProgress" class="upload-progress" hidden><i data-lucide="loader-circle"></i><strong>正在上传并建立分镜</strong></span>
+                </div>
+                <footer id="sourceMeta" class="media-meta" hidden><span id="sourceName"></span><span id="sourceInfo"></span></footer>
+            </section>
+
+            <section class="tasks-panel" aria-label="分镜任务">
+                <header class="tasks-head"><div><h2>分镜任务</h2><p id="taskCount">暂无任务</p></div></header>
+                <div id="taskGrid" class="task-grid">
+                    <div id="taskHistory" class="task-history"></div>
+                    <div id="taskEmpty" class="task-empty"><i data-lucide="panels-top-left"></i><strong>还没有分镜任务</strong><span>上传一集视频后，分镜任务会显示在这里。</span></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="taskDetailView" class="detail-page" hidden>
+        <header class="detail-head">
+            <div class="detail-head-main">
+                <button id="detailBackBtn" class="back-btn" type="button"><i data-lucide="chevron-left"></i><span>返回</span></button>
+                <h1 id="detailProjectTitle">视频转绘项目</h1>
+                <span id="segmentRangeLabel" class="segment-range">#1 0.0s - 5.0s</span>
+            </div>
+            <div class="detail-head-actions">
+                <a id="downloadResultBtn" class="detail-action-btn" href="#" download hidden><i data-lucide="download"></i><span>导出视频</span></a>
+                <button id="synthesizeBtn" class="detail-primary-btn" type="button"><i data-lucide="blocks"></i><span>视频合成</span></button>
+            </div>
+        </header>
+
+        <main class="detail-workspace">
+            <section class="detail-panel source-panel">
+                <header class="detail-panel-head"><span class="panel-dot violet"></span><h2>原片素材</h2></header>
+                <div class="detail-source-stage"><video id="detailSourceVideo" controls playsinline preload="metadata"></video></div>
+                <div class="first-frame-area">
+                    <span>首帧图片</span>
+                    <button id="firstFrameBtn" class="first-frame-upload" type="button"><i data-lucide="upload"></i><span>上传首帧</span><img id="firstFramePreview" alt="首帧预览" hidden></button>
+                </div>
+            </section>
+
+            <section class="detail-panel resources-panel">
+                <header class="detail-panel-head"><span class="panel-dot green"></span><h2>参考资源</h2><button id="addReferenceBtn" class="mini-action-btn" type="button"><i data-lucide="link-2"></i><span>绑定资产</span></button></header>
+                <div id="referenceGrid" class="reference-grid"></div>
+            </section>
+
+            <section class="detail-panel prompt-panel">
+                <header class="detail-panel-head"><span class="panel-dot blue"></span><h2>视频提示词</h2><button id="recognizePromptBtn" class="mini-action-btn" type="button"><i data-lucide="sparkles"></i><span>AI识别</span></button></header>
+                <form id="stylizeForm" class="detail-prompt-form">
+                    <textarea id="promptInput" maxlength="4000" placeholder="描述当前分镜的人物、动作、环境、镜头和转绘风格"></textarea>
+                    <div class="detail-control-bar">
+                        <div id="modelPicker" class="model-picker detail-model-picker">
+                            <button id="modelPickerBtn" class="field-button" type="button" aria-haspopup="listbox" aria-expanded="false"><i data-lucide="clapperboard"></i><span id="modelPickerLabel">加载模型中</span><i data-lucide="chevron-down" class="field-chevron"></i></button>
+                            <div id="modelPickerMenu" class="model-picker-menu" role="listbox" aria-label="视频模型"></div>
+                        </div>
+                        <select id="resolutionSelect" class="field-select" aria-label="清晰度"><option value="480p">480p</option><option value="720p">720p</option><option value="1080p">1080p</option></select>
+                        <span class="number-field"><input id="durationInput" type="number" min="1" max="30" value="5" aria-label="视频时长"><span>秒</span></span>
+                        <button id="generateBtn" class="primary-btn" type="submit" disabled><i data-lucide="circle-play"></i><span>生成视频</span></button>
+                    </div>
+                    <select id="stylePreset" hidden><option value="cinematic" selected>欧美写实</option></select>
+                    <select id="aspectRatio" hidden><option value="keep_ratio" selected>跟随原片</option><option value="16:9">16:9</option><option value="9:16">9:16</option></select>
+                    <input id="generateAudio" type="checkbox" hidden>
+                    <button id="resetBtn" type="button" hidden>重置</button>
+                    <button id="openApiSettingsBtn" type="button" hidden>API 设置</button>
+                </form>
+            </section>
+
+            <section class="detail-panel preview-panel">
+                <header class="detail-panel-head"><span class="panel-dot yellow"></span><h2>视频预览</h2><span id="previewRecordCount" class="record-count">暂无记录</span></header>
+                <div class="output-stage"><span id="outputEmpty" class="media-empty"><i data-lucide="clapperboard"></i><strong>当前分镜尚未生成</strong></span><video id="outputVideo" controls playsinline preload="metadata" hidden></video></div>
+                <div class="result-history"><span>生成历史</span><div id="resultSwitcher" class="result-switcher"></div></div>
+            </section>
+
+            <section class="detail-panel timeline-label"><i data-lucide="panels-top-left"></i><strong>分镜轴</strong><span id="timelineCount">0 镜</span></section>
+            <section id="storyboardTimeline" class="storyboard-timeline" aria-label="分镜轴"></section>
+        </main>
+    </div>
+
+    <div id="projectModal" class="project-modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" hidden>
+        <form id="projectForm" class="project-modal-card">
+            <header>
+                <div>
+                    <span>视频转绘</span>
+                    <h2 id="projectModalTitle">创建项目</h2>
+                </div>
+                <button id="closeProjectModalBtn" class="modal-close-btn" type="button" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+            </header>
+            <label class="project-name-field">
+                <span>项目名称</span>
+                <input id="projectNameInput" type="text" maxlength="40" placeholder="请输入项目名称" required autocomplete="off">
+            </label>
+            <fieldset>
+                <legend>画面方向</legend>
+                <div class="orientation-options">
+                    <label><input type="radio" name="projectOrientation" value="portrait" checked><span><i data-lucide="rectangle-vertical"></i><strong>竖屏</strong><small>9:16</small></span></label>
+                    <label><input type="radio" name="projectOrientation" value="landscape"><span><i data-lucide="rectangle-horizontal"></i><strong>横屏</strong><small>16:9</small></span></label>
+                </div>
+            </fieldset>
+            <label class="project-style-field">
+                <span>转绘风格</span>
+                <span class="project-style-select">
+                    <i data-lucide="palette"></i>
+                    <select id="projectStyleInput">
+                        <option value="cinematic">欧美写实</option>
+                        <option value="anime">日系动画</option>
+                        <option value="illustration">手绘插画</option>
+                        <option value="cg">三维 CG</option>
+                        <option value="ink">水墨动画</option>
+                        <option value="film">复古胶片</option>
+                    </select>
+                    <i data-lucide="chevron-down"></i>
+                </span>
+            </label>
+            <footer>
+                <button id="cancelProjectBtn" class="modal-secondary-btn" type="button">取消</button>
+                <button class="modal-primary-btn" type="submit"><i data-lucide="plus"></i><span>创建并进入</span></button>
+            </footer>
+        </form>
+    </div>
+
+    <input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.mov,.webm,.m4v" hidden>
+    <input id="firstFrameInput" type="file" accept="image/*" hidden>
+    <input id="referenceInput" type="file" accept="image/*" multiple hidden>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/static/js/video-stylize.js?v=2026.10.01.1785303780"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+{
+  "recorded_at": "2026-10-23T06:21:54.704404+00:00",
+  "release": "20261023-r6",
+  "base": "http://192.168.10.52:18076",
+  "status": "technical_pipeline_passed_content_fidelity_needs_review",
+  "job_id": "2b1e0b786c1d6b29be0ef39c06563a7e",
+  "model": "gemini-3.8-flash-high",
+  "source_synthetic": true,
+  "source_characters": 104003,
+  "source_utf8_bytes": 310041,
+  "source_sha256": "442eb2b76878567bbc4cacdac50f024ab86cb23f66dee954f99f4ab15108cc99",
+  "output_characters": 1916,
+  "output_sha256": "dba3b2036c6b61fb558e543c4c37e45064783b66d8c691f479e4e1d53ea6868b",
+  "submission_count": 1,
+  "task_resubmitted": false,
+  "accepted_at": "2026-10-23T06:18:22.484360+00:00",
+  "finished_at": "2026-10-23T06:20:34.997426+00:00",
+  "elapsed_seconds": 132.513,
+  "observed_processing_steps": 7,
+  "provider_billing_call_count_verified": false,
+  "input_segments_observed": 5,
+  "merge_steps_observed": 1,
+  "final_generation_steps_observed": 1,
+  "technical_checks": {
+    "job_completed": true,
+    "all_processing_steps_completed": true,
+    "over_100000_characters_accepted": true,
+    "six_required_sections_present": true,
+    "automatic_keyword_checks": {
+      "opening_bells": true,
+      "opening_location": true,
+      "ending_mastermind": true,
+      "ending_rescue_station": true,
+      "structured_sections": {
+        "故事梗概": true,
+        "核心卖点": true,
+        "题材类型": true,
+        "首集策略": true,
+        "世界观": true,
+        "叙事机制": true
+      }
+    }
+  },
+  "manual_semantic_checks": [
+    {
+      "name": "开篇核心线索",
+      "status": "passed_with_distribution",
+      "expected": "沈知微在潮汐钟楼第三层的榆木匣中发现三枚蓝铜铃与失踪母亲顾兰留下的运盐账页。",
+      "evidence": [
+        "青岚镇档案员沈知微在水网环绕的潮汐钟楼第三层启封母亲顾兰的遗物，发现三枚蓝铜铃与一本泛黄的运盐账页",
+        "沈知微撬开榆木匣"
+      ],
+      "note": "人物、第三层、三枚蓝铜铃、账页和榆木匣均保留，但分布在故事梗概及首集策略中。"
+    },
+    {
+      "name": "结尾幕后主使",
+      "status": "passed",
+      "expected": "真正幕后主使是旧档案馆馆长霍闻山。",
+      "evidence": [
+        "幕后主使、旧档案馆馆长霍闻山"
+      ],
+      "note": "人物与身份关系明确保留。"
+    },
+    {
+      "name": "结尾救援站改建",
+      "status": "partial",
+      "expected": "沈知微用追回的资金将银盐渡口改建成公共救援站。",
+      "evidence": [
+        "侵吞赃款悉数追回并向死难家属公示，银盐渡口被改建为公共救援站。"
+      ],
+      "note": "资金追回、渡口与救援站均保留，但没有明确写出沈知微为改建主体，以及使用追回资金这一因果关系。"
+    },
+    {
+      "name": "新增改编细节",
+      "status": "needs_review",
+      "evidence": [
+        "直面染血的运盐残页",
+        "百两救援款流向成谜",
+        "公堂决战"
+      ],
+      "note": "染血、百两与公堂并非合成原文事实；它们出现在改编方案中，不能声称输出完全忠于原文。"
+    }
+  ],
+  "limitations": [
+    "本次仅验收合成长文的梗概阶段，不等于所有内容类型和全部四阶段均通过。",
+    "未读取提供方计费明细；7为服务公开的处理进度步骤，非计费审计结果。",
+    "模型新增改编细节，救援站改建主体与资金用途表达不完整，因此不认定完全保真。"
+  ],
+  "artifacts": {
+    "source": "/Users/apple/Documents/ChatGPT/天工工作台/.local/longform-r6-acceptance/synthetic-novel.txt",
+    "result": "/Users/apple/Documents/ChatGPT/天工工作台/.local/longform-r6-acceptance/result.md",
+    "raw_result": "/Users/apple/Documents/ChatGPT/天工工作台/.local/longform-r6-acceptance/result.json",
+    "progress": "/Users/apple/Documents/ChatGPT/天工工作台/.local/longform-r6-acceptance/progress.jsonl"
+  },
+  "progress": [
+    {
+      "at": "2026-10-23T06:18:22.493119+00:00",
+      "status": "running",
+      "progress": {
+        "current": 0,
+        "total": 1,
+        "label": "等待处理原文"
+      }
+    },
+    {
+      "at": "2026-10-23T06:18:24.500509+00:00",
+      "status": "running",
+      "progress": {
+        "current": 0,
+        "total": 7,
+        "label": "分析原始资料第 1/5 段"
+      }
+    },
+    {
+      "at": "2026-10-23T06:18:34.533008+00:00",
+      "status": "running",
+      "progress": {
+        "current": 1,
+        "total": 7,
+        "label": "分析原始资料第 2/5 段"
+      }
+    },
+    {
+      "at": "2026-10-23T06:18:42.562166+00:00",
+      "status": "running",
+      "progress": {
+        "current": 2,
+        "total": 7,
+        "label": "分析原始资料第 3/5 段"
+      }
+    },
+    {
+      "at": "2026-10-23T06:19:04.680913+00:00",
+      "status": "running",
+      "progress": {
+        "current": 3,
+        "total": 7,
+        "label": "分析原始资料第 4/5 段"
+      }
+    },
+    {
+      "at": "2026-10-23T06:19:32.785753+00:00",
+      "status": "running",
+      "progress": {
+        "current": 4,
+        "total": 7,
+        "label": "分析原始资料第 5/5 段"
+      }
+    },
+    {
+      "at": "2026-10-23T06:19:46.834556+00:00",
+      "status": "running",
+      "progress": {
+        "current": 5,
+        "total": 7,
+        "label": "合并原始资料第 1 层资料"
+      }
+    },
+    {
+      "at": "2026-10-23T06:20:06.907050+00:00",
+      "status": "running",
+      "progress": {
+        "current": 6,
+        "total": 7,
+        "label": "生成当前阶段完整稿件"
+      }
+    },
+    {
+      "at": "2026-10-23T06:20:34.993841+00:00",
+      "status": "completed",
+      "progress": {
+        "current": 7,
+        "total": 7,
+        "label": "当前阶段处理完成，请审阅确认"
+      }
+    }
+  ]
+}

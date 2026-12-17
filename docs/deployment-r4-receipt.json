@@ -1,0 +1,69 @@
+{
+  "published_at": "2026-10-23T03:43:01.051652+00:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r4",
+  "previous_release": "20261023-r3",
+  "artifact_comparison": {
+    "files_checked": 28,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "a43f3f44b7b3b1d713356d975b018435c3f7a120b0b550d65fdeab7d479c3fc3",
+    "workflow_index.py": "aae6cb37c9b7a841225850286cb30f531e3eb61eab000a172d58aba8c8d11527"
+  },
+  "pre_restart_idle": [
+    {
+      "pid": "3345870",
+      "threads": 1,
+      "checked_at": "2026-10-23T03:42:57.449929+00:00"
+    },
+    {
+      "pid": "3345870",
+      "threads": 1,
+      "checked_at": "2026-10-23T03:43:00.459521+00:00"
+    }
+  ],
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "service": "active",
+  "pid": "3361542",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261023-r4",
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-r4-20261023",
+  "browser_checks": [
+    "r4独立访问码登录成功，既有评分正文及待更新标记保留，继续质检按钮禁用",
+    "r4两个资产编辑弹窗发生冲突时拒写，弹窗内显示持续错误并保留输入",
+    "项目甲乙分别进入不同canvas_id，重复打开甲保持原ID",
+    "原画布刷新后仍显示两个节点与原生成台灯图片",
+    "主站与项目画布浏览器console未见error"
+  ],
+  "front_end_tests": 31,
+  "backend_tests": 29,
+  "canvas_tests": 14,
+  "build": "passed",
+  "prior_core_browser_checks": "deployment-r3-receipt.json",
+  "canvas_receipt": "canvas-r3-receipt.json",
+  "formal_rules_recheck": "formal-rules-recheck-20261023.json",
+  "real_model_calls_after_publish": 0
+}

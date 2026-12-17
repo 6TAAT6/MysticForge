@@ -1,0 +1,1794 @@
+@import url('/static/vendor/css/fonts.css?v=2026.05.22.1');
+
+/* Shared graphite workspace theme, inspired by professional node-based editors. */
+:root {
+    color-scheme: dark;
+    --ui-bg: #141414;
+    --ui-sidebar: rgba(20, 20, 20, .96);
+    --ui-stage: #141414;
+    --ui-surface: rgba(38, 38, 38, .96);
+    --ui-surface-raised: #262626;
+    --ui-surface-hover: #363636;
+    --ui-input: #212121;
+    --ui-border: #363636;
+    --ui-border-strong: #525252;
+    --ui-text: #F7F7F7;
+    --ui-text-secondary: #919191;
+    --ui-text-muted: #525252;
+    --ui-accent: #22C55E;
+    --ui-accent-hover: #4ADE80;
+    --ui-accent-soft: rgba(34, 197, 94, .14);
+    --ui-accent-border: rgba(34, 197, 94, .52);
+    --ui-accent-ink: #141414;
+    --ui-info: #4ADE80;
+    --ui-info-soft: rgba(34, 197, 94, .14);
+    --ui-warning: #FAD6A4;
+    --ui-warning-soft: rgba(250, 214, 164, .12);
+    --ui-danger: #F53F3F;
+    --ui-danger-soft: rgba(245, 63, 63, .12);
+    --ui-success: #22C55E;
+    --ui-shadow-sm: 0 8px 22px rgba(0, 0, 0, .22);
+    --ui-shadow-md: 0 18px 48px rgba(0, 0, 0, .38);
+    --ui-overlay: rgba(13, 13, 13, .86);
+    --ui-focus: 0 0 0 3px rgba(34, 197, 94, .24);
+    --ui-radius-sm: 6px;
+    --ui-radius-md: 8px;
+    --ui-radius-lg: 12px;
+    --bg: var(--ui-bg);
+    --bg-base: var(--ui-bg);
+    --page: var(--ui-bg);
+    --sidebar-bg: var(--ui-sidebar);
+    --stage-bg: var(--ui-stage);
+    --panel: var(--ui-surface);
+    --card: var(--ui-surface);
+    --card-solid: var(--ui-surface);
+    --raised: var(--ui-surface-raised);
+    --soft: var(--ui-input);
+    --soft-2: var(--ui-surface-raised);
+    --input: var(--ui-input);
+    --line: var(--ui-border);
+    --line-2: var(--ui-border-strong);
+    --border: var(--ui-border);
+    --stage-border: var(--ui-border);
+    --ink: var(--ui-text);
+    --text: var(--ui-text);
+    --text-main: var(--ui-text);
+    --muted: var(--ui-text-secondary);
+    --faint: var(--ui-text-muted);
+    --accent: var(--ui-accent);
+    --accent-ink: var(--ui-accent-ink);
+    --strong: var(--ui-accent);
+    --strong-text: var(--ui-accent-ink);
+}
+
+html.studio-theme-dark,
+html.theme-dark,
+html.studio-theme-dark body,
+body.studio-theme-dark,
+body.theme-dark {
+    --studio-bg: var(--ui-bg) !important;
+    --studio-sidebar: var(--ui-sidebar) !important;
+    --studio-stage: var(--ui-stage) !important;
+    --studio-panel: var(--ui-surface) !important;
+    --studio-panel-raised: var(--ui-surface-raised) !important;
+    --studio-input: var(--ui-input) !important;
+    --studio-border: var(--ui-border) !important;
+    --studio-border-strong: var(--ui-border-strong) !important;
+    --studio-text: var(--ui-text) !important;
+    --studio-muted: var(--ui-text-secondary) !important;
+    --studio-faint: var(--ui-text-muted) !important;
+    --studio-accent: var(--ui-accent) !important;
+    --studio-accent-strong: var(--ui-accent-hover) !important;
+    --studio-accent-ink: var(--ui-accent-ink) !important;
+    --bg: var(--ui-bg) !important;
+    --bg-base: var(--ui-bg) !important;
+    --page: var(--ui-bg) !important;
+    --sidebar-bg: var(--ui-sidebar) !important;
+    --stage-bg: var(--ui-stage) !important;
+    --card: var(--ui-surface) !important;
+    --card-solid: var(--ui-surface) !important;
+    --panel: var(--ui-surface) !important;
+    --raised: var(--ui-surface-raised) !important;
+    --soft: var(--ui-input) !important;
+    --soft-2: var(--ui-surface-raised) !important;
+    --input: var(--ui-input) !important;
+    --line: var(--ui-border) !important;
+    --line-2: var(--ui-border-strong) !important;
+    --border: var(--ui-border) !important;
+    --stage-border: var(--ui-border) !important;
+    --text: var(--ui-text) !important;
+    --text-main: var(--ui-text) !important;
+    --ink: var(--ui-text) !important;
+    --muted: var(--ui-text-secondary) !important;
+    --faint: var(--ui-text-muted) !important;
+    --accent: var(--ui-accent) !important;
+    --accent-ink: var(--ui-accent-ink) !important;
+    --strong: var(--ui-accent) !important;
+    --strong-text: var(--ui-accent-ink) !important;
+    --danger: var(--ui-danger) !important;
+    --success: var(--ui-success) !important;
+    --chat-bg: var(--ui-bg) !important;
+    --chat-panel: var(--ui-surface) !important;
+    --chat-panel-2: var(--ui-input) !important;
+    --chat-soft: var(--ui-surface-raised) !important;
+    --chat-line: var(--ui-border) !important;
+    --chat-line-2: var(--ui-border-strong) !important;
+    --chat-text: var(--ui-text) !important;
+    --chat-muted: var(--ui-text-secondary) !important;
+    --chat-faint: var(--ui-text-muted) !important;
+    --chat-strong: var(--ui-accent) !important;
+    --chat-strong-text: var(--ui-accent-ink) !important;
+    --chat-strong-hover: var(--ui-accent-hover) !important;
+    --chat-active-bg: var(--ui-accent-soft) !important;
+    --chat-active-text: var(--ui-text) !important;
+    --chat-active-border: var(--ui-accent-border) !important;
+    --chat-user-bg: var(--ui-accent-soft) !important;
+    --chat-user-text: var(--ui-text) !important;
+    --shadow: rgba(0, 0, 0, .32) !important;
+    background: var(--ui-bg) !important;
+    color: var(--ui-text) !important;
+}
+
+html,
+body {
+    letter-spacing: 0;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body {
+    color: var(--ui-text);
+    background: var(--ui-bg);
+}
+
+::selection {
+    color: var(--ui-text);
+    background: rgba(34, 197, 94, .28);
+}
+
+*:focus-visible {
+    outline: 2px solid var(--ui-accent) !important;
+    outline-offset: 2px;
+}
+
+* {
+    scrollbar-color: #525252 transparent !important;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: #525252 !important;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #919191 !important;
+}
+
+/* Application frame */
+html.studio-theme-dark body .app-shell,
+html.studio-theme-dark body .shell,
+body.studio-theme-dark .app-shell,
+body.studio-theme-dark .shell {
+    background: var(--ui-bg) !important;
+    color: var(--ui-text) !important;
+}
+
+html.studio-theme-dark body .sidebar,
+html.studio-theme-dark body .ws-sidebar,
+html.studio-theme-dark body .chat-rail,
+body.studio-theme-dark .sidebar,
+body.studio-theme-dark .ws-sidebar,
+body.studio-theme-dark .chat-rail {
+    background: var(--ui-sidebar) !important;
+    border-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body .stage,
+html.studio-theme-dark body .workspace,
+html.studio-theme-dark body .ws-main,
+html.studio-theme-dark body .chat-main,
+html.studio-theme-dark body .messages,
+body.studio-theme-dark .stage,
+body.studio-theme-dark .workspace,
+body.studio-theme-dark .ws-main,
+body.studio-theme-dark .chat-main,
+body.studio-theme-dark .messages {
+    background: var(--ui-stage) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body .ws-board,
+body.studio-theme-dark .ws-board {
+    background: var(--ui-stage) !important;
+}
+
+/* Shared surfaces */
+html.studio-theme-dark body :is(
+    .panel, .card, .summary-card, .side-card, .block, .console-card,
+    .tool-panel, .control-panel, .engine-panel, .setting-row, .work-panel,
+    .nano-input, .upload-item, .result-frame, .masonry-item, .composer,
+    .composer-card, .composer-body, .history-popover, .system-prompt-popover,
+    .model-picker-popover, .resolution-picker-popover, .skill-picker-popover,
+    .picker-modal, .popup-panel, .workflow-transfer-card, .studio-modal-panel,
+    .ws-topbar, .ws-trash-panel, .asset-panel, .log-panel, .shortcut-panel
+),
+body.studio-theme-dark :is(
+    .panel, .card, .summary-card, .side-card, .block, .console-card,
+    .tool-panel, .control-panel, .engine-panel, .setting-row, .work-panel,
+    .nano-input, .upload-item, .result-frame, .masonry-item, .composer,
+    .composer-card, .composer-body, .history-popover, .system-prompt-popover,
+    .model-picker-popover, .resolution-picker-popover, .skill-picker-popover,
+    .picker-modal, .popup-panel, .workflow-transfer-card, .studio-modal-panel,
+    .ws-topbar, .ws-trash-panel, .asset-panel, .log-panel, .shortcut-panel
+) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-sm) !important;
+}
+
+html.studio-theme-dark body :is(.panel-head, .block-head, .rail-head, .asset-head, .log-head, .picker-head, .studio-modal-head),
+body.studio-theme-dark :is(.panel-head, .block-head, .rail-head, .asset-head, .log-head, .picker-head, .studio-modal-head) {
+    background: transparent !important;
+    border-color: var(--ui-border) !important;
+}
+
+/* Forms */
+html.studio-theme-dark body :is(input, textarea, select, [contenteditable="true"], .select-shell, .model-pill, .ratio-grid, .resolution-toggle, .mode-switch),
+body.studio-theme-dark :is(input, textarea, select, [contenteditable="true"], .select-shell, .model-pill, .ratio-grid, .resolution-toggle, .mode-switch) {
+    color: var(--ui-text) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body :is(input, textarea, select, [contenteditable="true"]):focus,
+body.studio-theme-dark :is(input, textarea, select, [contenteditable="true"]):focus {
+    border-color: var(--ui-accent) !important;
+    box-shadow: var(--ui-focus) !important;
+}
+
+html.studio-theme-dark body :is(input, textarea)::placeholder,
+body.studio-theme-dark :is(input, textarea)::placeholder {
+    color: var(--ui-text-muted) !important;
+}
+
+html.studio-theme-dark body :is(h1, h2, h3, h4, .panel-title, .block-title, .setting-title, .asset-title, .log-title),
+body.studio-theme-dark :is(h1, h2, h3, h4, .panel-title, .block-title, .setting-title, .asset-title, .log-title) {
+    color: var(--ui-text) !important;
+}
+
+html.studio-theme-dark body :is(.muted, .sub, .panel-sub, .block-sub, .setting-meta, .summary-note, .control-label),
+body.studio-theme-dark :is(.muted, .sub, .panel-sub, .block-sub, .setting-meta, .summary-note, .control-label) {
+    color: var(--ui-text-secondary) !important;
+}
+
+/* Buttons and selection */
+html.studio-theme-dark body :is(.primary-btn, .btn.primary, .send-btn, .run-btn, .gen-btn, .llm-run, .comfy-run, .btn-render, .glass-btn, .image-edit-btn.primary),
+body.studio-theme-dark :is(.primary-btn, .btn.primary, .send-btn, .run-btn, .gen-btn, .llm-run, .comfy-run, .btn-render, .glass-btn, .image-edit-btn.primary) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body :is(.primary-btn, .btn.primary, .send-btn, .run-btn, .gen-btn, .llm-run, .comfy-run, .btn-render, .glass-btn, .image-edit-btn.primary):hover:not(:disabled),
+body.studio-theme-dark :is(.primary-btn, .btn.primary, .send-btn, .run-btn, .gen-btn, .llm-run, .comfy-run, .btn-render, .glass-btn, .image-edit-btn.primary):hover:not(:disabled) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent-hover) !important;
+    border-color: var(--ui-accent-hover) !important;
+}
+
+html.studio-theme-dark body :is(.secondary-btn, .btn:not(.primary), .action-btn, .upload-btn, .preview-icon-btn, .image-edit-btn.secondary),
+body.studio-theme-dark :is(.secondary-btn, .btn:not(.primary), .action-btn, .upload-btn, .preview-icon-btn, .image-edit-btn.secondary) {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body :is(.secondary-btn, .btn:not(.primary), .action-btn, .upload-btn, .preview-icon-btn, .image-edit-btn.secondary):hover:not(:disabled),
+body.studio-theme-dark :is(.secondary-btn, .btn:not(.primary), .action-btn, .upload-btn, .preview-icon-btn, .image-edit-btn.secondary):hover:not(:disabled) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+html.studio-theme-dark body :is(.nav-item, .thread-item, .side-pill, .model-option, .ratio-option, .resolution-option, .provider-btn):hover,
+body.studio-theme-dark :is(.nav-item, .thread-item, .side-pill, .model-option, .ratio-option, .resolution-option, .provider-btn):hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+html.studio-theme-dark body :is(.nav-item.active, .thread-item.active, .side-pill.active, .model-option.active, .ratio-option.active, .resolution-option.active, .provider-btn.active, .engine-btn.active),
+body.studio-theme-dark :is(.nav-item.active, .thread-item.active, .side-pill.active, .model-option.active, .ratio-option.active, .resolution-option.active, .provider-btn.active, .engine-btn.active) {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+    box-shadow: none !important;
+}
+
+/* Canvas workspace */
+body.canvas-reference-ui {
+    background-color: var(--ui-bg) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .board,
+body.studio-theme-dark.canvas-reference-ui .shell .board {
+    background-color: var(--ui-stage) !important;
+    background-image: radial-gradient(rgba(247, 247, 247, .065) 1px, transparent 1px) !important;
+}
+
+body.canvas-reference-ui :is(.canvas-nav, .toolbar, .canvas-zoom-dock, .minimap, .canvas-agent-panel, .canvas-asset-panel, .workflow-transfer-panel) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+    backdrop-filter: blur(18px);
+}
+
+body.canvas-reference-ui .toolbar:not(.collapsed) .toolbar-items,
+body.canvas-reference-ui .canvas-add-menu,
+body.canvas-reference-ui .canvas-link-create-menu.reference-link-menu,
+body.canvas-reference-ui :is(.create-menu, .selection-hub, .canvas-meta-pop) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui .toolbar-items .tool-btn,
+body.canvas-reference-ui .toolbar-fixed .tool-btn:not(.toolbar-toggle),
+body.canvas-reference-ui .menu-btn {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .toolbar-items .tool-btn:hover,
+body.canvas-reference-ui .toolbar-fixed .tool-btn:not(.toolbar-toggle):hover,
+body.canvas-reference-ui .menu-btn:hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+body.canvas-reference-ui .toolbar .toolbar-toggle {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent-hover) !important;
+    box-shadow: 0 8px 22px rgba(34, 197, 94, .18) !important;
+}
+
+body.canvas-reference-ui .node,
+body.canvas-reference-ui .node::before {
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .node {
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui .node.selected {
+    outline-color: var(--ui-accent) !important;
+}
+
+body.canvas-reference-ui .node.group-node,
+body.canvas-reference-ui .node.group-node::before {
+    background: var(--group-fill, rgba(96, 98, 104, .30)) !important;
+    border-color: var(--group-border, #8b8d94) !important;
+}
+
+body.canvas-reference-ui .node.group-node,
+body.canvas-reference-ui .node.group-node.selected {
+    z-index: 0;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+body.canvas-reference-ui .node-head {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .node-title,
+body.canvas-reference-ui .node-body {
+    color: var(--ui-text) !important;
+}
+
+body.canvas-reference-ui :is(.reference-node-stage, .reference-node-composer) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-sm) !important;
+}
+
+body.canvas-reference-ui .reference-image-shell .reference-media-stage:has(.reference-result-media) {
+    background: #141414 !important;
+}
+
+body.canvas-reference-ui .reference-image-action-bar {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+    border-radius: var(--ui-radius-md) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui .reference-image-action-bar button {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+}
+
+body.canvas-reference-ui .reference-image-action-bar button:hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+body.canvas-reference-ui .reference-image-action-bar button em {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border: 1px solid var(--ui-accent-border);
+}
+
+body.canvas-reference-ui .reference-image-action-bar .reference-action-chevron {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui .reference-image-action-bar .reference-action-divider {
+    background: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui :is(.reference-empty-icon, .reference-image-input, .reference-footer-model, .reference-footer-size) {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+body.canvas-reference-ui .reference-node-stage .reference-suggestion,
+body.canvas-reference-ui .reference-node-stage .reference-suggestion:hover {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.canvas-reference-ui :is(.reference-footer-divider, .reference-composer-divider) {
+    background: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-image-options-popover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui :is(.reference-options-grid button, .setting-check) {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui :is(.reference-options-grid button.active, .setting-check.active) {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-popover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+    scrollbar-color: var(--ui-border-strong) transparent !important;
+}
+
+body.canvas-reference-ui .reference-model-popover::-webkit-scrollbar-thumb {
+    background: var(--ui-border-strong) !important;
+}
+
+body.canvas-reference-ui .reference-model-group + .reference-model-group {
+    border-top-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-group-title {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui .reference-model-option {
+    color: var(--ui-text) !important;
+    background: var(--ui-input) !important;
+    border: 1px solid var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-option:hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+body.canvas-reference-ui .reference-model-option.active {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-option-icon {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border: 1px solid var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-option.active .reference-model-option-icon {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-option-copy strong {
+    color: var(--ui-text) !important;
+}
+
+body.canvas-reference-ui .reference-model-option.active .reference-model-option-copy strong {
+    color: var(--ui-accent-hover) !important;
+}
+
+body.canvas-reference-ui .reference-model-option-copy small {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui .reference-model-option-badge {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-surface-hover) !important;
+    border: 1px solid var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-model-option.active .reference-model-option-badge {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+body.canvas-reference-ui .reference-video-footer {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui :is(.reference-video-summary, .reference-video-audio, .reference-video-footer .reference-footer-tool) {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.canvas-reference-ui :is(.reference-video-summary, .reference-video-audio, .reference-video-footer .reference-footer-tool):hover,
+body.canvas-reference-ui .reference-video-summary[aria-expanded="true"] {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+body.canvas-reference-ui .reference-video-audio.active {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+}
+
+body.canvas-reference-ui .reference-video-options-popover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui .reference-video-options-popover :is(.select-lite, .setting-input, .setting-check) {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-video-options-popover .setting-check.active {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+body.canvas-reference-ui .reference-video-model-popover .reference-model-option {
+    color: var(--ui-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body.canvas-reference-ui .reference-video-model-popover .reference-model-option:hover,
+body.canvas-reference-ui .reference-video-model-popover .reference-model-option.active {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: transparent !important;
+}
+
+body.canvas-reference-ui .reference-video-model-popover .reference-model-option.active .reference-model-option-copy strong {
+    color: var(--ui-text) !important;
+}
+
+body.canvas-reference-ui .reference-video-mode-title {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui .reference-video-mode-option {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+}
+
+body.canvas-reference-ui .reference-video-mode-option:hover:not(:disabled),
+body.canvas-reference-ui .reference-video-mode-option.active {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+body.canvas-reference-ui .reference-video-panel-title,
+body.canvas-reference-ui .reference-video-duration-row > span {
+    color: var(--ui-text-secondary) !important;
+}
+
+body.canvas-reference-ui .reference-video-choice {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui .reference-video-choice:hover,
+body.canvas-reference-ui .reference-video-choice.active {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-text) !important;
+}
+
+body.canvas-reference-ui .reference-video-duration-row output {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+body.canvas-reference-ui .port::after,
+body.canvas-reference-ui .link.link-active,
+body.canvas-reference-ui .link.temp {
+    background: var(--ui-accent) !important;
+    stroke: var(--ui-accent) !important;
+}
+
+body.canvas-reference-ui .link {
+    stroke: #919191 !important;
+}
+
+body.canvas-reference-ui .link.link-active,
+body.canvas-reference-ui .link.temp {
+    stroke: var(--ui-info) !important;
+}
+
+/* Beat older canvas theme selectors that include html + shell specificity. */
+html.studio-theme-dark body.canvas-reference-ui .shell .panel {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.reference-node {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node-head {
+    background: var(--ui-surface-raised) !important;
+    border-bottom-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node-title {
+    color: var(--ui-text-secondary) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.selected {
+    outline-color: var(--ui-accent) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.group-node,
+html.studio-theme-dark body.canvas-reference-ui .shell .node.group-node::before {
+    background: var(--group-fill, rgba(96, 98, 104, .30)) !important;
+    border-color: var(--group-border, #8b8d94) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.group-node,
+html.studio-theme-dark body.canvas-reference-ui .shell .node.group-node.selected {
+    z-index: 0;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.tool-btn, .select-lite, .gen-count-row, .seg, .llm-mode, .mode-tabs) {
+    color: var(--ui-text-secondary) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .toolbar .toolbar-toggle,
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.gen-btn, .reference-run-btn) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.reference-node-stage, .reference-node-composer) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-raised) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.reference-text-node, .reference-image-node, .reference-video-node) > .port::after {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-accent-border) !important;
+    box-shadow: 0 0 0 2px var(--ui-bg) !important;
+}
+
+/* Canvas menus share one panel surface; individual rows stay transparent until hover. */
+body.canvas-reference-ui :is(.canvas-add-menu, .canvas-context-menu, .quick-add-menu) .menu-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.canvas-reference-ui :is(.canvas-add-menu, .canvas-context-menu, .quick-add-menu) .menu-btn:hover:not(:disabled) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: transparent !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .canvas-agent-btn {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: var(--ui-shadow-sm) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .canvas-agent-btn:is(:hover, .active) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent-hover) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .canvas-agent-panel,
+html.studio-theme-dark body.canvas-reference-ui .canvas-agent-panel iframe {
+    background: var(--ui-stage) !important;
+    border-color: var(--ui-border) !important;
+}
+
+body.canvas-reference-ui :is(.prompt-template-panel, .asset-manager-panel, .image-edit-panel, .error-panel, .log-panel, .output-prompt-panel) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.canvas-reference-ui :is(.image-edit-modal, .error-modal, .log-modal, .asset-manager-modal, .output-lightbox) {
+    background: var(--ui-overlay) !important;
+}
+
+/* Chat and management pages */
+html.studio-theme-dark body .composer-wrap,
+body.studio-theme-dark .composer-wrap {
+    background: var(--ui-stage) !important;
+}
+
+html.studio-theme-dark body .bubble.user,
+body.studio-theme-dark .bubble.user {
+    color: var(--ui-text) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+html.studio-theme-dark body .bubble.assistant,
+body.studio-theme-dark .bubble.assistant {
+    color: var(--ui-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html.studio-theme-dark body :is(.table th, .asset-table th),
+body.studio-theme-dark :is(.table th, .asset-table th) {
+    color: var(--ui-text-muted) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body :is(.table td, .asset-table td),
+body.studio-theme-dark :is(.table td, .asset-table td) {
+    color: var(--ui-text-secondary) !important;
+    border-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body :is(.table tr:hover td, .asset-table tr:hover td),
+body.studio-theme-dark :is(.table tr:hover td, .asset-table tr:hover td) {
+    background: var(--ui-surface-raised) !important;
+}
+
+/* Account surfaces do not load the runtime theme helper, so scope their final colors here. */
+.user-management-page .btn {
+    color: var(--ui-text);
+    background: var(--ui-surface-raised);
+    border-color: var(--ui-border);
+}
+
+.user-management-page .btn:hover {
+    background: var(--ui-surface-hover);
+    border-color: var(--ui-border-strong);
+}
+
+.user-management-page .btn.primary,
+.login-page button {
+    color: var(--ui-accent-ink);
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
+}
+
+.user-management-page .btn.primary:hover,
+.login-page button:hover {
+    color: var(--ui-accent-ink);
+    background: var(--ui-accent-hover);
+    border-color: var(--ui-accent-hover);
+}
+
+.user-management-page .btn.danger,
+.user-management-page .message.error,
+.login-page .error {
+    color: var(--ui-danger);
+}
+
+.user-management-page :is(.summary-card, .panel, .scope, .edit-dialog),
+.login-page .shell {
+    color: var(--ui-text);
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    box-shadow: var(--ui-shadow-md);
+}
+
+.user-management-page :is(.field input, .field select, .edit-role),
+.login-page input {
+    color: var(--ui-text);
+    background: var(--ui-input);
+    border-color: var(--ui-border);
+}
+
+.user-management-page :is(.field input, .field select):focus,
+.login-page input:focus {
+    border-color: var(--ui-accent);
+    box-shadow: var(--ui-focus);
+}
+
+.user-management-page :is(.avatar, .role, .current),
+.login-page .brand {
+    background: var(--ui-surface-raised);
+}
+
+/* Settings, assets, workspace list and workflow editors */
+html.studio-theme-dark body :is(
+    .provider-onboarding-card, .recommend-card, .recommend-note,
+    .recommend-platform-card, .recommend-platform-setup, .recommend-platform-summary,
+    .onboarding-key-entry, .onboarding-step-panel, .recommend-account-invite,
+    .runninghub-config-block, .rh-card-group, .rh-config-card, .field-frame,
+    .model-row, .lora-row, .input-row, .node-card, .graph-card, .empty-state,
+    .content-head, .asset-pref-editor, .ws-card-preview, .ws-create-tile-preview
+),
+body.studio-theme-dark :is(
+    .provider-onboarding-card, .recommend-card, .recommend-note,
+    .recommend-platform-card, .recommend-platform-setup, .recommend-platform-summary,
+    .onboarding-key-entry, .onboarding-step-panel, .recommend-account-invite,
+    .runninghub-config-block, .rh-card-group, .rh-config-card, .field-frame,
+    .model-row, .lora-row, .input-row, .node-card, .graph-card, .empty-state,
+    .content-head, .asset-pref-editor, .ws-card-preview, .ws-create-tile-preview
+) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body :is(
+    .endpoint-grid .field-frame, .lora-field input, .lora-field select,
+    .rh-card-main textarea, .rh-card-title-field input, .small-input, .small-select,
+    .pfield-input, .pfield-textarea, .pfield-select, .extras-row textarea,
+    .dropdown-opt-row, .graph-svg-wrap, .rh-paste-input
+),
+body.studio-theme-dark :is(
+    .endpoint-grid .field-frame, .lora-field input, .lora-field select,
+    .rh-card-main textarea, .rh-card-title-field input, .small-input, .small-select,
+    .pfield-input, .pfield-textarea, .pfield-select, .extras-row textarea,
+    .dropdown-opt-row, .graph-svg-wrap, .rh-paste-input
+) {
+    color: var(--ui-text) !important;
+    background: var(--ui-input) !important;
+    border-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body .provider-card,
+body.studio-theme-dark .provider-card {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html.studio-theme-dark body .provider-card:hover,
+body.studio-theme-dark .provider-card:hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+html.studio-theme-dark body .provider-card.active,
+body.studio-theme-dark .provider-card.active {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+html.studio-theme-dark body .provider-card.active::before,
+body.studio-theme-dark .provider-card.active::before {
+    background: var(--ui-accent) !important;
+}
+
+html.studio-theme-dark body :is(.api-link-btn, .recommend-fill, .onboarding-save-btn, .recommend-guide-save-btn, .recommend-guide-save),
+body.studio-theme-dark :is(.api-link-btn, .recommend-fill, .onboarding-save-btn, .recommend-guide-save-btn, .recommend-guide-save) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body :is(.api-link-btn, .recommend-fill, .onboarding-save-btn, .recommend-guide-save-btn, .recommend-guide-save):hover,
+body.studio-theme-dark :is(.api-link-btn, .recommend-fill, .onboarding-save-btn, .recommend-guide-save-btn, .recommend-guide-save):hover {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent-hover) !important;
+    border-color: var(--ui-accent-hover) !important;
+}
+
+html.studio-theme-dark body :is(.picker-modal, .rh-workflow-editor-modal),
+body.studio-theme-dark :is(.picker-modal, .rh-workflow-editor-modal) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+html.studio-theme-dark body :is(.check-toggle.checked, .random-btn.active, .rh-preview-random-btn.active, .rh-editor-check.checked, .rh-editor-random.active),
+body.studio-theme-dark :is(.check-toggle.checked, .random-btn.active, .rh-preview-random-btn.active, .rh-editor-check.checked, .rh-editor-random.active) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body .pfield-bool-track.on,
+body.studio-theme-dark .pfield-bool-track.on {
+    background: var(--ui-accent) !important;
+}
+
+html.studio-theme-dark body :is(.ws-primary-btn, .ws-mini-btn.primary, .ws-paste-btn),
+body.studio-theme-dark :is(.ws-primary-btn, .ws-mini-btn.primary, .ws-paste-btn) {
+    color: var(--ui-accent-ink) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body .ws-project-row.active,
+body.studio-theme-dark .ws-project-row.active {
+    color: var(--ui-accent-hover) !important;
+    background: var(--ui-accent-soft) !important;
+    border-color: var(--ui-accent-border) !important;
+}
+
+html.studio-theme-dark body :is(.ws-card:hover .ws-card-preview, .ws-create-tile:hover .ws-create-tile-preview),
+body.studio-theme-dark :is(.ws-card:hover .ws-card-preview, .ws-create-tile:hover .ws-create-tile-preview) {
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+/* Semantic states remain distinct from the neutral system. */
+html.studio-theme-dark body :is(.error, .danger, .failed, .log-error),
+body.studio-theme-dark :is(.error, .danger, .failed, .log-error) {
+    color: var(--ui-danger) !important;
+}
+
+html.studio-theme-dark body :is(.success, .ok, .done),
+body.studio-theme-dark :is(.success, .ok, .done) {
+    color: var(--ui-success) !important;
+}
+
+html.studio-theme-dark body :is(.warning, .warn),
+body.studio-theme-dark :is(.warning, .warn) {
+    color: var(--ui-warning) !important;
+}
+
+@media (max-width: 760px) {
+    :root {
+        --ui-shadow-md: 0 12px 32px rgba(0, 0, 0, .3);
+    }
+}
+
+/* Reference nodes are one continuous opaque surface, not nested cards. */
+html.studio-theme-dark body.canvas-reference-ui .shell .node.reference-node > .node-head {
+    color: var(--ui-text-secondary) !important;
+    height: 32px !important;
+    flex-basis: 32px !important;
+    padding: 0 8px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.reference-node > .node-body {
+    color: var(--ui-text) !important;
+    background: transparent !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node-shell {
+    gap: 0 !important;
+    color: var(--ui-text) !important;
+    background: transparent !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node.selected .reference-node-shell {
+    gap: 8px !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.reference-node-stage, .reference-node-composer) {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface) !important;
+    border-color: var(--ui-border-strong) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node-stage {
+    border-bottom: 0 !important;
+    border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0 !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node-composer {
+    border-top-color: var(--ui-border) !important;
+    border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node:not(.selected) .reference-node-stage {
+    border-bottom: 1px solid var(--ui-border-strong) !important;
+    border-radius: var(--ui-radius-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node.selected .reference-node-stage {
+    border-bottom: 1px solid var(--ui-border-strong) !important;
+    border-radius: var(--ui-radius-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node.selected .reference-node-composer {
+    border-top-color: var(--ui-border-strong) !important;
+    border-radius: var(--ui-radius-md) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-image-shell .reference-media-stage:has(.reference-result-media) {
+    background: #141414 !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.reference-empty-icon, .reference-empty-icon.connected) {
+    color: var(--ui-text-muted) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell textarea.reference-inline-prompt,
+html.studio-theme-dark body.canvas-reference-ui .shell textarea.reference-inline-prompt:focus {
+    color: var(--ui-text) !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(
+    .reference-composer-tools button, .reference-footer-model, .reference-footer-size,
+    .reference-footer-tool, .reference-text-model, .reference-provider-select
+) {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(
+    .reference-footer-model .model-select, .reference-text-model .reference-model-select,
+    .reference-provider-select, .reference-footer-size select, .reference-footer-size input
+) {
+    color: var(--ui-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(
+    .reference-composer-tools button, .reference-footer-model, .reference-footer-size,
+    .reference-footer-tool, .reference-text-model
+):hover {
+    color: var(--ui-text) !important;
+    background: var(--ui-surface-hover) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell :is(.reference-footer-divider, .reference-composer-divider) {
+    background: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-image-footer,
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-node-footer {
+    color: var(--ui-text-secondary) !important;
+    background: transparent !important;
+    border-color: var(--ui-border) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker {
+    position: absolute;
+    left: 16px;
+    top: 48px;
+    z-index: 12;
+    width: 286px;
+    max-height: 260px;
+    padding: 10px;
+    display: none;
+    overflow: auto;
+    color: var(--ui-text);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-shadow-md);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker.open {
+    display: block;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-title {
+    margin: 1px 2px 8px;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item {
+    position: relative;
+    min-width: 0;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--ui-text-secondary);
+    background: transparent;
+    border: 1px solid var(--ui-border);
+    border-radius: 7px;
+    text-align: left;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item:hover {
+    color: var(--ui-text);
+    background: var(--ui-surface-hover);
+    border-color: var(--ui-border-strong);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item.active {
+    color: var(--ui-text);
+    border-color: var(--ui-info);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item span {
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-item > svg {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 15px;
+    height: 15px;
+    padding: 2px;
+    color: #F7F7F7;
+    background: var(--ui-info);
+    border-radius: 50%;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .reference-canvas-picker-empty {
+    padding: 20px 8px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Keep every node connector consistent with the reference video node. */
+body.canvas-reference-ui .shell .node > .port.in {
+    left: -22px;
+}
+
+body.canvas-reference-ui .shell .node > .port.out {
+    right: -22px;
+}
+
+body.canvas-reference-ui .shell .node > .port::after,
+html.studio-theme-dark body.canvas-reference-ui .shell .node > .port::after {
+    content: "";
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    background: var(--ui-surface-hover, #151626) !important;
+    border: 1px solid var(--ui-accent-border, #8FADBF) !important;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--ui-bg, #151626) !important;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+}
+
+body.canvas-reference-ui .shell .node > .port::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    color: #8FADBF;
+    background:
+        linear-gradient(currentColor, currentColor) center / 10px 2px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 2px 10px no-repeat;
+    transform: translate(-50%, -50%);
+    transition: transform .14s var(--ease);
+    pointer-events: none;
+    z-index: 1;
+}
+
+body.canvas-reference-ui .shell .node > .port:hover::after,
+body.canvas-reference-ui .shell .node > .port:hover::before {
+    transform: translate(-50%, -50%) scale(1.25);
+}
+
+/* Bottom canvas toolbar, matched to the compact graphite reference controls. */
+body.canvas-reference-ui #quickToolbar,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar {
+    min-height: 50px;
+    padding: 6px;
+    gap: 4px;
+    overflow: visible;
+    color: #e8e8e8 !important;
+    background: #292929 !important;
+    border: 1px solid #454545 !important;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .34) !important;
+    backdrop-filter: none;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode-wrap,
+body.canvas-reference-ui #quickToolbar .toolbar-shortcut-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-fixed,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar .toolbar-fixed,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar.collapsed .toolbar-fixed {
+    width: auto;
+    padding: 0;
+    gap: 4px;
+    border-left: 0;
+}
+
+body.canvas-reference-ui #quickToolbar .tool-btn,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar .tool-btn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    gap: 0;
+    color: #d8d8d8 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px;
+    box-shadow: none !important;
+}
+
+body.canvas-reference-ui #quickToolbar .tool-btn:hover,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar .tool-btn:hover {
+    color: #ffffff !important;
+    background: #3b3b3b !important;
+    border-color: #4a4a4a !important;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-toggle,
+html[data-studio-scale="off"].studio-scale-managed body.canvas-reference-ui #quickToolbar .toolbar-toggle,
+body.canvas-reference-ui #quickToolbar .toolbar-toggle:hover {
+    color: #171717 !important;
+    background: #f4f4f4 !important;
+    border-color: #ffffff !important;
+    border-radius: 7px;
+    box-shadow: none !important;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode.active,
+body.canvas-reference-ui #quickToolbar .toolbar-mode.active:hover {
+    color: #ffffff !important;
+    background: #505050 !important;
+    border-color: #505050 !important;
+}
+
+body.canvas-reference-ui #quickToolbar .tool-btn > span {
+    display: none !important;
+}
+
+body.canvas-reference-ui #quickToolbar .tool-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    stroke-width: 1.8;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 3px;
+    flex: 0 0 1px;
+    background: #454545;
+}
+
+body.canvas-reference-ui #quickToolbar :is(.toolbar-mode-menu, .toolbar-shortcut-menu) {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    z-index: 80;
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    color: #eeeeee;
+    background: #292929;
+    border: 1px solid #454545;
+    border-radius: 9px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .38);
+}
+
+body.canvas-reference-ui #quickToolbar :is(.toolbar-mode-menu, .toolbar-shortcut-menu).open {
+    display: flex;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode-menu {
+    left: 0;
+    width: 166px;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-shortcut-menu {
+    right: 0;
+    width: 188px;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode-menu button,
+body.canvas-reference-ui #quickToolbar .toolbar-shortcut-menu > div {
+    min-height: 34px;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #d8d8d8;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: 500 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+    text-align: left;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode-menu button:hover,
+body.canvas-reference-ui #quickToolbar .toolbar-mode-menu button.active {
+    color: #ffffff;
+    background: #505050;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-mode-menu svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+}
+
+body.canvas-reference-ui #quickToolbar :is(.toolbar-mode-menu, .toolbar-shortcut-menu) kbd {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    margin-left: auto;
+    color: #a9a9a9;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font: 500 12px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+}
+
+body.canvas-reference-ui #quickToolbar .toolbar-shortcut-menu > div {
+    justify-content: space-between;
+}
+
+/* Full keyboard command map. The same panel switches keycaps for macOS and Windows. */
+body.canvas-reference-ui .canvas-shortcut-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px 14px 68px;
+    background: rgba(12, 12, 12, .16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .16s ease, visibility .16s ease;
+}
+
+body.canvas-reference-ui .canvas-shortcut-modal.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+body.canvas-reference-ui .canvas-shortcut-panel {
+    position: relative;
+    width: min(1152px, calc(100vw - 28px));
+    max-height: calc(100vh - 86px);
+    overflow: auto;
+    color: #e6e6e6;
+    background: #242424;
+    border: 1px solid #454545;
+    border-radius: 16px;
+    box-shadow: 0 22px 64px rgba(0, 0, 0, .48);
+    transform: translateY(10px);
+    transition: transform .16s ease;
+}
+
+body.canvas-reference-ui .canvas-shortcut-modal.open .canvas-shortcut-panel {
+    transform: translateY(0);
+}
+
+body.canvas-reference-ui .canvas-shortcut-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #d8d8d8;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+}
+
+body.canvas-reference-ui .canvas-shortcut-close:hover {
+    color: #fff;
+    background: #353535;
+    border-color: #4a4a4a;
+}
+
+body.canvas-reference-ui .canvas-shortcut-close svg {
+    width: 19px;
+    height: 19px;
+}
+
+body.canvas-reference-ui .canvas-shortcut-platform {
+    position: absolute;
+    top: 16px;
+    right: 58px;
+    z-index: 2;
+    height: 30px;
+    padding: 3px;
+    display: flex;
+    gap: 3px;
+    background: #1d1d1d;
+    border: 1px solid #3d3d3d;
+    border-radius: 8px;
+}
+
+body.canvas-reference-ui .canvas-shortcut-platform button {
+    min-width: 70px;
+    height: 22px;
+    padding: 0 9px;
+    color: #858585;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    font: 600 11px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.canvas-reference-ui .canvas-shortcut-platform button:hover {
+    color: #d8d8d8;
+}
+
+body.canvas-reference-ui .canvas-shortcut-platform button.active {
+    color: #101010;
+    background: #19d36b;
+}
+
+body.canvas-reference-ui .canvas-shortcut-grid {
+    min-height: 434px;
+    display: grid;
+    grid-template-columns: 1.08fr .92fr 1.08fr .92fr;
+    padding: 18px 0;
+}
+
+body.canvas-reference-ui .canvas-shortcut-section {
+    min-width: 0;
+    padding: 8px 24px 10px;
+}
+
+body.canvas-reference-ui .canvas-shortcut-section + .canvas-shortcut-section {
+    border-left: 1px solid #3b3b3b;
+}
+
+body.canvas-reference-ui .canvas-shortcut-section h3 {
+    margin: 0 0 16px;
+    color: #13cfff;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 750;
+    letter-spacing: 0;
+}
+
+body.canvas-reference-ui .canvas-shortcut-row {
+    min-height: 40px;
+    display: grid;
+    grid-template-columns: minmax(92px, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    color: #818181;
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 450;
+}
+
+body.canvas-reference-ui .canvas-shortcut-keys {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    color: #dcdcdc;
+    white-space: nowrap;
+}
+
+body.canvas-reference-ui .canvas-shortcut-keys kbd {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #e7e7e7;
+    background: #222;
+    border: 1px solid #404040;
+    border-radius: 7px;
+    box-shadow: none;
+    font: 500 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+}
+
+body.canvas-reference-ui .canvas-shortcut-keys em {
+    color: #d0d0d0;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 550;
+}
+
+body.canvas-reference-ui .canvas-shortcut-keys svg {
+    width: 22px;
+    height: 22px;
+    color: #c8c8c8;
+    stroke-width: 1.6;
+}
+
+body.canvas-reference-ui .canvas-shortcut-keys.gesture svg {
+    color: #10ccef;
+}
+
+body.canvas-reference-ui .canvas-shortcut-panel :is(button, kbd):focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(19, 207, 255, .2);
+}
+
+@media (max-width: 960px) {
+    body.canvas-reference-ui .canvas-shortcut-panel { max-height: calc(100vh - 80px); }
+    body.canvas-reference-ui .canvas-shortcut-grid { grid-template-columns: 1fr 1fr; padding-top: 54px; }
+    body.canvas-reference-ui .canvas-shortcut-section:nth-child(3) { border-left: 0; border-top: 1px solid #3b3b3b; }
+    body.canvas-reference-ui .canvas-shortcut-section:nth-child(4) { border-top: 1px solid #3b3b3b; }
+}
+
+@media (max-width: 560px) {
+    body.canvas-reference-ui .canvas-shortcut-modal { padding: 10px; align-items: center; }
+    body.canvas-reference-ui .canvas-shortcut-panel { width: 100%; max-height: calc(100vh - 20px); }
+    body.canvas-reference-ui .canvas-shortcut-platform { left: 14px; right: auto; }
+    body.canvas-reference-ui .canvas-shortcut-grid { grid-template-columns: 1fr; }
+    body.canvas-reference-ui .canvas-shortcut-section + .canvas-shortcut-section { border-left: 0; border-top: 1px solid #3b3b3b; }
+}
+
+body.canvas-tool-hand .board,
+body.canvas-tool-hand .board .node {
+    cursor: grab !important;
+}
+
+body.canvas-tool-hand.canvas-board-pan .board,
+body.canvas-tool-hand.canvas-board-pan .board .node {
+    cursor: grabbing !important;
+}
+
+/* Uploaded still images use a lightweight filename + media presentation. */
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node {
+    min-width: 180px;
+    min-height: 0;
+    overflow: visible;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node::before {
+    display: none;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node.selected {
+    outline: 0;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node > .node-head {
+    height: 28px;
+    flex-basis: 28px;
+    padding: 0 1px 6px;
+    overflow: visible;
+    color: var(--ui-text-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .node-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    color: var(--ui-text-secondary) !important;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .node-title svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .uploaded-image-resolution {
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node > .node-head button,
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node > .resize-handle {
+    display: none;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node > .node-body {
+    padding: 0;
+    overflow: visible !important;
+    background: transparent !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .image-preview-wrap {
+    position: relative;
+    overflow: hidden;
+    background: #141414;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: 7px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node.selected .image-preview-wrap {
+    border-color: var(--ui-accent-border);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node:not(.sized) img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    background: #141414;
+    border-radius: 6px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .uploaded-image-replace {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 4;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f2f2f2;
+    background: rgba(55, 55, 55, .76);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+    backdrop-filter: blur(8px);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .uploaded-image-replace:hover {
+    color: #ffffff;
+    background: rgba(40, 40, 40, .92);
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .uploaded-image-replace svg {
+    width: 13px;
+    height: 13px;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node .reference-image-action-bar {
+    top: -54px;
+    height: 50px;
+    background: #292929 !important;
+    border-color: #454545 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .34) !important;
+}
+
+html.studio-theme-dark body.canvas-reference-ui .shell .node.uploaded-image-node.selected .reference-image-action-bar {
+    display: flex;
+}

@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "runtime_image": "tiangong-canvas-runtime:20261023-r2-pillow13",
+  "runtime_image_id": "sha256:0ec594d9e31d8ba4ee6ad2929071189e1bd0740bb918d84cc4aab54dcea7e57d",
+  "container_id": "0e841fd535c0032ed3de3aa84ddf32827295e8fda28dd1b7da878ae7e8911d52",
+  "rollback_container": "tiangong-canvas-runtime-r1-rollback",
+  "rollback_image_id": "sha256:ce803785efc931fda1b0affa9428eee7a6178957d33196a502706c227e16a47f",
+  "idle_scans": [
+    {
+      "queue_total": 0,
+      "tasks": [
+        {
+          "id": "canvas_img_b7c58a4f47b1410e91fc957d8406cbc0",
+          "status": "succeeded"
+        }
+      ]
+    },
+    {
+      "queue_total": 0,
+      "tasks": [
+        {
+          "id": "canvas_img_b7c58a4f47b1410e91fc957d8406cbc0",
+          "status": "succeeded"
+        }
+      ]
+    }
+  ],
+  "existing_session_preserved": true,
+  "account_and_model_files_unchanged": true,
+  "canvas_node_counts": {
+    "9880afc51eb9422aa38fcdfaaf58512f": 1
+  },
+  "generated_image_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293",
+  "paid_generation_repeated": false,
+  "dependency_audit": "No known vulnerabilities found",
+  "formal_service_modified": false,
+  "port_18077_modified": false
+}

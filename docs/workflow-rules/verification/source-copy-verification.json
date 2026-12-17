@@ -1,0 +1,15 @@
+{
+  "file_count": 213,
+  "remote_sha256_match": true,
+  "local_sha256_match": true,
+  "current_unchanged": true,
+  "forbidden_file_count": 0,
+  "secret_literal_marker_count": 0,
+  "remote_scripts_executed": false,
+  "user_manuscripts_read": false,
+  "notes": [
+    "未读取provider、env、账号、会话目录",
+    "只在本地用合成数据验证两个原脚本",
+    "形式校验与真实模型业务验收分开"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "completed_at": "2026-10-23T12:17:18.683110+08:00",
+  "status": "completed",
+  "runtime_image": "tiangong-canvas-runtime:20261023-r4-direct-entry",
+  "runtime_image_id": "sha256:85a96a30ee3bdde32634c1cbcfee23fe514c6c12b22de40d45619f973fe1bb98",
+  "container_id": "f8755f14d2e8bbefc83f6ede2033c507954c5f9eec0736562cfbb5a7a7152f4a",
+  "rollback_container": "tiangong-canvas-runtime-r3-rollback",
+  "rollback_image_id": "sha256:2028d46f8d81064ca693bcbae99abc7bf83bbbaaf67072b694c9bf7c1c293cf0",
+  "backup_directory": "/home/admin/services/tiangong-workbench/integrations/canvas-runtime/rollbacks/20261023-r3-to-r4",
+  "backup_sha256": "c2e80db17762de9e98fe4b40689925ae8c08a64fd22a7dea1cde799c6f5c1393",
+  "running": true,
+  "health": "healthy",
+  "idle_scans": [
+    {
+      "queue_total": 0,
+      "registered_task_states": {
+        "canvas_img_b7c58a4f47b1410e91fc957d8406cbc0": "task.succeeded"
+      },
+      "established_outbound": 0
+    },
+    {
+      "queue_total": 0,
+      "registered_task_states": {
+        "canvas_img_b7c58a4f47b1410e91fc957d8406cbc0": "task.succeeded"
+      },
+      "established_outbound": 0
+    },
+    {
+      "queue_total": 0,
+      "registered_task_states": {
+        "canvas_img_b7c58a4f47b1410e91fc957d8406cbc0": "task.succeeded"
+      },
+      "established_outbound": 0
+    }
+  ],
+  "existing_session_preserved": true,
+  "protected_files_unchanged": true,
+  "canvas_before": {
+    "9880afc51eb9422aa38fcdfaaf58512f": {
+      "nodes": 2,
+      "sha256": "8b7d4a59e48610c305edb9639588035565359aef90199c2cc355078693bd30fe"
+    },
+    "aa8c79ff8b674237962f5aa46fc65654": {
+      "nodes": 0,
+      "sha256": "002407adff7a6aaef07a36972792fda5965d876cbe11b079f09b7643606b630a"
+    },
+    "29ceb99698d44610bd1ef222c2a7fec7": {
+      "nodes": 0,
+      "sha256": "d6f3746904e1c0375186c8ddbfe47e970bfdb28976ceeb402497dd6ac0356f17"
+    }
+  },
+  "provider_count": 6,
+  "provider_response_unchanged": true,
+  "mounts_and_network_unchanged": true,
+  "generated_image": {
+    "format": "PNG",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293"
+  },
+  "runtime_tests": 23,
+  "test_network": "none",
+  "bridge_get_did_not_create_canvas": true,
+  "automatic_entry": true,
+  "anonymous_final_url": "http://192.168.10.52:18081/static/canvas.html?id=9880afc51eb9422aa38fcdfaaf58512f",
+  "automatic_role": "member",
+  "administrator_access_status": 403,
+  "model_called": false,
+  "formal_tools_modified": false,
+  "port_18077_modified": false,
+  "fresh_project_entry_checks": [
+    {
+      "project_id": "mvkf82ue-djdf1ut5xmu",
+      "canvas_id": "29ceb99698d44610bd1ef222c2a7fec7",
+      "fresh_cookie_jar": true,
+      "direct_bridge_entry": true,
+      "existing_binding_preserved": true
+    },
+    {
+      "project_id": "mvkf8883-0uywgzqfmkjs",
+      "canvas_id": "aa8c79ff8b674237962f5aa46fc65654",
+      "fresh_cookie_jar": true,
+      "direct_bridge_entry": true,
+      "existing_binding_preserved": true
+    }
+  ],
+  "browser_verification": {
+    "home_opens_original_canvas_without_login_form": true,
+    "original_canvas_nodes": 2,
+    "lamp_image_visible": true,
+    "screenshot": "artifacts/canvas-r4-direct-entry.png"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "jubao-canvas-dom-tests",
+  "private": true,
+  "description": "画布回归测试使用的 DOM 环境，不进入应用运行依赖",
+  "devDependencies": {
+    "jsdom": "30.0.1"
+  }
+}

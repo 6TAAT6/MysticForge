@@ -1,0 +1,441 @@
+{
+  "verification_time_utc": "2026-10-23T06:31:16.689575+00:00",
+  "host_alias": "xjh-near",
+  "state_path": "/home/admin/services/tiangong-workbench/integrations/canvas-runtime/state",
+  "backup_path": "/home/admin/services/tiangong-workbench/integrations/canvas-runtime/rollbacks/20261023-r4-to-r5/state.tar.gz",
+  "backup_sha256": "f2feb8e51aaade8c1086732b1d384aeac4c4f90f88de9db603244e32e4c74eff",
+  "backup_size": 1629721,
+  "read_only_remote": true,
+  "model_calls": 0,
+  "before_file_count": 23,
+  "after_file_count": 23,
+  "added_files": [],
+  "missing_files": [],
+  "modified_files": [
+    "data/canvas_index.json",
+    "data/canvases/29ceb99698d44610bd1ef222c2a7fec7.json",
+    "data/canvases/9880afc51eb9422aa38fcdfaaf58512f.json",
+    "data/diagnostic-logs/events.jsonl"
+  ],
+  "protected_files_unchanged": true,
+  "protected_files": [
+    "API/.env",
+    "assets/input/ai_ref_ded202fc57fd.png",
+    "assets/output/online_c5b72fce60.png",
+    "data/api_providers.json",
+    "data/asset_library.json",
+    "data/auth_secret",
+    "data/media_previews/7ecc220341ebc8c06623ca89a79a4f22fef29593.webp",
+    "data/media_previews/7edc63218ce81044498b74a266a1963ddf623da7.webp",
+    "data/media_previews/8153d707ae0057960a9e4e2f278eb59771bd819e.webp",
+    "data/media_previews/e20f4e3c8778f9cdc0985a072dd68acd81c7fab8.webp",
+    "data/projects.json",
+    "data/users.json",
+    "data/workbench-project-canvases.json",
+    "global_config.json",
+    "history.json",
+    "private/bootstrap.json"
+  ],
+  "canvases": [
+    {
+      "path": "data/canvases/29ceb99698d44610bd1ef222c2a7fec7.json",
+      "before_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "workbench_project_id"
+      ],
+      "after_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "workbench_project_id"
+      ],
+      "before_node_count": 0,
+      "after_node_count": 0,
+      "content_without_top_level_updated_at_unchanged": true,
+      "before_content_sha256": "5190e42198478c239d5e4e7ea5a7a2790017fdfeff364e8cd90eaa2e52ecf115",
+      "after_content_sha256": "5190e42198478c239d5e4e7ea5a7a2790017fdfeff364e8cd90eaa2e52ecf115",
+      "changed_json_paths": [
+        "$.updated_at"
+      ],
+      "updated_at": {
+        "before": 1792727046807,
+        "after": 1792736852900
+      }
+    },
+    {
+      "path": "data/canvases/9880afc51eb9422aa38fcdfaaf58512f.json",
+      "before_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "logs",
+        "settings"
+      ],
+      "after_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "logs",
+        "settings"
+      ],
+      "before_node_count": 2,
+      "after_node_count": 2,
+      "content_without_top_level_updated_at_unchanged": true,
+      "before_content_sha256": "1912463a9b23fd06921aede952ad17ab25ca22342312707456ad5b4b79e63a18",
+      "after_content_sha256": "1912463a9b23fd06921aede952ad17ab25ca22342312707456ad5b4b79e63a18",
+      "changed_json_paths": [
+        "$.updated_at"
+      ],
+      "updated_at": {
+        "before": 1792734053854,
+        "after": 1792736283740
+      }
+    },
+    {
+      "path": "data/canvases/aa8c79ff8b674237962f5aa46fc65654.json",
+      "before_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "workbench_project_id"
+      ],
+      "after_top_level_keys": [
+        "id",
+        "title",
+        "icon",
+        "kind",
+        "owner",
+        "owner_id",
+        "color",
+        "pinned",
+        "project",
+        "created_at",
+        "updated_at",
+        "nodes",
+        "connections",
+        "viewport",
+        "workbench_project_id"
+      ],
+      "before_node_count": 0,
+      "after_node_count": 0,
+      "content_without_top_level_updated_at_unchanged": true,
+      "before_content_sha256": "27c8f097d8056cc194b830129742db998e367a9c2cf5cfb1374e6015f5575e4a",
+      "after_content_sha256": "27c8f097d8056cc194b830129742db998e367a9c2cf5cfb1374e6015f5575e4a",
+      "changed_json_paths": [],
+      "updated_at": {
+        "before": 1792727046513,
+        "after": 1792727046513
+      }
+    }
+  ],
+  "all_canvas_content_preserved": true,
+  "files": [
+    {
+      "path": "API/.env",
+      "before_size": 373,
+      "after_size": 373,
+      "before_sha256": "824afa1b15cea506f5b7f2cc36d7f63bba460d6728e295ebe1b4caa81c05ea69",
+      "after_sha256": "824afa1b15cea506f5b7f2cc36d7f63bba460d6728e295ebe1b4caa81c05ea69",
+      "unchanged": true
+    },
+    {
+      "path": "assets/input/ai_ref_ded202fc57fd.png",
+      "before_size": 1104425,
+      "after_size": 1104425,
+      "before_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293",
+      "after_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293",
+      "unchanged": true
+    },
+    {
+      "path": "assets/output/online_c5b72fce60.png",
+      "before_size": 1104425,
+      "after_size": 1104425,
+      "before_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293",
+      "after_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293",
+      "unchanged": true
+    },
+    {
+      "path": "data/api_providers.json",
+      "before_size": 132651,
+      "after_size": 132651,
+      "before_sha256": "dafbba1d2d68cbe860004f07c8a71272284279a593e9e03e4b082b3b53b2bbf1",
+      "after_sha256": "dafbba1d2d68cbe860004f07c8a71272284279a593e9e03e4b082b3b53b2bbf1",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/asset_library.json",
+      "before_size": 1029,
+      "after_size": 1029,
+      "before_sha256": "294859694a9ed90b94878e4b461e5f7358e96176f9483c78625793cf2de716d0",
+      "after_sha256": "294859694a9ed90b94878e4b461e5f7358e96176f9483c78625793cf2de716d0",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/auth_secret",
+      "before_size": 48,
+      "after_size": 48,
+      "before_sha256": "79b150502ccdd8323ccb9d5fd9167b8344ba5b79cafe35e08d3c226306a21baa",
+      "after_sha256": "79b150502ccdd8323ccb9d5fd9167b8344ba5b79cafe35e08d3c226306a21baa",
+      "unchanged": true
+    },
+    {
+      "path": "data/canvas_index.json",
+      "before_size": 1406,
+      "after_size": 1406,
+      "before_sha256": "a22097c21b6c55cadc96d94aa04ea82651e4d349cb679362250c144b002e7078",
+      "after_sha256": "0b6aa334130e1d145ff7af95f646e4626ee78a708b32f659f9ced2d8ea5ae7c9",
+      "unchanged": false,
+      "changed_json_paths": [
+        "$.generated_at",
+        "$.records.29ceb99698d44610bd1ef222c2a7fec7.updated_at",
+        "$.records.9880afc51eb9422aa38fcdfaaf58512f.updated_at"
+      ]
+    },
+    {
+      "path": "data/canvases/29ceb99698d44610bd1ef222c2a7fec7.json",
+      "before_size": 398,
+      "after_size": 398,
+      "before_sha256": "d6f3746904e1c0375186c8ddbfe47e970bfdb28976ceeb402497dd6ac0356f17",
+      "after_sha256": "a3d7a971b2dda3aa563f59aa3a0885d7e6c5b270667933e32353910d05ba05a0",
+      "unchanged": false,
+      "changed_json_paths": [
+        "$.updated_at"
+      ]
+    },
+    {
+      "path": "data/canvases/9880afc51eb9422aa38fcdfaaf58512f.json",
+      "before_size": 1123,
+      "after_size": 1123,
+      "before_sha256": "aca7d7d7a266c0cbf732ae855cf0b8be7b3037cf40290d6e0f7281fb6983e529",
+      "after_sha256": "cba629158384a9d4772b58cb1821ffd412b345efc4a1f13b7b2bed5fd017b6c9",
+      "unchanged": false,
+      "changed_json_paths": [
+        "$.updated_at"
+      ]
+    },
+    {
+      "path": "data/canvases/aa8c79ff8b674237962f5aa46fc65654.json",
+      "before_size": 390,
+      "after_size": 390,
+      "before_sha256": "002407adff7a6aaef07a36972792fda5965d876cbe11b079f09b7643606b630a",
+      "after_sha256": "002407adff7a6aaef07a36972792fda5965d876cbe11b079f09b7643606b630a",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/diagnostic-logs/events.jsonl",
+      "before_size": 31182,
+      "after_size": 35881,
+      "before_sha256": "0d0d382f5036231fc6a80a8258f277559c1c12e2423caaa736bd1933ef719dfd",
+      "after_sha256": "3963f8f0420316d0ae5ede59a74497395146a3b7241bd8f992bc411dee789b0b",
+      "unchanged": false,
+      "log_append_only": true,
+      "appended_bytes": 4699,
+      "appended_line_count": 15,
+      "valid_json_appended_lines": 15,
+      "appended_event_counts": {
+        "service.stopped": 1,
+        "service.started": 1,
+        "request.completed": 9,
+        "canvas.file_written": 4
+      },
+      "appended_status_counts": {
+        "403": 1,
+        "200": 8
+      }
+    },
+    {
+      "path": "data/media_previews/7ecc220341ebc8c06623ca89a79a4f22fef29593.webp",
+      "before_size": 9722,
+      "after_size": 9722,
+      "before_sha256": "7204e90605f9b84f922b1ab4d134711757e4b362823c187148cf0fd44b0ff645",
+      "after_sha256": "7204e90605f9b84f922b1ab4d134711757e4b362823c187148cf0fd44b0ff645",
+      "unchanged": true
+    },
+    {
+      "path": "data/media_previews/7edc63218ce81044498b74a266a1963ddf623da7.webp",
+      "before_size": 3326,
+      "after_size": 3326,
+      "before_sha256": "1c297e236a525553611079852e89412d7865b4791789e7364040712bb2e8ff60",
+      "after_sha256": "1c297e236a525553611079852e89412d7865b4791789e7364040712bb2e8ff60",
+      "unchanged": true
+    },
+    {
+      "path": "data/media_previews/8153d707ae0057960a9e4e2f278eb59771bd819e.webp",
+      "before_size": 7438,
+      "after_size": 7438,
+      "before_sha256": "ee91ea993b035f68af1dbbab1a225d7e998d994f4f5cb6b7fa11a807f491a685",
+      "after_sha256": "ee91ea993b035f68af1dbbab1a225d7e998d994f4f5cb6b7fa11a807f491a685",
+      "unchanged": true
+    },
+    {
+      "path": "data/media_previews/e20f4e3c8778f9cdc0985a072dd68acd81c7fab8.webp",
+      "before_size": 1154,
+      "after_size": 1154,
+      "before_sha256": "ac3d47454006151c34b9e09715661e08090cad1a550e3d401b9dc288bc1cde13",
+      "after_sha256": "ac3d47454006151c34b9e09715661e08090cad1a550e3d401b9dc288bc1cde13",
+      "unchanged": true
+    },
+    {
+      "path": "data/projects.json",
+      "before_size": 501,
+      "after_size": 501,
+      "before_sha256": "71526414633795b83d23ab0fc2c18bf88cd780602596d4fee0b3263d5cee1c37",
+      "after_sha256": "71526414633795b83d23ab0fc2c18bf88cd780602596d4fee0b3263d5cee1c37",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/users.json",
+      "before_size": 831,
+      "after_size": 831,
+      "before_sha256": "091bc53e914776db7b4794d24ebade08b27925a59261eabfe8148695d1a8a294",
+      "after_sha256": "091bc53e914776db7b4794d24ebade08b27925a59261eabfe8148695d1a8a294",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/workbench-project-canvases.json",
+      "before_size": 212,
+      "after_size": 212,
+      "before_sha256": "ba7fba78adacd3f7df3cc988f2b4871f6f8f3a2bc7d8b771730ab8380ec20e41",
+      "after_sha256": "ba7fba78adacd3f7df3cc988f2b4871f6f8f3a2bc7d8b771730ab8380ec20e41",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "data/workbench-project-canvases.json.lock",
+      "before_size": 0,
+      "after_size": 0,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "path": "global_config.json",
+      "before_size": 3,
+      "after_size": 3,
+      "before_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "after_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "history.json",
+      "before_size": 3,
+      "after_size": 3,
+      "before_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "after_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "private/bootstrap.json",
+      "before_size": 381,
+      "after_size": 381,
+      "before_sha256": "41a596be8ac951afbe99d753fff792c5e35487d5d94e8049bb344b773c48d8d2",
+      "after_sha256": "41a596be8ac951afbe99d753fff792c5e35487d5d94e8049bb344b773c48d8d2",
+      "unchanged": true,
+      "changed_json_paths": []
+    },
+    {
+      "path": "private/migration-receipt.json",
+      "before_size": 530,
+      "after_size": 530,
+      "before_sha256": "08b9cbbe74aeb5d72589b53679d95e6f420b3d2668dc457f2dcc6f383d422d24",
+      "after_sha256": "08b9cbbe74aeb5d72589b53679d95e6f420b3d2668dc457f2dcc6f383d422d24",
+      "unchanged": true,
+      "changed_json_paths": []
+    }
+  ],
+  "canvas_index_differences": [
+    {
+      "path": "$.generated_at",
+      "before": 1792734055855,
+      "after": 1792736854901
+    },
+    {
+      "path": "$.records.9880afc51eb9422aa38fcdfaaf58512f.updated_at",
+      "before": 1792734053854,
+      "after": 1792736283740
+    },
+    {
+      "path": "$.records.29ceb99698d44610bd1ef222c2a7fec7.updated_at",
+      "before": 1792727046807,
+      "after": 1792736852900
+    }
+  ],
+  "runtime": {
+    "workbench_current": "/home/admin/services/tiangong-workbench/releases/20261023-r6-ui1",
+    "workbench_service_active": "active",
+    "canvas_container": "tiangong-canvas-runtime-candidate",
+    "canvas_image_id": "sha256:fa3d85d415d3e72775c5658490d54152ab2339e426436b73434c862c5b624664",
+    "canvas_image_tag": "tiangong-canvas-runtime:20261023-r5-embedded",
+    "canvas_container_status": "Up 22 minutes (healthy)",
+    "canvas_port_binding": "192.168.10.52:18081->3000/tcp"
+  },
+  "conclusion": {
+    "data_preservation_verified": true,
+    "summary": "账号、模型配置、图片、项目及画布映射完整保留；3 张画布的节点、连线、视口及其它内容保持一致。实际差异仅为两张画布的顶层访问更新时间、索引对应时间戳和追加的诊断日志。",
+    "scope": "与 r4-to-r5 备份逐文件及 JSON 结构比较；只读核验，未执行付费模型调用。"
+  }
+}

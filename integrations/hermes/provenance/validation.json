@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-10-23T09:27:25.919025+08:00",
+  "typecheck": "passed",
+  "vite_build": "passed",
+  "isolation_tests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "npm_audit_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "source_files_unchanged": true,
+  "browser_verified": false,
+  "browser_limitation": "子代理未提供 IAB，交由主任务验证",
+  "backend_started": false,
+  "remote_deployed_by_this_subagent": false,
+  "port": 18079
+}

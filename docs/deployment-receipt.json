@@ -1,0 +1,71 @@
+{
+  "verified_at": "2026-10-23T09:30:44.238753+08:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r1",
+  "artifact_comparison": {
+    "files_checked": 129,
+    "mismatches": []
+  },
+  "original_source_verification": [
+    {
+      "source": "/Users/apple/Documents/ChatGPT/巨豹画布 2",
+      "files_checked": 261,
+      "changed_since_copy": []
+    },
+    {
+      "source": "/Users/apple/Documents/ChatGPT/剧本 智能体 hermes",
+      "files_checked": 188,
+      "changed_since_copy": []
+    }
+  ],
+  "http": [
+    {
+      "url": "http://192.168.10.52:18076/",
+      "method": "GET",
+      "status": 200,
+      "body": "[HTML 已读取]"
+    },
+    {
+      "url": "http://192.168.10.52:18077/healthz",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"status\": \"ok\", \"mode\": \"isolated-frontend-preview\", \"upstream_enabled\": false}"
+    },
+    {
+      "url": "http://192.168.10.52:18079/health",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"ok\": true, \"mode\": \"frontend-preview\", \"backend\": false}"
+    },
+    {
+      "url": "http://192.168.10.52:18079/studio/auth/me",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"user\": null}"
+    },
+    {
+      "url": "http://192.168.10.52:18077/api/generate",
+      "method": "POST",
+      "status": 503,
+      "body": "{\"detail\": \"独立前端预览尚未接入生成服务，不会发送模型请求或产生费用。\", \"preview\": true}"
+    },
+    {
+      "url": "http://192.168.10.52:18079/studio/auth/login",
+      "method": "POST",
+      "status": 403,
+      "body": "{\"error\": \"独立前端预览不接受登录、上传或生成请求。\"}"
+    }
+  ],
+  "business_backend_connected": false,
+  "topic_tool_connected": false,
+  "browser_checks": [
+    "首页与手机390px无横向溢出",
+    "本地项目创建、重命名、备注保存、刷新持久化、删除恢复",
+    "资产示例保存与刷新恢复",
+    "Agent模板保存草稿",
+    "远端首页跳转画布与智能体副本",
+    "远端画布创建文本节点",
+    "远端智能体切换登录页和工作区",
+    "三页控制台error为空"
+  ]
+}

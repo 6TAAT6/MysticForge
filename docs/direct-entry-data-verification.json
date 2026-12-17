@@ -1,0 +1,31 @@
+{
+  "protected_file_count": 10,
+  "protected_files_unchanged": true,
+  "canvases": [
+    {
+      "id": "9880afc51eb9422aa38fcdfaaf58512f",
+      "nodes": 2,
+      "changed_fields": [
+        "updated_at"
+      ],
+      "content_preserved": true
+    },
+    {
+      "id": "aa8c79ff8b674237962f5aa46fc65654",
+      "nodes": 0,
+      "changed_fields": [],
+      "content_preserved": true
+    },
+    {
+      "id": "29ceb99698d44610bd1ef222c2a7fec7",
+      "nodes": 0,
+      "changed_fields": [],
+      "content_preserved": true
+    }
+  ],
+  "workbench_current": "releases/20261023-r5",
+  "workbench_state": "active",
+  "canvas_image": "sha256:85a96a30ee3bdde32634c1cbcfee23fe514c6c12b22de40d45619f973fe1bb98",
+  "canvas_health": "healthy",
+  "formal_tools_modified": false
+}

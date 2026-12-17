@@ -1,0 +1,74 @@
+{
+  "published_at": "2026-10-23T06:41:07.250419+00:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r6-ui2",
+  "previous_release": "20261023-r6-ui1",
+  "artifact_comparison": {
+    "files_checked": 28,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "d71447acfae72cc64d14cce5d4eeffe6b05ba83d79f71635233c4fc3272ab9bc",
+    "workflow_index.py": "3ca12fcce6f00b5b86ecb433f2f2b0177360ade236fc98979e7f3b7ea0cf3882",
+    "workflow_longform.py": "75e1ad83d20c58c6f85acb3ec44a23dedae163ba3329c62d1536825bbf2b8b3a",
+    "workflow_files.py": "dd4fa1f4614d3d642c73b113bd7e3fd11795e9962eba4708269d98f50a1061ce"
+  },
+  "backend_unchanged": true,
+  "unit_and_environment_unchanged": true,
+  "pre_restart_idle": [
+    {
+      "pid": "3773619",
+      "threads": 1,
+      "checked_at": "2026-10-23T06:41:03.641242+00:00"
+    },
+    {
+      "pid": "3773619",
+      "threads": 1,
+      "checked_at": "2026-10-23T06:41:06.650993+00:00"
+    }
+  ],
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false,
+    "directAccess": true
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "service": "active",
+  "pid": "3815983",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261023-r6-ui2",
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-r6-ui2-20261023",
+  "browser_checks": [
+    "免访问码自动连接",
+    "Word与Markdown同时导入、完整预览",
+    "真实梗概六字段卡",
+    "真实三人物小传",
+    "林夏年龄24改18并保存、离开重开保留",
+    "真实分集大纲四场景卡",
+    "真实正文生成、任务中刷新恢复查询",
+    "ui2更新后稿件保留、裸第1集正确显示",
+    "真实五维评分完成并导出JSON",
+    "真实质检完成并导出JSON",
+    "完整稿件TXT下载并核验正文末尾及六阶段内容",
+    "最终刷新后评分确认状态、质检报告和已编辑人物字段保留"
+  ],
+  "browser_receipt": "workflow-r6-browser-receipt.json"
+}

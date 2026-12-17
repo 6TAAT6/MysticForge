@@ -1,0 +1,8 @@
+{
+  "source_prefix": "/home/admin1/services/jubao-hermes/runtime/excel-20261013-r1",
+  "target_prefix": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/runtime/excel-20261013-r1",
+  "changed_files": [
+    "venv/bin/python",
+    "venv/pyvenv.cfg"
+  ]
+}

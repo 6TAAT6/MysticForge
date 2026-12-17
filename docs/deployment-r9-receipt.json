@@ -1,0 +1,296 @@
+{
+  "published_at": "2026-10-27T02:06:02.061584+00:00",
+  "host": "192.168.10.52",
+  "release": "20261027-r9",
+  "previous_release": "20261023-r8",
+  "artifact_comparison": {
+    "files_checked": 31,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "150edb477b1d813a5ac610e247a6123075ef0ea421a3bce5697abac77ae79b69",
+    "workflow_index.py": "3ca12fcce6f00b5b86ecb433f2f2b0177360ade236fc98979e7f3b7ea0cf3882",
+    "workflow_files.py": "dd4fa1f4614d3d642c73b113bd7e3fd11795e9962eba4708269d98f50a1061ce",
+    "workflow_stream.py": "6285134101d545043a685be5c4d3369565012c2d036ced17482012409651bc78",
+    "workflow_longform.py": "d368379a8324670b54bf7658885b09e8f1d3f46f6a40ac0bc702ae3173f84ab9"
+  },
+  "changed_backend": [
+    "workflow_longform.py"
+  ],
+  "preserved_backend": [
+    "serve.py",
+    "workflow_backend.py",
+    "workflow_index.py",
+    "workflow_files.py",
+    "workflow_stream.py"
+  ],
+  "unit_and_environment_unchanged": true,
+  "rules_manifest_unchanged": true,
+  "pre_restart_idle": [
+    {
+      "checked_at": "2026-10-27T02:05:58.304447+00:00",
+      "pid": "157304",
+      "threads": 1,
+      "listen_queue": 0,
+      "idle": true
+    },
+    {
+      "checked_at": "2026-10-27T02:06:01.339810+00:00",
+      "pid": "157304",
+      "threads": 1,
+      "listen_queue": 0,
+      "idle": true
+    }
+  ],
+  "immediate_idle": {
+    "checked_at": "2026-10-27T02:06:01.465004+00:00",
+    "pid": "157304",
+    "threads": 1,
+    "listen_queue": 0,
+    "idle": true
+  },
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false,
+    "directAccess": true
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/workflow_stream.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    },
+    {
+      "path": "/reference/ic-skyproduction-logo-color.svg",
+      "status": 404
+    },
+    {
+      "path": "/assets/AgentWorkspace-2panAfHD.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/AgentWorkspace-DdnQdAdV.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/CanvasWorkspace-CU2DRkJK.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/CanvasWorkspace-DfmGruoy.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/Workflow-CB_ytkbK.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/Workflow-CvuVqiIc.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/index-B9Si0yoE.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/index-Cp0zIFdk.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/jubao-favicon.png",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/jubao-logo.png",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/loader-circle-BvlzxZ2m.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-add.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-assets-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-book-open-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-canvas.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-chevron-right.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-agent-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-novel-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-pic-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-script-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-script-scoring-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-parse-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-qc-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-project-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-question-mark-circle.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-right.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-trash.svg",
+      "status": 200,
+      "sha256_verified": true
+    }
+  ],
+  "service": {
+    "MainPID": "2934457",
+    "NRestarts": "0",
+    "ActiveState": "active"
+  },
+  "current": "releases/20261027-r9",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261027-r9",
+  "protected_services_before": {
+    "units": {
+      "tiangong-agent-studio.service": {
+        "MainPID": "3984823",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "tiangong-agent-core.service": {
+        "MainPID": "3984822",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      }
+    },
+    "listener_pids": {
+      "18081": [],
+      "18085": [
+        "3984823"
+      ]
+    },
+    "canvas_container": {
+      "id": "57492bbcc4d1fb825e4d0b34ae2f589a8572c4d65bdf23bf3098845a07620d00",
+      "image": "sha256:388925575ad7caef80474835e72bbdbe4a61440ed402396b03adf7105ccf98f8",
+      "pid": 235788,
+      "restart_count": 0
+    },
+    "agent_current": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/releases/20261023-r1"
+  },
+  "protected_services_after": {
+    "units": {
+      "tiangong-agent-studio.service": {
+        "MainPID": "3984823",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "tiangong-agent-core.service": {
+        "MainPID": "3984822",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      }
+    },
+    "listener_pids": {
+      "18081": [],
+      "18085": [
+        "3984823"
+      ]
+    },
+    "canvas_container": {
+      "id": "57492bbcc4d1fb825e4d0b34ae2f589a8572c4d65bdf23bf3098845a07620d00",
+      "image": "sha256:388925575ad7caef80474835e72bbdbe4a61440ed402396b03adf7105ccf98f8",
+      "pid": 235788,
+      "restart_count": 0
+    },
+    "agent_current": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/releases/20261023-r1"
+  },
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-20261027-r9",
+  "sessions_reset_by_restart": true,
+  "active_jobs_interrupted": false,
+  "model_calls_by_deployment": 0,
+  "browser_checks": []
+}

@@ -1,0 +1,102 @@
+{
+  "scope": "仅192.168.10.52上的工作台与画布独立副本",
+  "status": "已完成：工作台r4与画布r3已上线并通过本轮复查",
+  "findings": [
+    {
+      "id": "source-reimport",
+      "summary": "重新导入只带所选章节，可能丢失其余原稿"
+    },
+    {
+      "id": "review-stale-settings",
+      "summary": "修改审稿设置后已有评分质检仍被当作有效"
+    },
+    {
+      "id": "same-generated-text",
+      "summary": "重新生成与旧稿相同的文字未解除旧稿失效状态"
+    },
+    {
+      "id": "workspace-tabs",
+      "summary": "多标签保存可能覆盖其他项目或旧编辑弹窗覆盖新内容"
+    },
+    {
+      "id": "canvas-project-kind",
+      "summary": "小说新建弹窗改选画布仍进入小说流程"
+    },
+    {
+      "id": "canvas-binding",
+      "summary": "不同工作台画布项目打开同一最近画布"
+    },
+    {
+      "id": "canvas-binding-integrity",
+      "summary": "错误关联和首次保存失败需要校验与恢复"
+    },
+    {
+      "id": "backend-output-encoding",
+      "summary": "异常Unicode正文可能导致任务轮询无法返回"
+    },
+    {
+      "id": "backend-thread-failure",
+      "summary": "线程启动失败可能留下永久排队占用"
+    }
+  ],
+  "real_model_validation": {
+    "kind": "独立剧本评分",
+    "score": 7.6,
+    "project_id": "mvkehcor-tukf58qh9qi",
+    "artifact": "artifacts/recheck-score.json",
+    "deployment_during_call": "20261023-r2",
+    "new_model_calls_after_r3": 0
+  },
+  "formal_rule_check": "formal-rules-recheck-20261023.json",
+  "browser_checks": [
+    "仅选择第1章后重新导入弹窗仍包含全部3章，确认后刷新保留3章及正文",
+    "r3重启后重新以独立访问码登录并完成原算法拆章",
+    "评分设置原样保存报告仍为已生成，修改时长后显示待更新且继续质检按钮禁用，刷新保留正文与失效标记",
+    "小说卡进入新建后改选画布，进入真实画布项目详情而非小说流程",
+    "两个标签同时保留创建弹窗，先后创建画布甲乙，刷新后两项目均保留",
+    "两个资产编辑弹窗并发操作，旧弹窗拒绝覆盖新说明，输入仍保留",
+    "备忘输入期间另一标签改名，失焦拒写，显示内联冲突提示并保留输入，主动载入最新后显示新名称",
+    "r4独立访问码登录成功，既有评分正文及待更新标记保留，继续质检按钮禁用",
+    "r4两个资产编辑弹窗发生冲突时拒写，弹窗内显示持续错误并保留输入",
+    "项目甲乙分别进入不同canvas_id，重复打开甲保持原ID",
+    "原画布刷新后仍显示两个节点与原生成台灯图片",
+    "主站与项目画布浏览器console未见error"
+  ],
+  "limitations": [
+    "未重复完整真实七阶段调用；历史质检revise不能当作稿件通过",
+    "工作台稿件仍按浏览器存储，未实现跨设备同步",
+    "多标签合并和编辑基线保护不等于跨进程严格事务锁"
+  ],
+  "ui_followup": {
+    "finding": "原生dialog遮住外部Toast，错误原因不可见",
+    "resolution": "弹窗内增加持续的role=alert保存错误",
+    "status": "r4已发布，浏览器验证可见"
+  },
+  "tests": {
+    "frontend": 31,
+    "backend": 29,
+    "canvas": 14,
+    "failed": 0
+  },
+  "canvas_bindings": {
+    "mvkf82ue-djdf1ut5xmu": "29ceb99698d44610bd1ef222c2a7fec7",
+    "mvkf8883-0uywgzqfmkjs": "aa8c79ff8b674237962f5aa46fc65654"
+  },
+  "published_receipts": [
+    "deployment-r3-receipt.json",
+    "deployment-r4-receipt.json",
+    "canvas-r3-receipt.json"
+  ],
+  "original_canvas_preservation": {
+    "nodes": 2,
+    "nodes_connections_viewport_unchanged": true,
+    "only_changed_field_after_browser_reload": "updated_at",
+    "generated_image_sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293"
+  },
+  "screenshots": [
+    "artifacts/workbench-r4-rechecked.png",
+    "artifacts/recheck-r4-dialog-conflict.png",
+    "artifacts/recheck-r4-score-stale.png",
+    "artifacts/canvas-r3-rechecked.png"
+  ]
+}

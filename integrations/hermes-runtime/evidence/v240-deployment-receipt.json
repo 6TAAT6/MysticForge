@@ -1,0 +1,84 @@
+{
+  "published_at": "2026-10-29T03:19:36.591499+00:00",
+  "host": "192.168.10.52",
+  "release": "20261029-v240-r1",
+  "previous_release": "20261023-r1",
+  "current": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/releases/20261029-v240-r1",
+  "source": {
+    "formal_host": "192.168.10.36",
+    "formal_release": "/home/admin1/services/jubao-hermes/releases/20261029-chat-ui-v240-formal",
+    "formal_current_at_fetch": "releases/20261029-chat-ui-v240-formal",
+    "formal_services_started": "2026-10-29T00:25:10Z",
+    "drama_studio_version": "2.4.0",
+    "bytecode_fingerprint": "git:refs/heads/codex/script-agent-desktop:eb7e8620324b32424c06218f6a28094df2e921f8",
+    "formal_manifest_sha256": "0f1ff2379c2ec57c5f0a6f7c22ba2d2fd507a5cb0ce6e244a8b580f2d94682e7",
+    "formal_file_count_excluding_caches": 15680,
+    "copied_file_count": 5221,
+    "selection": "保留旧版副本已有的顶层目录（apps 仅 drama-studio 与 shared）；不复制新增根目录文件、桌面端、官网、贡献者、评测、测试夹具与缓存；构建产物 dist 由副本源码重新构建。",
+    "merge_base": "正式 20261021-v2.1.0-r6（.local/hermes-runtime/source-original.tar.gz）",
+    "formal_read_only": true
+  },
+  "files_checked": 5220,
+  "main_asset": "index-Bp8KJZiD.js",
+  "idle_before": {
+    "checked_at": "2026-10-29T03:19:27.480988+00:00",
+    "workers": [
+      {
+        "container": "751e2448a264",
+        "running": 0,
+        "sessions": 0
+      },
+      {
+        "container": "21ebb6677cc1",
+        "running": 0,
+        "sessions": 0
+      },
+      {
+        "container": "e0728414817d",
+        "running": 0,
+        "sessions": 0
+      },
+      {
+        "container": "e166feff18fb",
+        "running": 0,
+        "sessions": 0
+      },
+      {
+        "container": "6853712398c8",
+        "running": 0,
+        "sessions": 0
+      }
+    ],
+    "running": 0,
+    "unknown": 0,
+    "browser_connections": 0
+  },
+  "workers_stopped": 0,
+  "backup": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/rollbacks/before-v240-20261029T031927Z.tar.gz",
+  "health_before": {
+    "index": 200,
+    "main_asset": "index-",
+    "csp_frame_ancestors": "http://192.168.10.52:18076",
+    "x_frame_options": null,
+    "bootstrap": {
+      "status": 200,
+      "profile_persisted": true,
+      "role": "employee"
+    }
+  },
+  "health_after": {
+    "index": 200,
+    "main_asset": "index-Bp8KJZiD.js",
+    "csp_frame_ancestors": "http://192.168.10.52:18076",
+    "x_frame_options": null,
+    "bootstrap": {
+      "status": 200,
+      "profile_persisted": true,
+      "role": "employee"
+    },
+    "maintenance": "inactive"
+  },
+  "server_json_unchanged": true,
+  "model_calls_by_deployment": 0,
+  "formal_agent_modified": false
+}

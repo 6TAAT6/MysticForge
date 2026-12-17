@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "timestamp": "2026-10-23T06:09:34.415499+00:00",
+  "results": [
+    {
+      "name": "sample.doc",
+      "text": "第一章 测试文稿\n角色甲：完整中文正文。\n第二章 完结。",
+      "warnings": [],
+      "source_sha256": "eaf1d13e67b1e171da66f1b1a7b7f50dc78df86393418336d082b10107a59d75"
+    },
+    {
+      "name": "scan.pdf",
+      "text": "第一章 测试文稿\n這是掃描頁面的中文正文。\n最后一句， 完整结束。",
+      "warnings": [
+        "PDF 由页面布局抽取文字，请核对多栏、表格和段落顺序。",
+        "第 1 页使用本地 OCR，请核对识别文字。"
+      ],
+      "source_sha256": "09e08f4c3e9b182a7de07873106cd747566322063de7976ac6e5e89ffa3119e2"
+    },
+    {
+      "name": "sample.xls",
+      "text": "【第一集】\n角色甲\t\t中文完整台词\n\n【第二集】\n结尾",
+      "warnings": [
+        "表格已按工作表和行转为文本，公式使用文件内保存的结果。"
+      ],
+      "source_sha256": "3896ebb9c486664bb658ce87823cbb490afadac0f1e2f4ee59c91c86c5c65bcc"
+    }
+  ],
+  "parser_sha256": "dd4fa1f4614d3d642c73b113bd7e3fd11795e9962eba4708269d98f50a1061ce",
+  "model_called": false
+}

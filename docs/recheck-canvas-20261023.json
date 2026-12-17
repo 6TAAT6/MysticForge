@@ -1,0 +1,138 @@
+{
+  "checked_at": "2026-10-23T11:21:06.015331+08:00",
+  "runtime": {
+    "status": "running",
+    "health": "healthy",
+    "http_status": 200,
+    "image": "tiangong-canvas-runtime:20261023-r2-pillow13",
+    "independent_bind_mounts": 7,
+    "network": "tiangong-canvas-candidate-net",
+    "port": [
+      {
+        "HostIp": "192.168.10.52",
+        "HostPort": "18081"
+      }
+    ]
+  },
+  "accounts": {
+    "count": 2,
+    "roles": [
+      "super_admin",
+      "member"
+    ],
+    "all_enabled": true,
+    "bootstrap_passwords_verified_without_login": true,
+    "unauthenticated_canvases_status": 401,
+    "no_formal_user_id_overlap": true
+  },
+  "providers": [
+    {
+      "id": "runninghub",
+      "enabled": true,
+      "image_models": [],
+      "chat_models": [],
+      "credential_present": false
+    },
+    {
+      "id": "volcengine",
+      "enabled": true,
+      "image_models": [],
+      "chat_models": [],
+      "credential_present": false
+    },
+    {
+      "id": "custom-api-9",
+      "enabled": true,
+      "image_models": [
+        "gpt-image-2.5-sunburst",
+        "gpt-image-2"
+      ],
+      "chat_models": [],
+      "credential_present": true
+    },
+    {
+      "id": "custom-api-6",
+      "enabled": true,
+      "image_models": [],
+      "chat_models": [
+        "gpt-5.6-sol",
+        "gpt-6-astra",
+        "gpt-6.1-sol"
+      ],
+      "credential_present": true
+    },
+    {
+      "id": "gemini-direct",
+      "enabled": true,
+      "image_models": [
+        "gemini-3.1-flash-image"
+      ],
+      "chat_models": [],
+      "credential_present": true
+    },
+    {
+      "id": "custom-api",
+      "enabled": true,
+      "image_models": [
+        "midjourney"
+      ],
+      "chat_models": [],
+      "credential_present": true
+    }
+  ],
+  "protected_auth_and_models_unchanged": true,
+  "canvas_records": [
+    {
+      "id": "9880afc51eb9422aa38fcdfaaf58512f",
+      "node_count": 2,
+      "connection_count": 0,
+      "sha256": "db2cd13b87663cdb22fb87d89548d0f7265a466eb401d06543c50e0865716117"
+    }
+  ],
+  "generated_image": {
+    "format": "PNG",
+    "size": [
+      1254,
+      1254
+    ],
+    "bytes": 1104425,
+    "sha256": "12b53e8c734ae4dcbeda89bbb18ddabf3ca8f9a5d33b602af160b819b0df9293"
+  },
+  "release": "/home/admin/services/tiangong-workbench/releases/20261023-r2",
+  "published_js": {
+    "assets/index-BkGNbtQ-.js": "ad508dd6d3f2df94add64332dc0173709b316142635d7c246d0d6c2b50ef24c0",
+    "assets/Workflow-Cy3fW99b.js": "4cc02b64f5bdba1ec758a9b6806064c22452a8e0f89540e62ba476d9c17ae3c4"
+  },
+  "formal_canvas": {
+    "files_checked": 109,
+    "mismatches": [],
+    "service": "active"
+  },
+  "published_js_matches_local_dist": true,
+  "model_called": false,
+  "services_modified_or_restarted": false,
+  "findings": [
+    {
+      "severity": "P1",
+      "status": "resolved_deployed",
+      "summary": "不同工作台画布项目未绑定canvas_id，均跳到账号最近画布",
+      "source": [
+        "src/main.tsx:58",
+        "src/main.tsx:89",
+        "integrations/canvas/runtime/runtime_entry.py:73"
+      ],
+      "fix_status": "18081画布r3已上线；14项无网络真实应用测试通过，主流程浏览器已验证甲乙独立与重复打开稳定，原两节点和图片保留。"
+    }
+  ],
+  "fix_validation": {
+    "runtime_tests": 14,
+    "frontend_link_tests": 2,
+    "typescript": "passed",
+    "bridge_javascript_syntax": "passed",
+    "runtime_test_network": "none",
+    "existing_state_mounted_in_tests": false,
+    "independent_review": "两个P2缺陷已修复并增加3项回归，独立复核未发现新增阻断项",
+    "candidate_image_id": "sha256:2028d46f8d81064ca693bcbae99abc7bf83bbbaaf67072b694c9bf7c1c293cf0"
+  },
+  "fix_receipt": "docs/canvas-r3-receipt.json"
+}

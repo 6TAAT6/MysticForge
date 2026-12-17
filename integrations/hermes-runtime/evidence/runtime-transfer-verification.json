@@ -1,0 +1,198 @@
+{
+  "source_file_count": 11974,
+  "differences": [
+    {
+      "path": "excel-20261013-r1/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/__pycache__/typing.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/logging/__pycache__/__init__.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/bin/python",
+      "type": "symlink",
+      "before": "/home/admin1/services/jubao-hermes/runtime/excel-20261013-r1/tools/python-3.14.7+20260901-linux-x64/bin/python3.14",
+      "after": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/runtime/excel-20261013-r1/tools/python-3.14.7+20260901-linux-x64/bin/python3.14"
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/dotenv/__pycache__/__init__.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/dotenv/__pycache__/main.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/dotenv/__pycache__/parser.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/dotenv/__pycache__/variables.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/__init__.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/anchor.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/comments.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/compat.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/composer.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/constructor.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/cyaml.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/docinfo.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/dumper.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/emitter.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/error.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/events.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/loader.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/main.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/nodes.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/parser.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/reader.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/representer.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/resolver.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/scalarbool.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/scalarfloat.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/scalarint.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/scalarstring.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/scanner.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/serializer.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/tag.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/timestamp.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/tokens.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/lib/python3.14/site-packages/ruamel/yaml/__pycache__/util.cpython-314.pyc",
+      "type": "content",
+      "after_sha256": null
+    },
+    {
+      "path": "excel-20261013-r1/venv/pyvenv.cfg",
+      "type": "content",
+      "after_sha256": "0aaea8cc857cb1a29c1d01ed438a809106cc29c6fbbbcfe12f097cfb132ee1af"
+    },
+    {
+      "path": "bin/pdftotext",
+      "type": "content",
+      "after_sha256": "f3b6cbd6d949434b27d2a74727c78709afaf3f871af9ea77bf72390a850176aa"
+    }
+  ],
+  "only_expected_path_relocations": false,
+  "model_calls": 0
+}

@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <script src="/static/js/diagnostics.js?v=2026.10.01.1789266326"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>GPT 对话</title>
+    <script>
+        (function(){
+            const root = document.documentElement;
+            root.classList.add('studio-theme-dark', 'theme-dark');
+            function hideAgentHistory(){
+                const history = document.getElementById('historyPopover');
+                if(!history) return;
+                history.hidden = true;
+                history.setAttribute('aria-hidden', 'true');
+                history.classList.remove('open');
+            }
+            window.isCanvasAgentEmbed = () => root.classList.contains('agent-embed') || root.dataset.agentEmbed === 'true';
+            window.activateCanvasAgentEmbed = () => {
+                root.classList.add('agent-embed');
+                root.dataset.agentEmbed = 'true';
+                if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideAgentHistory, {once:true});
+                else hideAgentHistory();
+                requestAnimationFrame(() => window.syncAgentEmbedViewport?.());
+            };
+            const requestedAgentEmbed = new URLSearchParams(window.location.search).get('embed') === 'agent'
+                || window.location.hash === '#agent';
+            if(requestedAgentEmbed) window.activateCanvasAgentEmbed();
+            window.addEventListener('message', event => {
+                if(event.origin !== window.location.origin || event.data?.type !== 'canvas-agent-embed') return;
+                window.activateCanvasAgentEmbed();
+            });
+            try {
+                localStorage.setItem('studio_theme', 'dark');
+                localStorage.setItem('canvas_theme', 'dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/tailwindcss-cdn.js?v=2026.10.01.1784190809"></script>
+    <script src="/static/vendor/js/lucide.js?v=2026.10.01.1784190809"></script>
+    <script src="/static/js/theme.js?v=2026.10.01.1784725703"></script>
+    <script src="/static/js/i18n.js?v=2026.10.01.1784691792"></script>
+    <link rel="stylesheet" href="/static/css/theme.css?v=2026.10.01.1785134042">
+    <style>
+        @import url('/static/vendor/css/fonts.css?v=2026.10.01.1784190809');
+        :root {
+            --ease:cubic-bezier(.4,0,.2,1);
+            --chat-bg:#F2F2F2;
+            --chat-panel:#F2F2F2;
+            --chat-panel-2:#F2F2F2;
+            --chat-soft:#F2F2F2;
+            --chat-line:#F2F2F2;
+            --chat-line-2:#F2F2F2;
+            --chat-text:#151626;
+            --chat-muted:#56738C;
+            --chat-faint:#8FADBF;
+            --chat-strong:#464759;
+            --chat-strong-text:#F2F2F2;
+            --chat-strong-hover:#464759;
+            --chat-active-bg:#F2F2F2;
+            --chat-active-text:#151626;
+            --chat-active-border:#F2F2F2;
+            --chat-user-bg:#56738C;
+            --chat-user-text:#F2F2F2;
+            --chat-shadow:rgba(21, 22, 38, 0.08);
+            --chat-width:1120px;
+        }
+        html.studio-theme-dark,
+        body.studio-theme-dark,
+        html.theme-dark,
+        body.theme-dark {
+            --chat-bg:#151626;
+            --chat-panel:#151626;
+            --chat-panel-2:#151626;
+            --chat-soft:#151626;
+            --chat-line:#464759;
+            --chat-line-2:#464759;
+            --chat-text:#F2F2F2;
+            --chat-muted:#8FADBF;
+            --chat-faint:#56738C;
+            --chat-strong:#F2F2F2;
+            --chat-strong-text:#151626;
+            --chat-strong-hover:#F2F2F2;
+            --chat-active-bg:#151626;
+            --chat-active-text:#F2F2F2;
+            --chat-active-border:#464759;
+            --chat-user-bg:#464759;
+            --chat-user-text:#F2F2F2;
+            --chat-shadow:rgba(21, 22, 38, 0.28);
+        }
+        * { box-sizing:border-box; }
+        html { width:100%; height:100%; overflow:hidden !important; }
+        body { margin:0; height:100vh; overflow:hidden; background:var(--chat-bg); color:var(--chat-text); font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+        html.studio-ui-scaled body:not(.studio-scale-host) {
+            width:calc(100vw / var(--studio-ui-scale, 1)) !important;
+        }
+        button,input,select,textarea { font:inherit; }
+        button { border:0; cursor:pointer; }
+        .chat-shell { height:calc(100vh / var(--studio-ui-scale, 1)); min-width:0; display:block; background:var(--chat-bg); }
+        .chat-rail { position:absolute; top:52px; right:0; width:min(360px,calc(100vw - 36px)); max-height:min(520px,calc(100vh - 92px)); display:none; flex-direction:column; gap:10px; padding:12px; background:rgba(242, 242, 242, 0.97); border:1px solid var(--chat-line); border-radius:16px; color:var(--chat-text); overflow:hidden; box-shadow:0 22px 54px rgba(21, 22, 38, 0.16); backdrop-filter:blur(18px); z-index:70; }
+        .chat-rail.open { display:flex; animation:popIn .16s var(--ease); }
+        .rail-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 4px; }
+        .rail-kicker { display:none; }
+        .rail-title { color:var(--chat-text); font-size:13px; line-height:1.15; font-weight:950; letter-spacing:0; }
+        .rail-title-agent { display:none; }
+        .rail-close { display:none; width:32px; height:32px; border-radius:10px; align-items:center; justify-content:center; background:transparent; color:var(--chat-muted); border:1px solid transparent; }
+        .rail-close:hover { background:var(--chat-soft); color:var(--chat-text); border-color:var(--chat-line); }
+        .rail-new { display:none; }
+        .rail-new i,.rail-new svg { width:16px; height:16px; }
+        .thread-list { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:7px; padding:2px 2px 10px; scrollbar-width:thin; scrollbar-color:rgba(143, 173, 191, 0.18) transparent; }
+        .messages { scrollbar-width:none; scrollbar-color:transparent transparent; -ms-overflow-style:none; }
+        .thread-list:hover,
+        .ref-strip:hover { scrollbar-color:rgba(143, 173, 191, 0.34) transparent; }
+        .thread-list::-webkit-scrollbar,.messages::-webkit-scrollbar,.ref-strip::-webkit-scrollbar { width:4px; height:4px; }
+        .messages::-webkit-scrollbar { width:0; height:0; display:none; }
+        .thread-list::-webkit-scrollbar-track,.messages::-webkit-scrollbar-track,.ref-strip::-webkit-scrollbar-track { background:transparent; }
+        .thread-list::-webkit-scrollbar-thumb,.messages::-webkit-scrollbar-thumb,.ref-strip::-webkit-scrollbar-thumb { background:rgba(143, 173, 191, 0.16); border-radius:999px; }
+        .thread-list:hover::-webkit-scrollbar-thumb,.ref-strip:hover::-webkit-scrollbar-thumb { background:rgba(143, 173, 191, 0.34); }
+        .thread-row { position:relative; min-width:0; }
+        .thread-item { width:100%; min-height:58px; min-width:0; border:1px solid transparent; background:transparent; color:var(--chat-text); border-radius:12px; padding:11px 58px 11px 12px; text-align:left; transition:background .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease); }
+        .thread-item:hover { background:var(--chat-soft); border-color:var(--chat-line); }
+        .thread-item.active { background:var(--chat-active-bg); color:var(--chat-active-text); border-color:var(--chat-active-border); box-shadow:0 8px 18px rgba(21, 22, 38, 0.06); }
+        .thread-action { position:absolute; top:7px; width:22px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center; color:var(--chat-faint); background:transparent; opacity:0; transition:opacity .16s var(--ease), background .16s var(--ease), color .16s var(--ease); }
+        .thread-rename { right:31px; }
+        .thread-delete { right:7px; }
+        .thread-row:hover .thread-action,
+        .thread-row:focus-within .thread-action { opacity:1; }
+        .thread-action:hover { background:rgba(86, 115, 140, 0.13); color:var(--chat-text); }
+        .thread-item.active ~ .thread-action { color:var(--chat-active-text); opacity:.58; }
+        .thread-item.active ~ .thread-action:hover { background:rgba(86, 115, 140, 0.14); color:var(--chat-active-text); opacity:1; }
+        .thread-rename-input { position:absolute; inset:5px 7px; z-index:2; width:calc(100% - 14px); border:1px solid var(--chat-line-2); border-radius:8px; padding:0 10px; outline:none; background:var(--chat-panel); color:var(--chat-text); font-size:12px; font-weight:700; }
+        .thread-rename-input:focus { border-color:var(--chat-muted); box-shadow:0 0 0 2px rgba(143, 173, 191, 0.12); }
+        .thread-row.renaming .thread-item,
+        .thread-row.renaming .thread-action { visibility:hidden; }
+        .chat-main { width:100%; height:100%; min-width:0; min-height:0; position:relative; display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:hidden; }
+        .topbar { min-height:74px; padding:0 30px; border-bottom:0; background:rgba(242, 242, 242, 0.72); backdrop-filter:blur(18px); z-index:5; }
+        .topbar-inner { height:100%; max-width:var(--chat-width); margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+        .title-block { min-width:0; display:flex; flex-direction:column; gap:6px; }
+        .title-block h1 { margin:0; color:var(--chat-text); font-size:18px; line-height:1.2; font-weight:950; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .title-block p { margin:0; width:max-content; max-width:100%; height:24px; padding:0 9px; border-radius:999px; display:inline-flex; align-items:center; background:var(--chat-panel); border:1px solid var(--chat-line); color:var(--chat-muted); font-size:10px; line-height:1; font-weight:850; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .top-actions { display:flex; align-items:center; gap:8px; position:relative; }
+        .action-btn { height:38px; min-width:38px; padding:0 12px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:7px; background:var(--chat-panel); border:1px solid var(--chat-line); color:var(--chat-muted); font-size:11px; font-weight:850; transition:background .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease); }
+        .action-btn:hover { background:var(--chat-soft); color:var(--chat-text); border-color:var(--chat-line-2); }
+        .action-btn i,.action-btn svg { width:16px; height:16px; }
+        .history-toggle { display:flex; }
+        .system-prompt-popover { position:absolute; top:52px; right:0; width:min(430px,calc(100vw - 36px)); display:none; flex-direction:column; gap:10px; padding:12px; background:rgba(242, 242, 242, 0.97); border:1px solid var(--chat-line); border-radius:16px; color:var(--chat-text); box-shadow:0 22px 54px rgba(21, 22, 38, 0.16); backdrop-filter:blur(18px); z-index:72; }
+        .system-prompt-popover.open { display:flex; animation:popIn .16s var(--ease); }
+        .system-prompt-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 0; }
+        .system-prompt-head .rail-close { display:flex; }
+        .system-prompt-title { font-size:13px; font-weight:950; color:var(--chat-text); }
+        .system-prompt-textarea { width:100%; min-height:150px; max-height:38vh; resize:vertical; border:1px solid var(--chat-line); border-radius:12px; background:var(--chat-panel); color:var(--chat-text); padding:11px 12px; font-size:13px; line-height:1.65; outline:none; }
+        .system-prompt-textarea:focus { border-color:var(--chat-line-2); }
+        .system-prompt-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+        .system-prompt-actions button { height:32px; padding:0 12px; border-radius:10px; font-size:11px; font-weight:850; border:1px solid var(--chat-line); background:var(--chat-panel); color:var(--chat-muted); }
+        .system-prompt-actions button:hover { background:var(--chat-soft); color:var(--chat-text); border-color:var(--chat-line-2); }
+        .system-prompt-actions .primary { background:var(--chat-strong); color:var(--chat-strong-text); border-color:var(--chat-strong); }
+        .system-prompt-actions .primary:hover { background:var(--chat-strong); color:var(--chat-strong-text); opacity:.92; }
+        .messages { width:min(var(--chat-width),calc(100% - 60px)); min-height:0; margin:0 auto; overflow-y:auto; overflow-x:hidden; padding:24px 0 18px; display:flex; flex-direction:column; align-items:center; gap:16px; scroll-behavior:smooth; scrollbar-gutter:stable; }
+        .empty-state { margin:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--chat-faint); text-align:center; }
+        .empty-state i,.empty-state svg { width:54px; height:54px; stroke-width:1.2; }
+        .empty-state-text { font-size:11px; line-height:1; font-weight:950; letter-spacing:.22em; text-transform:uppercase; }
+        .bubble-row { width:100%; display:flex; gap:10px; align-items:flex-end; justify-content:flex-start; }
+        .bubble-row.user { justify-content:flex-end; }
+        .bubble { max-width:min(860px,78%); overflow:visible; border-radius:18px; padding:14px 16px; font-size:14px; line-height:1.72; white-space:pre-wrap; word-break:break-word; box-shadow:0 1px 0 rgba(21, 22, 38, 0.03); }
+        .bubble.user { background:var(--chat-user-bg); color:var(--chat-user-text); border-bottom-right-radius:6px; }
+        .bubble.assistant { background:var(--chat-panel); color:var(--chat-text); border:1px solid var(--chat-line); border-bottom-left-radius:6px; }
+        .bubble.image-bubble { width:max-content; max-width:min(600px,78%); padding:10px; }
+        .bubble.image-bubble .bubble-text { max-width:min(560px,100%); margin:0 2px 8px; color:var(--chat-muted); font-size:12px; line-height:1.55; white-space:pre-wrap; }
+        .bubble.image-bubble .bubble-text:empty { display:none; }
+        .bubble.assistant.streaming::after { content:""; display:inline-block; width:7px; height:1.2em; margin-left:3px; border-radius:999px; background:var(--chat-text); vertical-align:-.2em; animation:cursorBlink .9s steps(2,end) infinite; }
+        .bubble-document-actions { display:flex; justify-content:flex-end; margin-top:10px; padding-top:8px; border-top:1px solid var(--chat-line); }
+        .document-download-btn { width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:1px solid transparent; color:var(--chat-muted); text-decoration:none; transition:background .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease); }
+        .document-download-btn:hover { background:var(--chat-soft); color:var(--chat-text); border-color:var(--chat-line); }
+        .document-download-btn:focus-visible { outline:2px solid var(--chat-strong); outline-offset:2px; }
+        .document-download-btn i,.document-download-btn svg { width:15px; height:15px; }
+        .generated-grid { display:grid; gap:8px; }
+        .generated-grid.count-1 { width:max-content; max-width:100%; }
+        .generated-grid.count-2,
+        .generated-grid.count-3,
+        .generated-grid.count-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .generated-item { position:relative; min-width:0; }
+        .bubble img.generated { display:block; width:auto; max-width:min(560px,100%); max-height:min(42vh,420px); height:auto; object-fit:contain; border-radius:14px; margin-top:0; border:1px solid var(--chat-line); cursor:zoom-in; }
+        .generated-grid.count-2 img.generated,
+        .generated-grid.count-3 img.generated,
+        .generated-grid.count-4 img.generated { width:100%; max-width:280px; }
+        .generated-image-download { position:absolute; top:8px; right:8px; width:34px; height:34px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:rgba(21, 22, 38, 0.78); border:1px solid rgba(242, 242, 242, 0.2); color:#F2F2F2; text-decoration:none; box-shadow:0 5px 14px rgba(21, 22, 38, 0.22); backdrop-filter:blur(8px); transition:background .16s var(--ease), transform .16s var(--ease); }
+        .generated-image-download:hover { background:rgba(21, 22, 38, 0.94); transform:translateY(-1px); }
+        .generated-image-download:focus-visible { outline:2px solid #F2F2F2; outline-offset:2px; }
+        .generated-image-download i,.generated-image-download svg { width:16px; height:16px; }
+        .thumbs { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+        .thumb { width:58px; height:58px; border-radius:12px; object-fit:cover; border:1px solid rgba(242, 242, 242, 0.28); }
+        .thumb.file-thumb { width:auto; max-width:210px; padding:0 10px; display:flex; align-items:center; gap:7px; background:rgba(143, 173, 191, 0.12); color:currentColor; font-size:11px; font-weight:850; }
+        .thumb.file-thumb i,.thumb.file-thumb svg { width:15px; height:15px; flex:0 0 auto; color:var(--chat-muted); }
+        .thumb-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .assistant .thumb { border-color:var(--chat-line); }
+        .composer-wrap { min-height:0; padding:10px 30px 18px; background:linear-gradient(to top,var(--chat-bg) 82%,rgba(242, 242, 242, 0)); border-top:0; z-index:6; }
+        .composer { width:min(var(--chat-width),calc(100% - 60px)); margin:0 auto; min-height:0; max-height:min(34vh,310px); background:rgba(242, 242, 242, 0.94); border:1px solid var(--chat-line); border-radius:18px; box-shadow:0 14px 36px var(--chat-shadow); padding:8px; display:flex; flex-direction:column; gap:8px; backdrop-filter:blur(14px); overflow:hidden; }
+        .mode-switch { display:none; }
+        .mode-switch button { height:30px; min-width:72px; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:5px; color:var(--chat-muted); background:transparent; font-size:11px; font-weight:800; transition:background .16s var(--ease), color .16s var(--ease), box-shadow .16s var(--ease); }
+        .mode-switch button.active { background:var(--chat-panel); color:var(--chat-text); box-shadow:0 1px 3px rgba(21, 22, 38, 0.08); }
+        .model-picker { position:relative; z-index:24; width:200px; min-width:190px; max-width:220px; flex:0 0 200px; }
+        .model-picker.open { z-index:80; }
+        .model-picker-button { width:100%; height:36px; border-radius:12px; border:1px solid var(--chat-line-2); background:rgba(242, 242, 242, 0.86); color:var(--chat-text); display:grid; grid-template-columns:18px minmax(0,1fr) 16px; align-items:center; gap:8px; padding:0 10px; box-shadow:0 7px 18px rgba(21, 22, 38, 0.08), inset 0 1px 0 rgba(242, 242, 242, 0.55); transition:background .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease), transform .16s var(--ease); }
+        .model-picker-button:hover { background:var(--chat-panel); border-color:var(--chat-strong); box-shadow:0 10px 24px rgba(21, 22, 38, 0.12), inset 0 1px 0 rgba(242, 242, 242, 0.62); transform:translateY(-1px); }
+        .model-picker-button i,.model-picker-button svg { width:15px; height:15px; color:var(--chat-muted); }
+        .model-picker-labels { min-width:0; display:flex; align-items:center; gap:6px; overflow:hidden; }
+        .model-picker-provider { flex:0 0 auto; max-width:34%; color:var(--chat-muted); font-size:10px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .model-picker-model { min-width:0; color:var(--chat-text); font-size:11px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .model-picker-dot { width:3px; height:3px; border-radius:50%; background:var(--chat-faint); flex:0 0 auto; opacity:.72; }
+        .model-picker-popover { position:fixed; left:var(--model-picker-left,20px) !important; top:var(--model-picker-top,120px) !important; bottom:auto; width:var(--model-picker-width,min(390px,calc(100vw - 40px))); max-height:var(--model-picker-max-height,min(390px,68vh)); display:none; grid-template-rows:auto minmax(0,1fr); overflow:hidden; color:#E9E9E9; border:1px solid #444444; border-radius:12px; background:#202020; box-shadow:0 18px 48px rgba(0, 0, 0, 0.42); z-index:9999; }
+        .model-picker.open .model-picker-popover,
+        .model-picker-popover.open { display:grid; animation:popIn .16s var(--ease); }
+        .model-picker-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px 9px; border-bottom:1px solid #3F3F3F; }
+        .model-picker-title { color:#E9E9E9; font-size:12px; font-weight:650; }
+        .model-picker-scope { display:flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--chat-line-2); border-radius:12px; background:var(--chat-panel); box-shadow:0 6px 16px rgba(21, 22, 38, 0.08), inset 0 1px 0 rgba(242, 242, 242, 0.48); }
+        .model-picker-scope button { height:30px; min-width:58px; border-radius:10px; background:transparent; color:var(--chat-muted); font-size:11px; font-weight:950; }
+        .model-picker-scope button.active { background:var(--chat-strong); color:var(--chat-strong-text); box-shadow:0 7px 16px rgba(21, 22, 38, 0.14); }
+        .model-picker-body { min-height:0; display:block; overflow:hidden; }
+        #modelProviderList { display:none; }
+        #modelList { height:100%; scrollbar-width:thin; scrollbar-color:#686868 transparent; }
+        #modelList::-webkit-scrollbar { width:5px; }
+        #modelList::-webkit-scrollbar-track { background:transparent; }
+        #modelList::-webkit-scrollbar-thumb { background:#686868; border-radius:999px; }
+        .model-picker-list { min-height:0; overflow:auto; padding:7px; display:block; }
+        .model-picker-group + .model-picker-group { margin-top:8px; padding-top:8px; border-top:1px solid #3F3F3F; }
+        .model-picker-group-title { padding:3px 8px 6px; color:#989898; font-size:10px; line-height:1.2; font-weight:650; }
+        .model-picker-option { width:100%; min-height:58px; padding:7px 8px; display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:9px; color:#D8D8D8; background:transparent; border:1px solid transparent; border-radius:9px; text-align:left; }
+        .model-picker-option + .model-picker-option { margin-top:2px; }
+        .model-picker-option:hover { color:#F2F2F2; background:#2B2B2B; border-color:#3F3F3F; }
+        .model-picker-option.active { color:#F2F2F2; background:#353535; border-color:#595959; }
+        .model-picker-option-icon { width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:#D8D8D8; background:#303030; border-radius:8px; }
+        .model-picker-option:hover .model-picker-option-icon { background:#383838; }
+        .model-picker-option.active .model-picker-option-icon { color:#F2F2F2; background:#444444; }
+        .model-picker-option-icon i,
+        .model-picker-option-icon svg { width:16px; height:16px; }
+        .model-picker-option-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
+        .model-picker-option-copy strong { min-width:0; overflow:hidden; color:inherit; font-size:12px; line-height:1.35; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+        .model-picker-option-copy small { min-width:0; overflow:hidden; color:#989898; font-size:10px; line-height:1.3; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+        .model-picker-option-badge { max-width:88px; padding:3px 7px; overflow:hidden; color:#989898; background:#303030; border:1px solid #3F3F3F; border-radius:999px; font-size:9px; line-height:1.2; text-overflow:ellipsis; white-space:nowrap; }
+        .model-picker-option.active .model-picker-option-badge { color:#D8D8D8; background:#444444; border-color:#595959; }
+        .model-picker-empty { padding:32px 18px; color:#989898; font-size:11px; font-weight:500; text-align:center; }
+        .image-controls { width:auto; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
+        .image-controls.hidden { display:none; }
+        .resolution-picker { position:relative; z-index:24; width:238px; min-width:210px; max-width:270px; flex:0 0 238px; }
+        .resolution-picker.auto-mode { width:104px; min-width:104px; max-width:104px; flex-basis:104px; }
+        .resolution-picker.auto-mode .resolution-picker-button { grid-template-columns:18px minmax(0,1fr) 16px; gap:6px; padding:0 9px; }
+        .resolution-picker.auto-mode .resolution-picker-type,
+        .resolution-picker.auto-mode .resolution-picker-dot { display:none; }
+        .resolution-picker.auto-mode .resolution-picker-value { min-width:max-content; overflow:visible; text-overflow:clip; }
+        .resolution-picker.custom-mode { width:190px; min-width:180px; max-width:210px; flex-basis:190px; }
+        .resolution-picker.open { z-index:80; }
+        .resolution-picker-button { width:100%; height:36px; border-radius:12px; border:1px solid var(--chat-line); background:var(--chat-panel); color:var(--chat-text); display:grid; grid-template-columns:18px minmax(0,1fr) 16px; align-items:center; gap:8px; padding:0 10px; box-shadow:none; transition:background .16s var(--ease), border-color .16s var(--ease); }
+        .resolution-picker-button:hover { background:var(--chat-soft); border-color:var(--chat-line-2); }
+        .resolution-picker-button i,.resolution-picker-button svg { width:15px; height:15px; color:var(--chat-muted); }
+        .resolution-picker-labels { min-width:0; display:flex; align-items:center; gap:6px; overflow:hidden; }
+        .resolution-picker-type { flex:0 0 auto; max-width:30%; color:var(--chat-muted); font-size:10px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .resolution-picker-value { min-width:0; color:var(--chat-text); font-size:11px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .resolution-picker-dot { width:3px; height:3px; border-radius:50%; background:var(--chat-faint); flex:0 0 auto; opacity:.72; }
+        .resolution-picker-popover { position:fixed; left:var(--resolution-picker-left,20px) !important; top:var(--resolution-picker-top,120px) !important; bottom:auto; width:var(--resolution-picker-width,min(420px,calc(100vw - 40px))); max-height:var(--resolution-picker-max-height,min(390px,68vh)); display:none; grid-template-rows:auto minmax(0,1fr); overflow:hidden; border:1px solid var(--chat-line); border-radius:14px; background:var(--chat-panel); box-shadow:0 12px 30px rgba(21, 22, 38, 0.1); z-index:9999; }
+        .resolution-picker.open .resolution-picker-popover,
+        .resolution-picker-popover.open { display:grid; animation:popIn .16s var(--ease); }
+        .resolution-picker-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 10px 8px; border-bottom:1px solid var(--chat-line); }
+        .resolution-picker-title { color:var(--chat-text); font-size:12px; font-weight:950; }
+        .resolution-picker-scope { display:flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--chat-line); border-radius:12px; background:var(--chat-soft); box-shadow:none; }
+        .resolution-picker-scope button { height:30px; min-width:58px; border-radius:10px; background:transparent; color:var(--chat-muted); font-size:11px; font-weight:950; }
+        .resolution-picker-scope button.active { background:var(--chat-panel); color:var(--chat-text); box-shadow:none; }
+        .resolution-picker-pane { min-height:0; }
+        .resolution-picker-pane.hidden { display:none !important; }
+        .resolution-picker-pane.preset { display:grid; grid-template-columns:minmax(120px,.82fr) minmax(0,1.18fr); }
+        .resolution-picker-pane.custom { padding:10px; }
+        .resolution-picker-list { min-height:0; max-height:var(--resolution-picker-list-height,320px); overflow:auto; padding:8px; display:flex; flex-direction:column; gap:4px; }
+        .resolution-picker-list + .resolution-picker-list { border-left:1px solid var(--chat-line); }
+        .resolution-picker-option { width:100%; min-height:40px; border-radius:10px; padding:7px 9px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; background:transparent; color:var(--chat-muted); text-align:left; }
+        .resolution-picker-option:hover { background:var(--chat-soft); color:var(--chat-text); }
+        .resolution-picker-option.active { background:var(--chat-soft); color:var(--chat-text); }
+        .resolution-picker-option span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:950; }
+        .resolution-picker-option small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; font-weight:850; opacity:.72; }
+        .resolution-custom-box { padding:9px; border:1px solid var(--chat-line); border-radius:12px; background:var(--chat-panel); }
+        .resolution-custom-title { margin-bottom:7px; color:var(--chat-text); font-size:11px; font-weight:950; }
+        .resolution-custom-row { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto; align-items:center; gap:6px; }
+        .resolution-custom-row input { width:100%; height:30px; min-width:0; border:1px solid var(--chat-line-2); border-radius:9px; background:var(--chat-panel-2); color:var(--chat-text); padding:0 8px; font-size:11px; font-weight:850; outline:none; }
+        .resolution-custom-row input:focus { border-color:var(--chat-line-2); box-shadow:none; }
+        .resolution-custom-row span { color:var(--chat-faint); font-size:11px; font-weight:900; }
+        .resolution-custom-row button { height:30px; min-width:46px; border-radius:9px; background:var(--chat-soft); color:var(--chat-text); border:1px solid var(--chat-line); font-size:11px; font-weight:950; padding:0 10px; }
+        .resolution-custom-hint { margin-top:6px; color:var(--chat-faint); font-size:10px; font-weight:750; }
+        .resolution-custom-hint.error { color:#464759; }
+        .composer-body { flex:1 1 auto; min-height:92px; min-width:0; border:1px solid transparent; background:var(--chat-panel-2); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
+        .composer-body:focus-within,
+        .composer-body.has-overflow { overflow:auto; }
+        .composer-body.drag-over { border-color:var(--chat-line-2); background:var(--chat-soft); box-shadow:inset 0 0 0 1px var(--chat-line); }
+        textarea { width:100%; flex:1 1 auto; min-height:36px; max-height:96px; resize:none; outline:none; border:0; padding:2px; font-size:14px; line-height:1.55; background:transparent; color:var(--chat-text); }
+        textarea::placeholder { color:var(--chat-faint); }
+        .attachment-stack { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+        .composer-inside-foot { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; overflow:visible; flex:0 0 auto; }
+        .left-tools { display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; overflow:visible; }
+        .inline-controls { width:100%; display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; overflow:visible; }
+        .upload-btn { width:36px; height:36px; border-radius:12px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:var(--chat-panel); border:1px solid var(--chat-line); color:var(--chat-muted); transition:background .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease), transform .16s var(--ease); }
+        .upload-btn:hover { background:var(--chat-soft); color:var(--chat-text); border-color:var(--chat-line-2); transform:translateY(-1px); }
+        .upload-btn i,.upload-btn svg { width:16px; height:16px; }
+        .file-input { display:none; }
+        .send-btn { width:42px; height:42px; border-radius:13px; display:flex; align-items:center; justify-content:center; background:var(--chat-strong); color:var(--chat-strong-text); transition:opacity .16s var(--ease), transform .16s var(--ease); flex:0 0 auto; }
+        .send-btn:hover { transform:translateY(-1px); }
+        .send-btn:disabled { opacity:.45; cursor:not-allowed; }
+        .send-btn i,.send-btn svg { width:18px; height:18px; }
+        .ref-strip { display:flex; align-items:center; gap:8px; overflow:auto; min-width:0; max-width:100%; min-height:0; }
+        .ref-strip:empty { display:none; }
+        .ref-chip { position:relative; width:52px; height:52px; border-radius:12px; overflow:hidden; border:1px solid var(--chat-line); background:var(--chat-panel); flex:0 0 auto; }
+        .ref-chip img { width:100%; height:100%; object-fit:cover; }
+        .ref-chip.file { width:176px; padding:9px 28px 9px 10px; display:flex; align-items:center; gap:8px; color:var(--chat-text); }
+        .ref-chip.file i,.ref-chip.file svg { width:16px; height:16px; color:var(--chat-muted); flex:0 0 auto; }
+        .ref-chip.file .ref-file-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:850; }
+        .ref-chip button { position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:rgba(242, 242, 242, 0.92); color:#151626; font-size:12px; line-height:18px; }
+        .image-preview-modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(21, 22, 38, 0.62); backdrop-filter:blur(14px); z-index:10000; }
+        .image-preview-modal.open { display:flex; animation:popIn .16s var(--ease); }
+        .image-preview-modal img { max-width:min(1180px,94vw); max-height:88vh; object-fit:contain; border-radius:16px; box-shadow:0 24px 70px rgba(21, 22, 38, 0.32); background:var(--chat-panel); }
+        .image-preview-close { position:fixed; top:18px; right:18px; width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(242, 242, 242, 0.92); color:#151626; border:1px solid rgba(242, 242, 242, 0.38); box-shadow:0 12px 28px rgba(21, 22, 38, 0.18); }
+        .image-preview-close i,.image-preview-close svg { width:18px; height:18px; }
+        @keyframes popIn { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes cursorBlink { 0%,45% { opacity:1; } 46%,100% { opacity:0; } }
+        html.studio-theme-dark body .chat-shell,
+        body.studio-theme-dark .chat-shell,
+        html.theme-dark body .chat-shell,
+        body.theme-dark .chat-shell { background:var(--chat-bg) !important; color:var(--chat-text) !important; }
+        html.studio-theme-dark body .topbar,
+        body.studio-theme-dark .topbar,
+        html.theme-dark body .topbar,
+        body.theme-dark .topbar { background:rgba(21, 22, 38, 0.78) !important; border-color:var(--chat-line) !important; }
+        html.studio-theme-dark body .composer,
+        body.studio-theme-dark .composer,
+        html.theme-dark body .composer,
+        body.theme-dark .composer,
+        html.studio-theme-dark body .bubble.assistant,
+        body.studio-theme-dark .bubble.assistant,
+        html.theme-dark body .bubble.assistant,
+        body.theme-dark .bubble.assistant {
+            background:var(--chat-panel) !important;
+            border-color:var(--chat-line) !important;
+            color:var(--chat-text) !important;
+        }
+        html.studio-theme-dark body .chat-rail,
+        body.studio-theme-dark .chat-rail,
+        html.theme-dark body .chat-rail,
+        body.theme-dark .chat-rail,
+        html.studio-theme-dark body .system-prompt-popover,
+        body.studio-theme-dark .system-prompt-popover,
+        html.theme-dark body .system-prompt-popover,
+        body.theme-dark .system-prompt-popover { background:rgba(21, 22, 38, 0.96) !important; border-color:var(--chat-line) !important; box-shadow:0 22px 54px rgba(21, 22, 38, 0.36) !important; color:var(--chat-text) !important; }
+        html.studio-theme-dark body .composer-wrap,
+        body.studio-theme-dark .composer-wrap,
+        html.theme-dark body .composer-wrap,
+        body.theme-dark .composer-wrap { background:linear-gradient(to top,var(--chat-bg) 82%,rgba(21, 22, 38, 0)) !important; border-color:transparent !important; }
+        html.studio-theme-dark body .composer-body,
+        body.studio-theme-dark .composer-body,
+        html.theme-dark body .composer-body,
+        body.theme-dark .composer-body { background:var(--chat-panel-2) !important; color:var(--chat-text) !important; }
+        html.studio-theme-dark body .image-preview-close,
+        body.studio-theme-dark .image-preview-close,
+        html.theme-dark body .image-preview-close,
+        body.theme-dark .image-preview-close { background:rgba(21, 22, 38, 0.92) !important; color:var(--chat-text) !important; border-color:var(--chat-line) !important; }
+        html.studio-theme-dark body .messages,
+        body.studio-theme-dark .messages,
+        html.theme-dark body .messages,
+        body.theme-dark .messages { scrollbar-width:none; scrollbar-color:transparent transparent; -ms-overflow-style:none; }
+        html.studio-theme-dark body .messages:hover,
+        body.studio-theme-dark .messages:hover,
+        html.theme-dark body .messages:hover,
+        body.theme-dark .messages:hover { scrollbar-color:transparent transparent; }
+        html.studio-theme-dark body .messages::-webkit-scrollbar-thumb,
+        body.studio-theme-dark .messages::-webkit-scrollbar-thumb,
+        html.theme-dark body .messages::-webkit-scrollbar-thumb,
+        body.theme-dark .messages::-webkit-scrollbar-thumb { background:transparent; }
+        html.studio-theme-dark body .messages::-webkit-scrollbar,
+        body.studio-theme-dark .messages::-webkit-scrollbar,
+        html.theme-dark body .messages::-webkit-scrollbar,
+        body.theme-dark .messages::-webkit-scrollbar { width:0; height:0; display:none; }
+        html.studio-theme-dark body .model-picker-button,
+        html.studio-theme-dark body .upload-btn,
+        body.studio-theme-dark .model-picker-button,
+        body.studio-theme-dark .upload-btn,
+        html.theme-dark body .model-picker-button,
+        html.theme-dark body .upload-btn,
+        body.theme-dark .model-picker-button,
+        body.theme-dark .upload-btn { background:rgba(21, 22, 38, 0.86) !important; border-color:var(--chat-line-2) !important; color:var(--chat-text) !important; box-shadow:0 10px 24px rgba(21, 22, 38, 0.26), inset 0 1px 0 rgba(242, 242, 242, 0.04) !important; }
+        html.studio-theme-dark body .model-picker-button:hover,
+        html.studio-theme-dark body .upload-btn:hover,
+        body.studio-theme-dark .model-picker-button:hover,
+        body.studio-theme-dark .upload-btn:hover,
+        html.theme-dark body .model-picker-button:hover,
+        html.theme-dark body .upload-btn:hover,
+        body.theme-dark .model-picker-button:hover,
+        body.theme-dark .upload-btn:hover { background:var(--chat-panel) !important; border-color:var(--chat-line-2) !important; }
+        html.studio-theme-dark body .model-picker-popover,
+        body.studio-theme-dark .model-picker-popover,
+        html.theme-dark body .model-picker-popover,
+        body.theme-dark .model-picker-popover { background:#202020 !important; border-color:#444444 !important; box-shadow:0 22px 54px rgba(0, 0, 0, 0.42) !important; color:#E9E9E9 !important; }
+        html.studio-theme-dark body .model-picker-head,
+        body.studio-theme-dark .model-picker-head,
+        html.theme-dark body .model-picker-head,
+        body.theme-dark .model-picker-head,
+        html.studio-theme-dark body .model-picker-list + .model-picker-list,
+        body.studio-theme-dark .model-picker-list + .model-picker-list,
+        html.theme-dark body .model-picker-list + .model-picker-list,
+        body.theme-dark .model-picker-list + .model-picker-list { border-color:#3F3F3F !important; }
+        html.studio-theme-dark body .model-picker-scope,
+        body.studio-theme-dark .model-picker-scope,
+        html.theme-dark body .model-picker-scope,
+        body.theme-dark .model-picker-scope { background:var(--chat-panel-2) !important; border-color:var(--chat-line-2) !important; box-shadow:0 8px 20px rgba(21, 22, 38, 0.24), inset 0 1px 0 rgba(242, 242, 242, 0.04) !important; }
+        html.studio-theme-dark body .thread-action,
+        body.studio-theme-dark .thread-action,
+        html.theme-dark body .thread-action,
+        body.theme-dark .thread-action { color:var(--chat-muted) !important; }
+        html.studio-theme-dark body .thread-action:hover,
+        body.studio-theme-dark .thread-action:hover,
+        html.theme-dark body .thread-action:hover,
+        body.theme-dark .thread-action:hover { background:rgba(143, 173, 191, 0.16) !important; color:var(--chat-text) !important; }
+        html.studio-theme-dark body .thread-item.active ~ .thread-action,
+        body.studio-theme-dark .thread-item.active ~ .thread-action,
+        html.theme-dark body .thread-item.active ~ .thread-action,
+        body.theme-dark .thread-item.active ~ .thread-action { color:var(--chat-active-text) !important; }
+        html.studio-theme-dark body .thread-item.active ~ .thread-action:hover,
+        body.studio-theme-dark .thread-item.active ~ .thread-action:hover,
+        html.theme-dark body .thread-item.active ~ .thread-action:hover,
+        body.theme-dark .thread-item.active ~ .thread-action:hover { background:rgba(143, 173, 191, 0.16) !important; color:var(--chat-active-text) !important; }
+        html.studio-theme-dark body .thread-item.active,
+        body.studio-theme-dark .thread-item.active,
+        html.theme-dark body .thread-item.active,
+        body.theme-dark .thread-item.active { background:var(--chat-active-bg) !important; color:var(--chat-active-text) !important; border-color:var(--chat-active-border) !important; box-shadow:0 8px 18px rgba(21, 22, 38, 0.18) !important; }
+        html.studio-theme-dark body .bubble.user,
+        body.studio-theme-dark .bubble.user,
+        html.theme-dark body .bubble.user,
+        body.theme-dark .bubble.user { background:var(--chat-user-bg) !important; color:var(--chat-user-text) !important; }
+        html.studio-theme-dark body .mode-switch,
+        body.studio-theme-dark .mode-switch,
+        html.theme-dark body .mode-switch,
+        body.theme-dark .mode-switch,
+        html.studio-theme-dark body .resolution-picker-button,
+        body.studio-theme-dark .resolution-picker-button,
+        html.theme-dark body .resolution-picker-button,
+        body.theme-dark .resolution-picker-button { background:var(--chat-soft) !important; border-color:var(--chat-line) !important; }
+        html.studio-theme-dark body .resolution-picker-popover,
+        body.studio-theme-dark .resolution-picker-popover,
+        html.theme-dark body .resolution-picker-popover,
+        body.theme-dark .resolution-picker-popover { background:var(--chat-panel) !important; border-color:var(--chat-line) !important; box-shadow:0 12px 30px rgba(21, 22, 38, 0.22) !important; color:var(--chat-text) !important; }
+        html.studio-theme-dark body .resolution-picker-head,
+        body.studio-theme-dark .resolution-picker-head,
+        html.theme-dark body .resolution-picker-head,
+        body.theme-dark .resolution-picker-head,
+        html.studio-theme-dark body .resolution-custom-box,
+        body.studio-theme-dark .resolution-custom-box,
+        html.theme-dark body .resolution-custom-box,
+        body.theme-dark .resolution-custom-box { border-color:var(--chat-line) !important; background:var(--chat-panel-2) !important; }
+        html.studio-theme-dark body .mode-switch button.active,
+        body.studio-theme-dark .mode-switch button.active,
+        html.theme-dark body .mode-switch button.active,
+        body.theme-dark .mode-switch button.active,
+        html.studio-theme-dark body .send-btn,
+        body.studio-theme-dark .send-btn,
+        html.theme-dark body .send-btn,
+        body.theme-dark .send-btn,
+        html.studio-theme-dark body .rail-new,
+        body.studio-theme-dark .rail-new,
+        html.theme-dark body .rail-new,
+        body.theme-dark .rail-new { background:var(--chat-strong) !important; color:var(--chat-strong-text) !important; }
+        .messages,
+        .composer-body,
+        #messageInput {
+            scrollbar-width:none !important;
+            scrollbar-color:transparent transparent !important;
+            -ms-overflow-style:none !important;
+        }
+        .messages::-webkit-scrollbar,
+        .composer-body::-webkit-scrollbar,
+        #messageInput::-webkit-scrollbar {
+            width:0 !important;
+            height:0 !important;
+            display:none !important;
+        }
+        .messages::-webkit-scrollbar-thumb,
+        .composer-body::-webkit-scrollbar-thumb,
+        #messageInput::-webkit-scrollbar-thumb {
+            background:transparent !important;
+        }
+
+        /* Conversation workspace */
+        :root {
+            --chat-bg:#F2F2F2;
+            --chat-panel:#F2F2F2;
+            --chat-panel-2:#F2F2F2;
+            --chat-soft:#F2F2F2;
+            --chat-line:#F2F2F2;
+            --chat-line-2:#F2F2F2;
+            --chat-text:#151626;
+            --chat-muted:#56738C;
+            --chat-faint:#8FADBF;
+            --chat-strong:#151626;
+            --chat-active-bg:#F2F2F2;
+            --chat-active-border:#F2F2F2;
+            --chat-user-bg:#F2F2F2;
+            --chat-user-text:#151626;
+            --chat-sidebar:#F2F2F2;
+            --chat-width:1020px;
+            --chat-composer-width:960px;
+            --chat-rail-width:276px;
+            --chat-outline-width:56px;
+        }
+        html.studio-theme-dark,
+        body.studio-theme-dark,
+        html.theme-dark,
+        body.theme-dark {
+            --chat-bg:#151626;
+            --chat-panel:#151626;
+            --chat-panel-2:#151626;
+            --chat-soft:#464759;
+            --chat-line:#464759;
+            --chat-line-2:#464759;
+            --chat-text:#F2F2F2;
+            --chat-muted:#8FADBF;
+            --chat-faint:#56738C;
+            --chat-strong:#F2F2F2;
+            --chat-active-bg:#464759;
+            --chat-active-border:#464759;
+            --chat-user-bg:#464759;
+            --chat-user-text:#F2F2F2;
+            --chat-sidebar:#151626;
+        }
+        .chat-shell { background:var(--chat-bg); }
+        .chat-main { background:var(--chat-bg); }
+        .topbar { min-height:52px; padding:0 22px; border-bottom:1px solid var(--chat-line); background:rgba(242, 242, 242, 0.9); backdrop-filter:blur(16px); }
+        .topbar-inner { max-width:none; }
+        .title-block { gap:0; }
+        .title-block h1 { font-size:14px; line-height:1.3; font-weight:650; }
+        .top-actions { gap:5px; }
+        .action-btn { width:34px; min-width:34px; height:34px; padding:0; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--chat-muted); }
+        .action-btn:hover { background:var(--chat-soft); border-color:transparent; color:var(--chat-text); }
+        .action-btn span { display:none; }
+        .conversation-workspace { min-height:0; display:grid; grid-template-columns:minmax(0,1fr) var(--chat-outline-width); position:relative; }
+        .messages { width:min(var(--chat-width),calc(100% - 36px)); padding:42px 0 26px; gap:28px; align-items:stretch; }
+        .bubble-row { gap:0; align-items:flex-start; }
+        .bubble-row.assistant { justify-content:flex-start; }
+        .bubble { box-shadow:none; font-size:15px; line-height:1.78; }
+        .bubble.assistant,
+        html.studio-theme-dark body .bubble.assistant,
+        body.studio-theme-dark .bubble.assistant,
+        html.theme-dark body .bubble.assistant,
+        body.theme-dark .bubble.assistant { width:100%; max-width:100%; padding:0; border:0 !important; border-radius:0; background:transparent !important; color:var(--chat-text) !important; }
+        .bubble.user { max-width:min(620px,78%); padding:10px 14px; border-radius:16px; border-bottom-right-radius:5px; }
+        .bubble.image-bubble,
+        .bubble.assistant.image-bubble { width:max-content; max-width:100%; padding:0; }
+        .bubble-document-actions { justify-content:flex-start; margin-top:9px; padding-top:0; border-top:0; }
+        .document-download-btn { width:28px; height:28px; border-radius:7px; }
+        .composer-wrap { padding:12px 24px 22px; background:linear-gradient(to top,var(--chat-bg) 84%,rgba(242, 242, 242, 0)); }
+        .composer { width:min(var(--chat-composer-width),calc(100% - 96px)); border-color:var(--chat-line-2); border-radius:16px; padding:0; gap:0; background:var(--chat-panel); box-shadow:0 8px 28px rgba(21, 22, 38, 0.1); }
+        .composer-body { min-height:108px; padding:13px 13px 10px; gap:10px; border:0; border-radius:16px; background:transparent; }
+        textarea { min-height:42px; padding:0 2px; font-size:14px; line-height:1.55; }
+        .composer-inside-foot { gap:10px; }
+        .left-tools { gap:6px; }
+        .inline-controls { gap:6px; }
+        .upload-btn { width:32px; height:32px; border:0; border-radius:8px; background:transparent; box-shadow:none; }
+        .upload-btn:hover { background:var(--chat-soft); border-color:transparent; transform:none; }
+        .model-picker { width:190px; min-width:170px; max-width:210px; flex-basis:190px; }
+        .model-picker-button { height:32px; border-color:transparent; border-radius:8px; background:transparent; box-shadow:none; }
+        .model-picker-button:hover { background:var(--chat-soft); border-color:transparent; box-shadow:none; transform:none; }
+        .send-btn { width:36px; height:36px; border-radius:10px; }
+        .empty-state { gap:14px; }
+        .empty-state i,.empty-state svg { width:38px; height:38px; }
+        .empty-state-text { font-size:12px; letter-spacing:0; text-transform:none; }
+        .chat-shell .messages .empty-state {
+            padding:0;
+            color:#8FADBF !important;
+            background:transparent !important;
+            border:0 !important;
+            box-shadow:none !important;
+        }
+        .chat-shell .messages .empty-state-text { color:#8FADBF; }
+
+        .chat-shell { padding-left:var(--chat-rail-width); }
+        .chat-main { width:100%; }
+        .model-picker { width:max-content; min-width:190px; max-width:none; flex:0 0 auto; }
+        .model-picker-button { width:max-content; min-width:190px; }
+        .model-picker-labels { overflow:visible; }
+        .model-picker-provider { max-width:none; overflow:visible; text-overflow:clip; }
+        .model-picker-model { flex:0 0 auto; overflow:visible; text-overflow:clip; }
+        .chat-rail { position:fixed; inset:0 auto 0 0; width:var(--chat-rail-width); max-height:none; display:flex; gap:10px; padding:14px 10px 12px; border:0; border-right:1px solid var(--chat-line); border-radius:0; background:var(--chat-sidebar); box-shadow:none; backdrop-filter:none; z-index:60; }
+        .chat-rail.open { display:flex; animation:none; }
+        .rail-head { min-height:38px; justify-content:flex-start; gap:10px; padding:0 7px; }
+        .rail-brand-mark { width:27px; height:27px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--chat-strong); color:var(--chat-strong-text); }
+        .rail-brand-mark i,.rail-brand-mark svg { width:15px; height:15px; }
+        .rail-kicker { display:block; margin-bottom:2px; color:var(--chat-faint); font-size:9px; line-height:1; font-weight:650; text-transform:uppercase; }
+        .rail-title { font-size:13px; font-weight:700; }
+        .rail-close { display:none; }
+        .rail-new { width:100%; height:38px; display:flex; align-items:center; justify-content:flex-start; gap:9px; padding:0 10px; border:1px solid var(--chat-line); border-radius:9px; background:var(--chat-panel); color:var(--chat-text); font-size:12px; font-weight:650; box-shadow:0 1px 2px rgba(21, 22, 38, 0.03); }
+        .rail-new:hover { background:var(--chat-soft); }
+        .thread-list { gap:2px; padding:12px 0 8px; }
+        .thread-list::before { content:'最近对话'; padding:0 9px 7px; color:var(--chat-faint); font-size:10px; line-height:1; font-weight:650; }
+        .thread-item { min-height:48px; padding:8px 58px 8px 10px; border:0; border-radius:8px; }
+        .thread-item:hover { border-color:transparent; }
+        .thread-item.active { border-color:transparent; box-shadow:none; }
+        .thread-action { top:13px; }
+        .history-toggle,.top-new-btn { display:none; }
+
+        html.studio-theme-dark body .topbar,
+        body.studio-theme-dark .topbar,
+        html.theme-dark body .topbar,
+        body.theme-dark .topbar { background:rgba(21, 22, 38, 0.9) !important; }
+        html.studio-theme-dark body .chat-rail,
+        body.studio-theme-dark .chat-rail,
+        html.theme-dark body .chat-rail,
+        body.theme-dark .chat-rail { background:var(--chat-sidebar) !important; box-shadow:none !important; }
+        html.studio-theme-dark body .composer,
+        body.studio-theme-dark .composer,
+        html.theme-dark body .composer,
+        body.theme-dark .composer { background:var(--chat-panel) !important; box-shadow:0 8px 30px rgba(21, 22, 38, 0.24) !important; }
+        html.studio-theme-dark body .composer-wrap,
+        body.studio-theme-dark .composer-wrap,
+        html.theme-dark body .composer-wrap,
+        body.theme-dark .composer-wrap { background:linear-gradient(to top,var(--chat-bg) 84%,rgba(21, 22, 38, 0)) !important; }
+        html.studio-theme-dark body .composer-body,
+        body.studio-theme-dark .composer-body,
+        html.theme-dark body .composer-body,
+        body.theme-dark .composer-body { background:transparent !important; }
+        html.studio-theme-dark body .model-picker-button,
+        html.studio-theme-dark body .upload-btn,
+        body.studio-theme-dark .model-picker-button,
+        body.studio-theme-dark .upload-btn,
+        html.theme-dark body .model-picker-button,
+        html.theme-dark body .upload-btn,
+        body.theme-dark .model-picker-button,
+        body.theme-dark .upload-btn { background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+        html.studio-theme-dark body .model-picker-button:hover,
+        html.studio-theme-dark body .upload-btn:hover,
+        body.studio-theme-dark .model-picker-button:hover,
+        body.studio-theme-dark .upload-btn:hover,
+        html.theme-dark body .model-picker-button:hover,
+        html.theme-dark body .upload-btn:hover,
+        body.theme-dark .model-picker-button:hover,
+        body.theme-dark .upload-btn:hover { background:var(--chat-soft) !important; border-color:transparent !important; }
+        .messages,
+        html.studio-theme-dark body .messages,
+        body.studio-theme-dark .messages,
+        html.theme-dark body .messages,
+        body.theme-dark .messages { background:transparent !important; }
+        html.studio-theme-dark body .rail-new,
+        body.studio-theme-dark .rail-new,
+        html.theme-dark body .rail-new,
+        body.theme-dark .rail-new { background:var(--chat-panel) !important; color:var(--chat-text) !important; border-color:var(--chat-line) !important; }
+        /* show messages scrollbar (user request) */
+        .messages { scrollbar-width:thin !important; scrollbar-color:rgba(143, 173, 191, 0.55) transparent !important; -ms-overflow-style:auto !important; }
+        .messages::-webkit-scrollbar { width:10px !important; height:10px !important; display:block !important; }
+        .messages::-webkit-scrollbar-track { background:transparent !important; }
+        .messages::-webkit-scrollbar-thumb { background:rgba(143, 173, 191, 0.55) !important; border-radius:999px !important; border:2px solid transparent !important; background-clip:padding-box !important; }
+        .messages:hover::-webkit-scrollbar-thumb { background:rgba(143, 173, 191, 0.75) !important; background-clip:padding-box !important; }
+
+        .conversation-outline {
+            min-height:0;
+            display:flex;
+            flex-direction:column;
+            align-items:flex-end;
+            justify-content:center;
+            gap:clamp(3px,.7vh,8px);
+            padding:34px 12px 30px 0;
+            overflow:visible;
+            z-index:8;
+        }
+        .conversation-outline[hidden] { display:none !important; }
+        .conversation-outline-item {
+            position:relative;
+            width:34px;
+            height:10px;
+            min-height:3px;
+            flex:0 1 10px;
+            display:flex;
+            align-items:center;
+            justify-content:flex-end;
+            padding:0;
+            background:transparent;
+            color:var(--chat-faint);
+        }
+        .conversation-outline-mark {
+            width:11px;
+            height:2px;
+            border-radius:2px;
+            background:currentColor;
+            opacity:.62;
+            transition:width .16s var(--ease), opacity .16s var(--ease), color .16s var(--ease);
+        }
+        .conversation-outline-item.user .conversation-outline-mark { width:19px; }
+        .conversation-outline-item:hover,
+        .conversation-outline-item:focus-visible,
+        .conversation-outline-item.active { color:var(--chat-text); }
+        .conversation-outline-item:hover .conversation-outline-mark,
+        .conversation-outline-item:focus-visible .conversation-outline-mark,
+        .conversation-outline-item.active .conversation-outline-mark { width:30px; opacity:1; }
+        .conversation-outline-item:focus-visible { outline:0; }
+        .conversation-outline-tooltip {
+            position:absolute;
+            top:50%;
+            right:42px;
+            width:min(320px,calc(100vw - 390px));
+            padding:11px 12px;
+            border:1px solid rgba(21,22,38,.12);
+            border-radius:8px;
+            background:#F2F2F2;
+            color:#151626;
+            box-shadow:0 12px 30px rgba(0,0,0,.2);
+            text-align:left;
+            pointer-events:none;
+            opacity:0;
+            visibility:hidden;
+            transform:translateY(-50%) translateX(4px);
+            transition:opacity .14s var(--ease), transform .14s var(--ease), visibility .14s;
+        }
+        .conversation-outline-item:hover .conversation-outline-tooltip,
+        .conversation-outline-item:focus-visible .conversation-outline-tooltip {
+            opacity:1;
+            visibility:visible;
+            transform:translateY(-50%) translateX(0);
+        }
+        .conversation-outline-role { display:block; margin-bottom:5px; font-size:11px; line-height:1.2; font-weight:700; }
+        .conversation-outline-summary { display:-webkit-box; overflow:hidden; color:#56738C; font-size:11px; line-height:1.55; font-weight:500; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
+
+        /* 画布侧栏中的紧凑创作助手。 */
+        html.agent-embed { color-scheme:dark; }
+        html.agent-embed body,
+        html.agent-embed.studio-ui-scaled body:not(.studio-scale-host) {
+            position:fixed;
+            inset:0;
+            width:100% !important;
+            height:auto !important;
+            min-width:0;
+            min-height:0 !important;
+            background:#202020 !important;
+            transform:none !important;
+        }
+        html.agent-embed .chat-shell { height:100vh !important; padding-left:0 !important; background:#202020; }
+        html.agent-embed .chat-main { grid-template-rows:auto minmax(0,1fr) auto auto; background:#202020; }
+        html.agent-embed .conversation-workspace {
+            height:100%;
+            min-height:0;
+            display:block;
+            overflow:hidden;
+        }
+        html.agent-embed .conversation-outline { display:none !important; }
+        html.agent-embed .topbar {
+            min-height:44px;
+            padding:0 10px 0 16px;
+            border-bottom:0;
+            background:#202020 !important;
+        }
+        html.agent-embed .title-block h1 { max-width:150px; font-size:14px; font-weight:650; }
+        html.agent-embed .top-actions { gap:1px; }
+        html.agent-embed .top-new-btn { display:flex; }
+        html.agent-embed .history-toggle { display:flex; }
+        html.agent-embed #systemPromptButton { display:none; }
+        html.agent-embed #agentTopSkill { display:flex; }
+        html.agent-embed #agentEmbedClose { display:flex; }
+        html.agent-embed .action-btn { width:29px; min-width:29px; height:29px; padding:0; border-radius:6px; color:#D0D0D0; }
+        html.agent-embed .action-btn i,
+        html.agent-embed .action-btn svg { width:14px; height:14px; stroke-width:1.7; }
+        html.agent-embed .messages {
+            width:calc(100% - 20px);
+            height:100%;
+            max-height:100%;
+            min-height:0;
+            padding:12px 0;
+            gap:20px;
+            overflow-y:auto !important;
+            overflow-x:hidden;
+            overscroll-behavior:contain;
+            touch-action:pan-y;
+            background:#202020 !important;
+        }
+        html.agent-embed .messages .empty-state { display:none !important; }
+        html.agent-embed .bubble { font-size:13px; line-height:1.72; }
+        html.agent-embed .bubble.user { max-width:90%; }
+        html.agent-embed .composer-wrap { padding:8px 9px 10px; background:#202020 !important; }
+        .chat-connection-status { margin:0 0 8px; padding:8px 10px; border:1px solid #736040; border-radius:8px; color:#FAD6A4; background:#29251F; font-size:12px; line-height:1.5; }
+        .chat-connection-status[hidden] { display:none; }
+        .chat-connection-status button { margin-left:6px; text-decoration:underline; }
+        html.agent-embed .composer { 
+            width:100%;
+            max-height:min(50vh,300px);
+            border:1px solid #4A4A4A;
+            border-radius:14px;
+            background:#202020 !important;
+            box-shadow:none !important;
+        }
+        html.agent-embed .composer-body { min-height:0; padding:13px 9px 8px; border-radius:14px; }
+        html.agent-embed textarea { height:120px; min-height:42px; max-height:120px; flex:0 1 120px; color:#E9E9E9; }
+        html.agent-embed textarea::placeholder { color:#777; }
+        html.agent-embed .composer-inside-foot { gap:6px; min-height:32px; flex:0 0 32px; }
+        html.agent-embed .left-tools,
+        html.agent-embed .inline-controls { width:auto; gap:4px; flex-wrap:nowrap; }
+        html.agent-embed .upload-btn,
+        html.agent-embed .model-picker,
+        html.agent-embed .model-picker-button,
+        html.agent-embed #skillPickerBtn {
+            width:32px;
+            min-width:32px;
+            max-width:32px;
+            height:32px;
+            flex:0 0 32px;
+            padding:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:8px;
+        }
+        html.agent-embed .model-picker-button { gap:0; }
+        html.agent-embed .model-picker-labels,
+        html.agent-embed .model-picker-button > svg:last-child { display:none; }
+        html.agent-embed #imageControls { display:none !important; }
+        html.agent-embed #skillPickerBtn.active {
+            color:#202020;
+            background:#E6E6E6 !important;
+        }
+        html.agent-embed .send-btn {
+            width:32px;
+            height:32px;
+            border-radius:50%;
+            color:#202020 !important;
+            background:#A9A9A9 !important;
+        }
+        html.agent-embed .send-btn:hover { transform:none; background:#C8C8C8 !important; }
+        html.agent-embed .send-btn .default-send-icon { display:none; }
+        html.agent-embed .send-btn .agent-send-icon { display:block; }
+        html.agent-embed.studio-theme-dark body .topbar,
+        html.agent-embed.theme-dark body .topbar { background:#202020 !important; }
+        html.agent-embed.studio-theme-dark body .messages,
+        html.agent-embed.theme-dark body .messages,
+        html.agent-embed.studio-theme-dark body .composer-wrap,
+        html.agent-embed.theme-dark body .composer-wrap,
+        html.agent-embed.studio-theme-dark body .composer,
+        html.agent-embed.theme-dark body .composer,
+        html.agent-embed.studio-theme-dark body .composer-body,
+        html.agent-embed.theme-dark body .composer-body { background:#202020 !important; }
+        html.agent-embed.studio-theme-dark body .top-actions .action-btn,
+        html.agent-embed.theme-dark body .top-actions .action-btn {
+            color:#D0D0D0 !important;
+            background:transparent !important;
+            border-color:transparent !important;
+            box-shadow:none !important;
+        }
+        html.agent-embed.studio-theme-dark body .top-actions .action-btn:hover,
+        html.agent-embed.theme-dark body .top-actions .action-btn:hover { background:#2B2B2B !important; }
+        html.agent-embed.studio-theme-dark body #sendBtn,
+        html.agent-embed.theme-dark body #sendBtn {
+            color:#202020 !important;
+            background:#A9A9A9 !important;
+            border-color:#A9A9A9 !important;
+            box-shadow:none !important;
+        }
+        html.agent-embed.studio-theme-dark body #sendBtn:hover,
+        html.agent-embed.theme-dark body #sendBtn:hover { background:#C8C8C8 !important; }
+        html.agent-embed .resolution-picker-popover { max-width:calc(100vw - 20px); }
+        html.agent-embed .model-picker-popover {
+            max-width:none;
+            border:1px solid #444444 !important;
+            border-radius:10px;
+            background:#202020 !important;
+            box-shadow:0 18px 48px rgba(0, 0, 0, 0.42) !important;
+        }
+        html.agent-embed .model-picker-head { padding:11px 14px 9px; border-bottom-color:#3F3F3F !important; }
+        html.agent-embed .model-picker-title { color:#E9E9E9; font-size:12px; }
+        html.agent-embed #modelList { scrollbar-color:#686868 transparent; }
+        html.agent-embed #modelList::-webkit-scrollbar-thumb { background:#686868; }
+        html.agent-embed .model-picker-group + .model-picker-group { border-top-color:#3F3F3F; }
+        html.agent-embed .model-picker-group-title { color:#989898; }
+        html.agent-embed .model-picker-option {
+            color:#D8D8D8;
+            border:1px solid transparent;
+        }
+        html.agent-embed .model-picker-option:hover {
+            color:#F2F2F2;
+            background:#2B2B2B;
+            border-color:#3F3F3F;
+        }
+        html.agent-embed .model-picker-option.active {
+            color:#F2F2F2;
+            background:#353535;
+            border-color:#595959;
+        }
+        html.agent-embed .model-picker-option-icon {
+            color:#D8D8D8;
+            background:#303030;
+        }
+        html.agent-embed .model-picker-option:hover .model-picker-option-icon { background:#383838; }
+        html.agent-embed .model-picker-option.active .model-picker-option-icon { color:#F2F2F2; background:#444444; }
+        html.agent-embed .model-picker-option-copy strong { color:inherit; }
+        html.agent-embed .model-picker-option-copy small { color:#989898; }
+        html.agent-embed .model-picker-option-badge {
+            color:#989898;
+            background:#303030;
+            border:1px solid #3F3F3F;
+        }
+        html.agent-embed .model-picker-option.active .model-picker-option-badge {
+            color:#D8D8D8;
+            background:#444444;
+            border-color:#595959;
+        }
+        html.agent-embed .chat-rail,
+        html[data-agent-embed="true"] #historyPopover {
+            position:fixed;
+            inset:44px 8px auto auto;
+            width:min(340px, calc(100vw - 16px));
+            max-height:min(520px, calc(100vh - 54px));
+            display:none !important;
+            gap:8px;
+            padding:10px;
+            overflow:hidden;
+            border:1px solid #444;
+            border-radius:9px;
+            background:#202020 !important;
+            box-shadow:0 18px 48px rgba(0, 0, 0, 0.42) !important;
+            z-index:80;
+        }
+        html.agent-embed .chat-rail.open,
+        html[data-agent-embed="true"] #historyPopover.open { display:flex !important; }
+        html.agent-embed .chat-rail .rail-head { min-height:34px; padding:0 2px; }
+        html.agent-embed .chat-rail .rail-kicker,
+        html.agent-embed .chat-rail .rail-new,
+        html.agent-embed .chat-rail .thread-list::before,
+        html.agent-embed .chat-rail .rail-title-default { display:none !important; }
+        html.agent-embed .chat-rail .rail-title-agent { display:inline; }
+        html.agent-embed .chat-rail .rail-close { display:flex; margin-left:auto; }
+        html.agent-embed .chat-rail .thread-list { max-height:450px; padding:2px 0 4px; }
+        html[data-agent-embed="true"] .chat-shell { padding-left:0 !important; }
+        html.agent-embed .system-prompt-popover {
+            top:44px;
+            right:0;
+            width:min(390px, calc(100vw - 20px));
+            border-radius:9px;
+        }
+        #agentTopSkill,
+        .agent-send-icon,
+        .agent-skill-shelf { display:none; }
+        html.agent-embed .agent-skill-shelf {
+            margin:0 9px;
+            display:block;
+            color:#E9E9E9;
+        }
+        html.agent-embed .agent-skill-shelf[hidden] { display:none !important; }
+        .agent-skill-shelf-head {
+            min-height:35px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            padding:0 8px;
+        }
+        .agent-skill-shelf-title { min-width:0; display:flex; align-items:center; gap:7px; font-size:15px; font-weight:650; }
+        .agent-skill-shelf-title svg { width:17px; height:17px; flex:0 0 17px; }
+        .agent-skill-refresh { height:28px; display:flex; align-items:center; gap:5px; padding:0 4px; color:#989898; background:transparent; font-size:11px; }
+        .agent-skill-refresh:hover { color:#E9E9E9; }
+        .agent-skill-refresh svg { width:13px; height:13px; }
+        .agent-skill-featured { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        .agent-skill-featured-card {
+            min-width:0;
+            height:63px;
+            display:grid;
+            grid-template-columns:50px minmax(0,1fr);
+            align-items:center;
+            gap:8px;
+            padding:7px;
+            color:#E9E9E9;
+            background:#202020;
+            border:1px solid #3F3F3F;
+            border-radius:16px;
+            text-align:left;
+        }
+        .agent-skill-featured-card:hover { background:#272727; border-color:#595959; }
+        .agent-skill-featured-card.active { border-color:#8D8D8D; background:#2B2B2B; }
+        .agent-skill-featured-icon {
+            width:50px;
+            height:42px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:#D8D8D8;
+            background:#303030;
+            border-radius:12px;
+        }
+        .agent-skill-featured-icon svg { width:20px; height:20px; stroke-width:1.6; }
+        .agent-skill-featured-copy { min-width:0; }
+        .agent-skill-featured-name,
+        .agent-skill-featured-command { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .agent-skill-featured-name { font-size:13px; font-weight:650; }
+        .agent-skill-featured-command { margin-top:5px; color:#858585; font-size:10px; }
+        #skillPickerBtn { display:none; }
+        .skill-picker-popover {
+            position:fixed;
+            left:16px;
+            right:16px;
+            bottom:172px;
+            z-index:9998;
+            max-height:min(430px, calc(100vh - 210px));
+            padding:12px;
+            display:none;
+            overflow:auto;
+            color:var(--chat-text);
+            background:#151626;
+            border:1px solid #464759;
+            border-radius:10px;
+            box-shadow:0 18px 48px rgba(21, 22, 38, 0.5);
+        }
+        .skill-picker-popover.open { display:block; }
+        .skill-picker-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+        .skill-picker-head strong { font-size:14px; font-weight:750; }
+        .skill-picker-head span { color:var(--chat-faint); font-size:10px; }
+        .skill-picker-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+        .skill-picker-card {
+            min-width:0;
+            min-height:66px;
+            padding:9px;
+            display:grid;
+            grid-template-columns:28px minmax(0,1fr);
+            align-items:center;
+            gap:8px;
+            color:var(--chat-muted);
+            background:#151626;
+            border:1px solid #464759;
+            border-radius:8px;
+            text-align:left;
+        }
+        .skill-picker-card:hover { color:var(--chat-text); background:#151626; border-color:#464759; }
+        .skill-picker-card.active { color:#F2F2F2; background:#464759; border-color:#F2F2F2; }
+        .skill-picker-icon { width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#F2F2F2; background:#151626; border-radius:7px; }
+        .skill-picker-icon svg { width:15px; height:15px; }
+        .skill-picker-copy { min-width:0; }
+        .skill-picker-name { display:block; overflow:hidden; color:inherit; font-size:11px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+        .skill-picker-desc { display:block; margin-top:3px; overflow:hidden; color:var(--chat-faint); font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+        .skill-picker-clear { grid-column:1 / -1; min-height:34px; display:flex; align-items:center; justify-content:center; color:var(--chat-muted); background:transparent; border:1px dashed #464759; border-radius:8px; font-size:10px; }
+        .skill-picker-clear:hover { color:var(--chat-text); border-color:#56738C; }
+        #agentEmbedClose { display:none; }
+        @media (max-width:1199px) {
+            .conversation-workspace { display:block; }
+            .conversation-outline { display:none !important; }
+            .composer { width:min(var(--chat-composer-width),calc(100% - 48px)); }
+        }
+    </style>
+    <link rel="stylesheet" href="/static/css/studio-ui.css?v=2026.10.01.1785405211">
+<link rel="stylesheet" href="/static/css/quick-tooltip.css?v=2026.10.01.1789469767">
+</head>
+<body>
+    <div class="chat-shell">
+        <main class="chat-main">
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <div class="title-block">
+                        <h1 id="chatTitle" data-i18n="chat.newConversation">新对话</h1>
+                    </div>
+                    <div class="top-actions">
+                        <button onclick="event.stopPropagation();newConversation()" class="action-btn top-new-btn" title="新建对话" data-i18n-title="chat.newConversation"><i data-lucide="plus"></i><span data-i18n="chat.new">新建</span></button>
+                        <button id="agentTopSkill" onclick="event.stopPropagation();toggleSkillPicker()" class="action-btn" title="选择创作方式" aria-label="选择创作方式"><i data-lucide="wand-sparkles"></i></button>
+                        <button id="systemPromptButton" onclick="event.stopPropagation();toggleSystemPrompt()" class="action-btn" title="系统提示词"><i data-lucide="sliders-horizontal"></i><span>系统</span></button>
+                        <aside id="systemPromptPopover" class="system-prompt-popover" onclick="event.stopPropagation()">
+                            <div class="system-prompt-head">
+                                <div class="system-prompt-title">系统提示词</div>
+                                <button onclick="event.stopPropagation();toggleSystemPrompt(false)" class="rail-close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+                            </div>
+                            <textarea id="systemPromptInput" class="system-prompt-textarea" placeholder="例如：你是一个专业图片创作助手，回答要简洁，并优先给出可执行步骤。"></textarea>
+                            <div class="system-prompt-actions">
+                                <button type="button" onclick="clearSystemPrompt()">清空</button>
+                                <button type="button" class="primary" onclick="saveSystemPromptFromUI()">保存</button>
+                            </div>
+                        </aside>
+                        <button onclick="event.stopPropagation();toggleHistory()" class="action-btn history-toggle" title="历史对话" data-i18n-title="chat.history"><i data-lucide="history"></i><span data-i18n="chat.history">历史</span></button>
+                        <button id="agentEmbedClose" onclick="event.stopPropagation();window.parent.postMessage({type:'canvas-agent-close'},window.location.origin)" class="action-btn" title="收起创作助手" aria-label="收起创作助手"><i data-lucide="panel-right-close"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <aside id="historyPopover" class="chat-rail">
+                <div class="rail-head">
+                    <div class="rail-brand-mark"><i data-lucide="message-square-text"></i></div>
+                    <div>
+                        <div class="rail-kicker">工作区</div>
+                        <div class="rail-title"><span class="rail-title-default">GPT 对话</span><span class="rail-title-agent">历史记录</span></div>
+                    </div>
+                    <button onclick="event.stopPropagation();toggleHistory(false)" class="rail-close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+                </div>
+                <button onclick="event.stopPropagation();newConversation()" class="rail-new" title="新建对话" data-i18n-title="chat.newConversation"><i data-lucide="plus"></i><span data-i18n="chat.new">新建</span></button>
+                <div id="threadList" class="thread-list"></div>
+            </aside>
+
+            <aside id="skillPickerPopover" class="skill-picker-popover" aria-label="创作方式选择"></aside>
+
+            <div class="conversation-workspace">
+                <section id="messages" class="messages"></section>
+                <aside id="conversationOutline" class="conversation-outline" aria-label="本次对话梗概" hidden></aside>
+            </div>
+
+            <section id="agentSkillShelf" class="agent-skill-shelf" aria-label="推荐创作方式" hidden></section>
+
+            <div class="composer-wrap">
+                <div id="chatConnectionStatus" class="chat-connection-status" role="status" aria-live="polite" hidden><span id="chatConnectionText"></span><button id="chatConnectionRetry" type="button" onclick="retryChatConnection()" hidden>重新连接</button></div>
+                <div class="composer">
+                    <div id="composerBody" class="composer-body">
+                        <textarea id="messageInput" rows="4" placeholder="输入消息，回车发送，Shift+回车换行…" data-i18n-placeholder="chat.inputPlaceholder" oninput="autoGrow(this)" onkeydown="handleKey(event)"></textarea>
+                        <div id="refStrip" class="ref-strip"></div>
+                        <div class="composer-inside-foot">
+                            <div class="left-tools">
+                                <div class="inline-controls">
+                                    <input id="attachmentInput" class="file-input" type="file" multiple onchange="uploadFiles(this.files); this.value='';">
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('attachmentInput')?.click()" title="上传附件" aria-label="上传附件">
+                                        <i data-lucide="plus"></i>
+                                    </button>
+                                    <div id="modelPicker" class="model-picker">
+                                        <button id="modelPickerBtn" class="model-picker-button" onclick="event.stopPropagation();toggleModelPicker()" title="选择平台和模型">
+                                            <i data-lucide="box"></i>
+                                            <span class="model-picker-labels">
+                                                <span id="modelPickerProvider" class="model-picker-provider">平台</span>
+                                                <span class="model-picker-dot"></span>
+                                                <span id="modelPickerModel" class="model-picker-model">模型</span>
+                                            </span>
+                                            <i data-lucide="chevron-up"></i>
+                                        </button>
+                                        <div id="modelPickerPopover" class="model-picker-popover" onclick="event.stopPropagation()">
+                                            <div class="model-picker-head">
+                                                <div id="modelPickerTitle" class="model-picker-title">模型选择</div>
+                                                <div id="modelPickerScope" class="model-picker-scope"></div>
+                                            </div>
+                                            <div class="model-picker-body">
+                                                <div id="modelProviderList" class="model-picker-list"></div>
+                                                <div id="modelList" class="model-picker-list"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button id="skillPickerBtn" type="button" class="upload-btn" onclick="event.stopPropagation();toggleSkillPicker()" title="创作方式" aria-label="创作方式">
+                                        <i data-lucide="sparkles"></i>
+                                    </button>
+                                    <div id="imageControls" class="image-controls hidden">
+                                        <div id="resolutionPicker" class="resolution-picker" title="比例和分辨率">
+                                            <button id="resolutionPickerBtn" class="resolution-picker-button" onclick="event.stopPropagation();toggleResolutionPicker()" title="比例和分辨率">
+                                                <i data-lucide="ruler"></i>
+                                                <span class="resolution-picker-labels">
+                                                    <span id="resolutionPickerType" class="resolution-picker-type">尺寸</span>
+                                                    <span class="resolution-picker-dot"></span>
+                                                    <span id="resolutionPickerValue" class="resolution-picker-value">自动</span>
+                                                </span>
+                                                <i data-lucide="chevron-up"></i>
+                                            </button>
+                                            <div id="resolutionPickerPopover" class="resolution-picker-popover" onclick="event.stopPropagation()">
+                                                <div class="resolution-picker-head">
+                                                    <div class="resolution-picker-title">尺寸选择</div>
+                                                    <div id="resolutionPickerScope" class="resolution-picker-scope">
+                                                        <button id="resolutionScopeAuto" type="button" class="active" onclick="setResolutionPickerScope('auto')">自动</button>
+                                                        <button id="resolutionScopePreset" type="button" onclick="setResolutionPickerScope('preset')">内置尺寸</button>
+                                                        <button id="resolutionScopeCustom" type="button" onclick="setResolutionPickerScope('custom')">自定义</button>
+                                                    </div>
+                                                </div>
+                                                <div id="resolutionAutoPane" class="resolution-picker-pane custom">
+                                                    <div class="resolution-custom-box">
+                                                        <div class="resolution-custom-title">自动尺寸</div>
+                                                        <div class="resolution-custom-hint">默认 1024x1024；提示词包含比例或明确尺寸时自动匹配。</div>
+                                                    </div>
+                                                </div>
+                                                <div id="resolutionPresetPane" class="resolution-picker-pane preset hidden">
+                                                    <div id="resolutionRatioList" class="resolution-picker-list">
+                                                        <button id="chat-ratio-square" type="button" class="resolution-picker-option active" onclick="selectBuiltInRatio('square')"><span>1:1</span><small>正方形</small></button>
+                                                        <button id="chat-ratio-portrait" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('portrait')"><span>2:3</span><small>竖图</small></button>
+                                                        <button id="chat-ratio-landscape" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('landscape')"><span>3:2</span><small>横图</small></button>
+                                                        <button id="chat-ratio-portrait43" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('portrait43')"><span>3:4</span><small>竖图</small></button>
+                                                        <button id="chat-ratio-landscape43" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('landscape43')"><span>4:3</span><small>横图</small></button>
+                                                        <button id="chat-ratio-story" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('story')"><span>9:16</span><small>竖屏</small></button>
+                                                        <button id="chat-ratio-wide" type="button" class="resolution-picker-option" onclick="selectBuiltInRatio('wide')"><span>16:9</span><small>宽屏</small></button>
+                                                    </div>
+                                                    <div id="resolutionLevelList" class="resolution-picker-list">
+                                                        <button type="button" class="resolution-picker-option" data-resolution="1k" onclick="selectResolutionPreset('1k')"><span>1K</span><small id="resolutionPreset1k">1024x1024</small></button>
+                                                        <button type="button" class="resolution-picker-option" data-resolution="2k" onclick="selectResolutionPreset('2k')"><span>2K</span><small id="resolutionPreset2k">1536x1536</small></button>
+                                                        <button type="button" class="resolution-picker-option" data-resolution="4k" onclick="selectResolutionPreset('4k')"><span>4K</span><small id="resolutionPreset4k">2048x2048</small></button>
+                                                    </div>
+                                                </div>
+                                                <div id="resolutionCustomPane" class="resolution-picker-pane custom hidden">
+                                                    <div class="resolution-custom-box">
+                                                        <div class="resolution-custom-title">自定义分辨率</div>
+                                                        <div class="resolution-custom-row">
+                                                            <input id="customResolutionWidth" type="number" min="256" max="8192" step="1" placeholder="宽">
+                                                            <span>x</span>
+                                                            <input id="customResolutionHeight" type="number" min="256" max="8192" step="1" placeholder="高">
+                                                            <button type="button" onclick="applyCustomResolution()">应用</button>
+                                                        </div>
+                                                        <div id="customResolutionHint" class="resolution-custom-hint">输入 256-8192 之间的宽度和高度</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="sendBtn" onclick="sendMessage()" class="send-btn" title="发送" data-i18n-title="chat.send"><i class="default-send-icon" data-lucide="send"></i><i class="agent-send-icon" data-lucide="arrow-up"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div id="imagePreviewModal" class="image-preview-modal" onclick="closeImagePreview()">
+        <button class="image-preview-close" title="关闭" aria-label="关闭" onclick="event.stopPropagation();closeImagePreview()"><i data-lucide="x"></i></button>
+        <img id="imagePreviewImg" src="" alt="preview" onclick="event.stopPropagation()">
+    </div>
+
+    <script>
+        lucide.createIcons();
+        function tr(key){ return window.StudioI18n ? StudioI18n.t(key) : key; }
+        function defaultTitle(){ return tr('chat.newConversation'); }
+        function setChatTitle(title){
+            document.getElementById('chatTitle').textContent = title || defaultTitle();
+        }
+        function applyLanguage(lang){
+            if(lang && window.StudioI18n) StudioI18n.set(lang);
+            document.title = tr('chat.title');
+            if(!currentConversation?.title || currentConversation.title === '新对话' || currentConversation.title === 'New Chat') setChatTitle('');
+            renderThreads();
+        }
+        window.addEventListener('message', event => {
+            if(event.data?.type === 'studio-lang') applyLanguage(event.data.lang);
+        });
+        window.addEventListener('studio-lang-change', () => {
+            document.title = tr('chat.title');
+            if(!currentConversation?.title || currentConversation.title === '新对话' || currentConversation.title === 'New Chat') setChatTitle('');
+            renderThreads();
+        });
+        function syncAgentEmbedViewport(){
+            if(!document.documentElement.classList.contains('agent-embed')) return;
+            const height = Math.max(1, document.documentElement.clientHeight);
+            document.body.style.setProperty('height', `${height}px`, 'important');
+            document.querySelector('.chat-shell')?.style.setProperty('height', `${height}px`, 'important');
+        }
+        window.addEventListener('resize', () => {
+            syncAgentEmbedViewport();
+            if(document.getElementById('modelPicker')?.classList.contains('open')) positionModelPicker();
+            if(document.getElementById('resolutionPicker')?.classList.contains('open')) positionResolutionPicker();
+        });
+        function uuid(){
+            if(crypto?.randomUUID) return crypto.randomUUID();
+            return 'u-' + Math.random().toString(16).slice(2) + Date.now();
+        }
+
+        const USER_KEY = 'gpt_chat_browser_user';
+        const CHAT_SETTINGS_KEY = 'gpt_chat_settings_v1';
+        const CHAT_LAST_CONVERSATION_KEY = 'gpt_chat_last_conversation_v1';
+        const CHAT_ACTIVE_SKILL_KEY = 'gpt_chat_active_skill_v1';
+        const CHAT_ATTACHMENT_MAX = 20;
+        const CHAT_SIZE_MODE_VERSION = 2;
+        const CHAT_DEFAULT_MODEL_VERSION = 2;
+        const CHAT_DEFAULT_MODEL = 'gpt-6-astra';
+        const CHAT_DEFAULT_IMAGE_VERSION = 1;
+        const userId = localStorage.getItem(USER_KEY) || uuid();
+        localStorage.setItem(USER_KEY, userId);
+
+        function readChatSettings(){
+            try {
+                const raw = localStorage.getItem(CHAT_SETTINGS_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch(e) {
+                return {};
+            }
+        }
+
+        function isObject(value){
+            return value && typeof value === 'object' && !Array.isArray(value);
+        }
+
+        const savedChatSettings = readChatSettings();
+        let migrateDefaultChatModel = savedChatSettings.defaultChatModelVersion !== CHAT_DEFAULT_MODEL_VERSION;
+        const migrateDefaultImageProvider = savedChatSettings.defaultImageVersion !== CHAT_DEFAULT_IMAGE_VERSION;
+        let conversations = [];
+        let currentConversation = null;
+        let followLatestMessage = true;
+        let mode = 'chat';
+        let provider = savedChatSettings.provider || '';
+        let msModel = savedChatSettings.msModel || '';
+        let activeChatModel = savedChatSettings.activeChatModel || '';
+        let activeImageProvider = migrateDefaultImageProvider ? 'comfly' : (savedChatSettings.activeImageProvider || 'comfly');
+        let activeImageModel = migrateDefaultImageProvider ? '' : (savedChatSettings.activeImageModel || '');
+        let systemPrompt = String(savedChatSettings.systemPrompt || '').trim();
+        let apiProviders = [];
+        let chatProviderModels = isObject(savedChatSettings.chatProviderModels) ? savedChatSettings.chatProviderModels : {};
+        let chatRatio = ['square','portrait','portrait43','landscape43','landscape','story','wide'].includes(savedChatSettings.chatRatio) ? savedChatSettings.chatRatio : 'square';
+        let chatResolution = savedChatSettings.chatSizeModeVersion === CHAT_SIZE_MODE_VERSION && ['auto','1k','2k','4k','custom'].includes(savedChatSettings.chatResolution) ? savedChatSettings.chatResolution : 'auto';
+        let chatPresetResolution = ['1k','2k','4k'].includes(savedChatSettings.chatPresetResolution) ? savedChatSettings.chatPresetResolution : (chatResolution === 'custom' ? '1k' : chatResolution);
+        let chatCustomSize = normalizeChatCustomSize(savedChatSettings.chatCustomSize || '') || '1024x1024';
+        let modelPickerScope = 'chat';
+        let modelPickerHome = null;
+        let resolutionPickerHome = null;
+        let refs = [];
+        window.addEventListener('message', event => {
+            if(event.origin !== window.location.origin || event.data?.type !== 'canvas-agent-add-selection') return;
+            window.activateCanvasAgentEmbed?.();
+            const incoming = Array.isArray(event.data.attachments) ? event.data.attachments.filter(item => item?.url) : [];
+            const known = new Set(refs.map(item => item?.url).filter(Boolean));
+            incoming.forEach(item => {
+                if(refs.length >= CHAT_ATTACHMENT_MAX || known.has(item.url)) return;
+                refs.push(item);
+                known.add(item.url);
+            });
+            renderRefs();
+            const input = document.getElementById('messageInput');
+            if(input){
+                const text = String(event.data.text || '').trim();
+                input.value = [input.value.trim(), text].filter(Boolean).join('\n');
+                autoGrow(input);
+                input.focus();
+            }
+        });
+        let config = { chat_model: CHAT_DEFAULT_MODEL, image_model: 'gpt-image-2', ms_chat_models: [] };
+        let chatConfigReady = false;
+        let chatConfigError = '';
+        let chatSending = false;
+        const AGENT_SKILLS = [
+            {id:'pixar', name:'三维动画风格', command:'/pixar-animation', desc:'鲜明角色与动画叙事', icon:'clapperboard', prompt:'你是三维动画短片导演。用鲜明的角色轮廓、清晰的情绪表演、富有弹性的动作和温暖的叙事节奏设计画面，同时避免直接复刻任何现有角色。'},
+            {id:'viral', name:'画面构图分析', command:'/viral-video-remake', desc:'分析主体、构图和光线', icon:'scan-search', prompt:'你是画面构图分析师。根据用户提供的图片或描述，分析主体位置、视觉层次、色彩、光线和空间关系，并整理成可编辑的中文图片提示词。'},
+            {id:'storyboard', name:'故事分镜', command:'/storyboard', desc:'把创意拆成可执行镜头', icon:'panels-top-left', prompt:'你是专业分镜导演。把用户的创意拆成结构清晰、可直接制作的镜头，并明确景别、动作、运镜、光线和声音。'},
+            {id:'character', name:'角色一致性', command:'/character-lock', desc:'锁定人物外观与连续性', icon:'user-round-check', prompt:'你是角色一致性监督。回答时优先固定人物的脸部特征、发型、服装、体型、道具和场景连续性，并指出容易漂移的细节。'},
+            {id:'product', name:'产品广告', command:'/product-film', desc:'突出卖点与使用场景', icon:'package-check', prompt:'你是商业产品广告导演。将产品卖点转化为可视化镜头，明确使用场景、材质表现、光线、机位和结尾品牌记忆点。'},
+            {id:'cinematic', name:'电影质感', command:'/cinematic-look', desc:'强化表演、镜头与光线', icon:'film', prompt:'你是电影摄影指导。用具体的景别、机位、镜头运动、表演调度、光线和环境声音描述画面，避免空泛的电影感形容词。'}
+        ];
+        let agentSkillShelfOffset = 0;
+        let activeSkillId = (() => {
+            try {
+                const saved = localStorage.getItem(CHAT_ACTIVE_SKILL_KEY) || '';
+                if(AGENT_SKILLS.some(item => item.id === saved)) return saved;
+                localStorage.removeItem(CHAT_ACTIVE_SKILL_KEY);
+                return '';
+            } catch(e){ return ''; }
+        })();
+
+        const SIZE_OPTIONS = {
+            square: [['1024x1024','1k'], ['1536x1536','2k'], ['2048x2048','4k']],
+            portrait: [['720x1080','1k'], ['1024x1536','2k'], ['1365x2048','4k']],
+            portrait43: [['1008x1344','1k'], ['1536x2048','2k'], ['2448x3264','4k']],
+            landscape43: [['1344x1008','1k'], ['2048x1536','2k'], ['3264x2448','4k']],
+            landscape: [['1080x720','1k'], ['1536x1024','2k'], ['2048x1365','4k']],
+            story: [['720x1280','1k'], ['1080x1920','2k'], ['1440x2560','4k']],
+            wide: [['1280x720','1k'], ['1920x1080','2k'], ['2560x1440','4k']]
+        };
+
+        const headers = () => ({'Content-Type':'application/json', 'X-User-ID':userId});
+
+        function rememberConversation(id){
+            try {
+                if(id) localStorage.setItem(CHAT_LAST_CONVERSATION_KEY, id);
+                else localStorage.removeItem(CHAT_LAST_CONVERSATION_KEY);
+            } catch(e) {}
+        }
+
+        function rememberedConversation(){
+            try { return localStorage.getItem(CHAT_LAST_CONVERSATION_KEY) || ''; }
+            catch(e) { return ''; }
+        }
+
+        function saveChatSettings(){
+            try {
+                localStorage.setItem(CHAT_SETTINGS_KEY, JSON.stringify({
+                    mode,
+                    provider,
+                    msModel,
+                    activeChatModel,
+                    activeImageProvider,
+                    activeImageModel,
+                    systemPrompt,
+                    chatProviderModels,
+                    chatRatio,
+                    chatResolution,
+                    chatPresetResolution,
+                    chatCustomSize,
+                    modelPickerScope,
+                    chatSizeModeVersion: CHAT_SIZE_MODE_VERSION,
+                    defaultChatModelVersion: CHAT_DEFAULT_MODEL_VERSION,
+                    defaultImageVersion: CHAT_DEFAULT_IMAGE_VERSION
+                }));
+            } catch(e) {}
+        }
+
+        function syncSystemPromptUI(){
+            const input = document.getElementById('systemPromptInput');
+            if(input) input.value = systemPrompt || '';
+        }
+
+        function toggleSystemPrompt(force){
+            const pop = document.getElementById('systemPromptPopover');
+            if(!pop) return;
+            const shouldOpen = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+            pop.classList.toggle('open', shouldOpen);
+            if(shouldOpen){
+                toggleHistory(false);
+                syncSystemPromptUI();
+                lucide.createIcons();
+            }
+        }
+
+        function saveSystemPromptFromUI(){
+            const input = document.getElementById('systemPromptInput');
+            systemPrompt = String(input?.value || '').trim();
+            saveChatSettings();
+            toggleSystemPrompt(false);
+        }
+
+        function clearSystemPrompt(){
+            systemPrompt = '';
+            const input = document.getElementById('systemPromptInput');
+            if(input) input.value = '';
+            saveChatSettings();
+        }
+
+        function currentSystemPrompt(){
+            const pop = document.getElementById('systemPromptPopover');
+            const input = document.getElementById('systemPromptInput');
+            const value = pop?.classList.contains('open') && input ? input.value : systemPrompt;
+            const skillPrompt = AGENT_SKILLS.find(item => item.id === activeSkillId)?.prompt || '';
+            return [skillPrompt, String(value || '').trim()].filter(Boolean).join('\n\n');
+        }
+
+        function renderAgentSkills(){
+            const pop = document.getElementById('skillPickerPopover');
+            const button = document.getElementById('skillPickerBtn');
+            if(!pop || !button) return;
+            const active = AGENT_SKILLS.find(item => item.id === activeSkillId);
+            pop.innerHTML = `<div class="skill-picker-head"><strong>选择创作方式</strong><span>${active ? `已启用：${escapeHtml(active.name)}` : '未启用'}</span></div><div class="skill-picker-grid">${AGENT_SKILLS.map(item => `<button type="button" class="skill-picker-card ${item.id === activeSkillId ? 'active' : ''}" onclick="selectAgentSkill('${item.id}')"><span class="skill-picker-icon"><i data-lucide="${item.icon}"></i></span><span class="skill-picker-copy"><span class="skill-picker-name">${escapeHtml(item.name)}</span><span class="skill-picker-desc">${escapeHtml(item.desc)}</span></span></button>`).join('')}<button type="button" class="skill-picker-clear" onclick="selectAgentSkill('')">不使用创作方式</button></div>`;
+            button.classList.toggle('active', Boolean(active));
+            button.title = active ? `创作方式：${active.name}` : '创作方式';
+            renderAgentSkillShelf();
+            lucide.createIcons();
+        }
+
+        function renderAgentSkillShelf(){
+            const shelf = document.getElementById('agentSkillShelf');
+            if(!shelf || !window.isCanvasAgentEmbed?.()) return;
+            const count = Math.min(2, AGENT_SKILLS.length);
+            const featured = Array.from({length:count}, (_, index) => AGENT_SKILLS[(agentSkillShelfOffset + index) % AGENT_SKILLS.length]);
+            shelf.innerHTML = `<div class="agent-skill-shelf-head"><div class="agent-skill-shelf-title"><i data-lucide="bot"></i><span>选择创作方式，开始对话</span></div><button type="button" class="agent-skill-refresh" onclick="rotateAgentSkills()"><i data-lucide="refresh-cw"></i><span>换一批</span></button></div><div class="agent-skill-featured">${featured.map(item => `<button type="button" class="agent-skill-featured-card ${item.id === activeSkillId ? 'active' : ''}" onclick="selectAgentSkill('${item.id}')"><span class="agent-skill-featured-icon"><i data-lucide="${item.icon}"></i></span><span class="agent-skill-featured-copy"><span class="agent-skill-featured-name">${escapeHtml(item.name)}</span><span class="agent-skill-featured-command">${escapeHtml(item.desc)}</span></span></button>`).join('')}</div>`;
+            lucide.createIcons();
+        }
+
+        function rotateAgentSkills(){
+            agentSkillShelfOffset = (agentSkillShelfOffset + 2) % AGENT_SKILLS.length;
+            renderAgentSkillShelf();
+        }
+
+        function selectAgentSkill(id){
+            activeSkillId = AGENT_SKILLS.some(item => item.id === id) ? id : '';
+            try {
+                if(activeSkillId) localStorage.setItem(CHAT_ACTIVE_SKILL_KEY, activeSkillId);
+                else localStorage.removeItem(CHAT_ACTIVE_SKILL_KEY);
+            } catch(e) {}
+            renderAgentSkills();
+            toggleSkillPicker(false);
+        }
+
+        function toggleSkillPicker(force){
+            const pop = document.getElementById('skillPickerPopover');
+            if(!pop) return;
+            const shouldOpen = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+            pop.classList.toggle('open', shouldOpen);
+            if(shouldOpen){
+                toggleModelPicker(false);
+                toggleResolutionPicker(false);
+                toggleHistory(false);
+                toggleSystemPrompt(false);
+                renderAgentSkills();
+            }
+        }
+
+        function uniqueModels(list){
+            const seen = new Set();
+            return (list || []).map(item => String(item || '').trim()).filter(item => item && !seen.has(item) && seen.add(item));
+        }
+        function chatProviders(){
+            return (apiProviders || []).filter(p => p.id !== 'modelscope' && p.enabled !== false && (p.chat_models || []).length);
+        }
+        function imageProviders(){
+            return (apiProviders || []).filter(p => p.id !== 'modelscope' && p.enabled !== false && (p.image_models || []).length);
+        }
+        function providerById(id, kind='chat'){
+            const list = kind === 'image' ? imageProviders() : chatProviders();
+            return list.find(p => p.id === id) || list[0];
+        }
+        function activePickerKind(){
+            return 'chat';
+        }
+        function currentProviderId(kind=activePickerKind()){
+            return kind === 'image' ? activeImageProvider : provider;
+        }
+        function modelListForCurrent(kind=activePickerKind()){
+            const item = providerById(currentProviderId(kind), kind);
+            return uniqueModels(kind === 'image' ? item?.image_models : item?.chat_models);
+        }
+        function currentModel(kind=activePickerKind()){
+            return kind === 'image' ? activeImageModel : (provider === 'modelscope' ? (msModel || activeChatModel) : activeChatModel);
+        }
+        function providerNameById(id, kind=activePickerKind()){
+            const item = providerById(id, kind);
+            return item?.name || item?.id || '平台';
+        }
+        function shortModelName(value){
+            return String(value || '').split('/').pop().split(':')[0] || '模型';
+        }
+        function chatModelIconName(providerItem, model){
+            const text = `${providerItem?.name || ''} ${providerItem?.id || ''} ${model || ''}`.toLowerCase();
+            if(text.includes('claude') || text.includes('anthropic')) return 'brain-circuit';
+            if(text.includes('gemini') || text.includes('google')) return 'sparkles';
+            if(text.includes('grok') || text.includes('xai')) return 'circle-dot';
+            if(text.includes('gpt') || text.includes('openai')) return 'bot';
+            return 'box';
+        }
+        function chatModelDescription(providerItem, model){
+            const text = `${providerItem?.name || ''} ${providerItem?.id || ''} ${model || ''}`.toLowerCase();
+            if(text.includes('claude') || text.includes('anthropic')) return '长文本理解与复杂任务推理';
+            if(text.includes('gemini') || text.includes('google')) return '多模态理解与快速响应';
+            if(text.includes('grok') || text.includes('xai')) return '实时信息理解与创意对话';
+            if(text.includes('gpt') || text.includes('openai')) return '通用对话、推理与内容创作';
+            return `${providerItem?.name || providerItem?.id || '平台'} 对话模型`;
+        }
+        function selectModelPickerOption(button){
+            const nextProvider = button?.dataset?.modelProvider || '';
+            const nextModel = button?.dataset?.modelValue || '';
+            if(!nextProvider || !nextModel) return;
+            provider = nextProvider;
+            activeChatModel = nextModel;
+            chatProviderModels[provider] = nextModel;
+            if(provider === 'modelscope') msModel = nextModel;
+            renderProviderControls();
+            updateModelLabel();
+            saveChatSettings();
+            setChatConnectionStatus(chatSubmissionError());
+            toggleModelPicker(false);
+        }
+        function renderProviderControls(){
+            const kind = activePickerKind();
+            const providers = kind === 'image' ? imageProviders() : chatProviders();
+            const pid = currentProviderId(kind);
+            if(!providers.some(p => p.id === pid)) {
+                if(kind === 'image') activeImageProvider = providers.find(p => uniqueModels(p.image_models || []).includes(config.image_model))?.id || providers[0]?.id || '';
+                else provider = providers.find(p => uniqueModels(p.chat_models || []).includes(config.chat_model))?.id || providers[0]?.id || '';
+            }
+            const models = modelListForCurrent(kind);
+            if(kind === 'image' && !models.includes(activeImageModel)) activeImageModel = models.includes(config.image_model) ? config.image_model : (models[0] || '');
+            if(kind !== 'image' && !models.includes(activeChatModel)) activeChatModel = chatProviderModels[provider] && models.includes(chatProviderModels[provider]) ? chatProviderModels[provider] : (models.includes(config.chat_model) ? config.chat_model : (models[0] || ''));
+            if(kind !== 'image' && provider === 'modelscope') msModel = activeChatModel;
+            renderModelPicker();
+        }
+
+        function validateSavedProviderState(){
+            const chatProviderList = chatProviders();
+            const preferredChatProvider = chatProviderList.find(p => uniqueModels(p.chat_models || []).includes(config.chat_model));
+            const savedChatProvider = chatProviderList.find(p => p.id === provider);
+            // 只迁移原默认组合一次；其他模型选择与历史消息保持原样。
+            if(migrateDefaultChatModel && activeChatModel === 'gpt-5.6-sol' && uniqueModels(savedChatProvider?.chat_models || []).includes(CHAT_DEFAULT_MODEL)){
+                activeChatModel = CHAT_DEFAULT_MODEL;
+                chatProviderModels[provider] = activeChatModel;
+            }
+            migrateDefaultChatModel = false;
+            provider = chatProviderList.some(p => p.id === provider) ? provider : (preferredChatProvider?.id || chatProviderList[0]?.id || '');
+            const chatModels = uniqueModels(providerById(provider, 'chat')?.chat_models || []);
+            const rememberedChatModel = chatProviderModels[provider];
+            activeChatModel = chatModels.includes(activeChatModel)
+                ? activeChatModel
+                : (chatModels.includes(rememberedChatModel) ? rememberedChatModel : (chatModels.includes(config.chat_model) ? config.chat_model : (chatModels[0] || '')));
+            chatProviderModels[provider] = activeChatModel;
+            if(provider === 'modelscope') msModel = activeChatModel;
+            if(config.ms_chat_models?.length && msModel && !config.ms_chat_models.includes(msModel)) msModel = config.ms_chat_models[0];
+            if(config.ms_chat_models?.length && provider === 'modelscope') activeChatModel = msModel || config.ms_chat_models[0];
+
+            const imageProviderList = imageProviders();
+            const preferredImageProvider = imageProviderList.find(p => uniqueModels(p.image_models || []).includes(config.image_model));
+            activeImageProvider = imageProviderList.some(p => p.id === activeImageProvider) ? activeImageProvider : (preferredImageProvider?.id || imageProviderList[0]?.id || '');
+            const imageModels = uniqueModels(providerById(activeImageProvider, 'image')?.image_models || []);
+            activeImageModel = imageModels.includes(activeImageModel) ? activeImageModel : (imageModels.includes(config.image_model) ? config.image_model : (imageModels[0] || ''));
+            mode = 'chat';
+            modelPickerScope = 'chat';
+        }
+
+        async function loadConfig(){
+            chatConfigReady = false;
+            try {
+                const data = await fetch('/api/config').then(readChatResponse);
+                config = { ...config, ...data };
+                apiProviders = Array.isArray(config.api_providers) ? config.api_providers : [];
+                const availableChatModels = uniqueModels(chatProviders().flatMap(p => p.chat_models || []));
+                config.chat_model = availableChatModels.includes(CHAT_DEFAULT_MODEL) ? CHAT_DEFAULT_MODEL : (availableChatModels.includes(config.chat_model) ? config.chat_model : (availableChatModels[0] || ''));
+                config.image_model = config.image_model || ((config.image_models || [])[0]) || 'gpt-image-2';
+                validateSavedProviderState();
+                setMode(mode, false);
+                updateModelLabel();
+                saveChatSettings();
+                chatConfigReady = true;
+                chatConfigError = '';
+                setChatConnectionStatus(chatSubmissionError());
+            } catch(e) {
+                chatConfigError = `无法加载模型配置：${chatRequestError(e)}。请点击重新连接。`;
+                setChatConnectionStatus(chatConfigError, true);
+            }
+        }
+        try {
+            const apiChannel = new BroadcastChannel('studio-api');
+            apiChannel.onmessage = async (e) => {
+                if(e.data?.type === 'providers-changed'){
+                    await loadConfig();
+                    renderProviderControls();
+                    updateModelLabel();
+                }
+            };
+        } catch(e) {}
+
+        function setProvider(p, kind=activePickerKind()) {
+            if(kind === 'image') activeImageProvider = p;
+            else provider = p;
+            const models = modelListForCurrent(kind);
+            if(kind === 'image') activeImageModel = models[0] || activeImageModel;
+            else {
+                activeChatModel = chatProviderModels[provider] && models.includes(chatProviderModels[provider]) ? chatProviderModels[provider] : (models[0] || activeChatModel);
+                if(provider === 'modelscope') msModel = activeChatModel;
+            }
+            renderProviderControls();
+            updateModelLabel();
+            saveChatSettings();
+        }
+        function setActiveModel(model, kind=activePickerKind()){
+            if(kind === 'image') activeImageModel = model;
+            else {
+                activeChatModel = model;
+                chatProviderModels[provider] = model;
+                if(provider === 'modelscope') msModel = model;
+            }
+            renderProviderControls();
+            updateModelLabel();
+            saveChatSettings();
+            setChatConnectionStatus(chatSubmissionError());
+        }
+
+        function toggleModelPicker(force){
+            const picker = document.getElementById('modelPicker');
+            const pop = document.getElementById('modelPickerPopover');
+            const shouldOpen = typeof force === 'boolean' ? force : !picker.classList.contains('open');
+            picker.classList.toggle('open', shouldOpen);
+            pop?.classList.toggle('open', shouldOpen);
+            if(shouldOpen) {
+                toggleSkillPicker(false);
+                toggleResolutionPicker(false);
+                if(pop && pop.parentElement !== document.body) {
+                    modelPickerHome = picker;
+                    document.body.appendChild(pop);
+                }
+                if(mode === 'image') modelPickerScope = 'image';
+                if(mode === 'chat') modelPickerScope = 'chat';
+                renderModelPicker();
+                positionModelPicker();
+                lucide.createIcons();
+            } else if(pop && modelPickerHome && pop.parentElement === document.body) {
+                modelPickerHome.appendChild(pop);
+            }
+        }
+
+        function popoverCoordinateSpace(){
+            const body = document.body;
+            const rect = body.getBoundingClientRect();
+            const scaleX = Math.max(.01, rect.width / Math.max(1, body.offsetWidth));
+            const scaleY = Math.max(.01, rect.height / Math.max(1, body.offsetHeight));
+            return {
+                x: value => (value - rect.left) / scaleX,
+                y: value => (value - rect.top) / scaleY,
+                width: value => value / scaleX,
+                height: value => value / scaleY,
+                scaleY,
+            };
+        }
+
+        function positionModelPicker(){
+            const btn = document.getElementById('modelPickerBtn');
+            const pop = document.getElementById('modelPickerPopover');
+            if(!btn || !pop) return;
+            const rect = btn.getBoundingClientRect();
+            const viewportW = (window.visualViewport?.width || window.innerWidth);
+            const viewportH = (window.visualViewport?.height || window.innerHeight);
+            const width = Math.min(380, Math.max(300, viewportW - 32));
+            const estimatedHeight = Math.min(390, Math.max(260, viewportH * .62));
+            const availableAbove = Math.max(180, rect.top - 14);
+            const maxHeight = Math.min(390, availableAbove, viewportH - 32);
+            const left = Math.min(Math.max(16, rect.left), Math.max(16, viewportW - width - 16));
+            const top = Math.max(12, rect.top - maxHeight - 10);
+            const space = popoverCoordinateSpace();
+            pop.style.setProperty('--model-picker-left', `${Math.round(space.x(left))}px`);
+            pop.style.setProperty('--model-picker-top', `${Math.round(space.y(Math.max(16, top)))}px`);
+            pop.style.setProperty('--model-picker-width', `${Math.round(space.width(width))}px`);
+            pop.style.setProperty('--model-picker-max-height', `${Math.round(space.height(maxHeight))}px`);
+            requestAnimationFrame(() => {
+                const box = pop.getBoundingClientRect();
+                const nextLeft = box.right > viewportW - 12 ? (left - (box.right - viewportW + 12)) : left;
+                const overlap = box.bottom - (rect.top - 8);
+                const nextTop = overlap > 0 ? (top - overlap - 2) : top;
+                pop.style.setProperty('--model-picker-left', `${Math.round(space.x(Math.max(12, nextLeft)))}px`);
+                pop.style.setProperty('--model-picker-top', `${Math.round(space.y(Math.max(12, nextTop)))}px`);
+            });
+        }
+        function toggleResolutionPicker(force){
+            const picker = document.getElementById('resolutionPicker');
+            const pop = document.getElementById('resolutionPickerPopover');
+            if(!picker) return;
+            const shouldOpen = typeof force === 'boolean' ? force : !picker.classList.contains('open');
+            picker.classList.toggle('open', shouldOpen);
+            pop?.classList.toggle('open', shouldOpen);
+            if(shouldOpen){
+                toggleModelPicker(false);
+                if(pop && pop.parentElement !== document.body){
+                    resolutionPickerHome = picker;
+                    document.body.appendChild(pop);
+                }
+                updateChatResolutionUI();
+                positionResolutionPicker();
+                lucide.createIcons();
+            } else if(pop && resolutionPickerHome && pop.parentElement === document.body){
+                resolutionPickerHome.appendChild(pop);
+            }
+        }
+
+        function positionResolutionPicker(){
+            const btn = document.getElementById('resolutionPickerBtn');
+            const pop = document.getElementById('resolutionPickerPopover');
+            if(!btn || !pop) return;
+            const rect = btn.getBoundingClientRect();
+            const viewportW = (window.visualViewport?.width || window.innerWidth);
+            const viewportH = (window.visualViewport?.height || window.innerHeight);
+            const desiredWidth = chatResolution === 'auto' ? 300 : (chatResolution === 'custom' ? 340 : 420);
+            const width = Math.min(desiredWidth, Math.max(260, viewportW - 32));
+            const safeX = 12;
+            const safeTop = 12;
+            const safeBottom = 18;
+            const gap = 10;
+            const left = Math.min(Math.max(safeX, rect.left + rect.width / 2 - width / 2), Math.max(safeX, viewportW - width - safeX));
+            const availableAbove = Math.max(96, rect.top - safeTop - gap);
+            const initialHeight = Math.min(chatResolution === 'auto' ? 220 : 390, availableAbove, viewportH - safeTop - safeBottom);
+            const initialTop = Math.max(safeTop, rect.top - initialHeight - gap);
+            const space = popoverCoordinateSpace();
+            pop.style.setProperty('--resolution-picker-left', `${Math.round(space.x(left))}px`);
+            pop.style.setProperty('--resolution-picker-top', `${Math.round(space.y(initialTop))}px`);
+            pop.style.setProperty('--resolution-picker-width', `${Math.round(space.width(width))}px`);
+            pop.style.setProperty('--resolution-picker-max-height', `${Math.round(space.height(initialHeight))}px`);
+            pop.style.setProperty('--resolution-picker-list-height', `${Math.round(space.height(320))}px`);
+            requestAnimationFrame(() => {
+                const naturalHeight = Math.ceil((pop.scrollHeight || 160) * space.scaleY);
+                const maxHeight = Math.max(96, Math.min(naturalHeight, availableAbove, viewportH - safeTop - safeBottom));
+                const headHeight = Math.ceil(pop.querySelector('.resolution-picker-head')?.getBoundingClientRect().height || 50);
+                const listHeight = Math.max(58, maxHeight - headHeight - 20);
+                const top = Math.max(safeTop, rect.top - maxHeight - gap);
+                pop.style.setProperty('--resolution-picker-max-height', `${Math.round(space.height(maxHeight))}px`);
+                pop.style.setProperty('--resolution-picker-list-height', `${Math.round(space.height(listHeight))}px`);
+                pop.style.setProperty('--resolution-picker-top', `${Math.round(space.y(top))}px`);
+                const box = pop.getBoundingClientRect();
+                const nextLeft = box.right > viewportW - 12 ? (left - (box.right - viewportW + 12)) : left;
+                const overlap = box.bottom - (rect.top - 8);
+                const nextTop = overlap > 0 ? (top - overlap - 2) : top;
+                pop.style.setProperty('--resolution-picker-left', `${Math.round(space.x(Math.max(12, nextLeft)))}px`);
+                pop.style.setProperty('--resolution-picker-top', `${Math.round(space.y(Math.max(12, nextTop)))}px`);
+            });
+        }
+
+        function setModelPickerScope(kind){
+            modelPickerScope = 'chat';
+            renderProviderControls();
+            updateModelLabel();
+            saveChatSettings();
+        }
+
+        function renderModelPicker(){
+            const kind = activePickerKind();
+            const picker = document.getElementById('modelPicker');
+            const scope = document.getElementById('modelPickerScope');
+            const providerList = document.getElementById('modelProviderList');
+            const modelList = document.getElementById('modelList');
+            const providerLabel = document.getElementById('modelPickerProvider');
+            const modelLabel = document.getElementById('modelPickerModel');
+            const title = document.getElementById('modelPickerTitle');
+            if(!picker || !scope || !providerList || !modelList) return;
+            const currentPid = currentProviderId(kind);
+            const currentMdl = currentModel(kind);
+            providerLabel.textContent = providerNameById(currentPid, kind);
+            modelLabel.textContent = shortModelName(currentMdl);
+            title.textContent = document.documentElement.classList.contains('agent-embed') ? '选择模型' : '对话模型';
+            scope.innerHTML = '';
+            scope.style.display = 'none';
+            const providers = chatProviders();
+            providerList.innerHTML = '';
+            modelList.innerHTML = providers.length
+                ? providers.map(providerItem => {
+                    const providerName = providerItem.name || providerItem.id || '平台';
+                    const models = uniqueModels(providerItem.chat_models || []);
+                    if(!models.length) return '';
+                    const options = models.map(model => {
+                        const active = providerItem.id === currentPid && model === currentMdl;
+                        const modelName = shortModelName(model);
+                        return `<button class="model-picker-option ${active ? 'active' : ''}" type="button" role="option" aria-selected="${active ? 'true' : 'false'}" data-model-provider="${escapeHtml(providerItem.id)}" data-model-value="${escapeHtml(model)}" onclick="selectModelPickerOption(this)">
+                            <span class="model-picker-option-icon"><i data-lucide="${chatModelIconName(providerItem, model)}"></i></span>
+                            <span class="model-picker-option-copy"><strong title="${escapeHtml(modelName)}">${escapeHtml(modelName)}</strong><small title="${escapeHtml(model)}">${escapeHtml(chatModelDescription(providerItem, model))}</small></span>
+                            <span class="model-picker-option-badge">${escapeHtml(providerName)}</span>
+                        </button>`;
+                    }).join('');
+                    return `<section class="model-picker-group" role="group" aria-label="${escapeHtml(providerName)}">
+                        <div class="model-picker-group-title">${escapeHtml(providerName)}</div>
+                        <div class="model-picker-group-options">${options}</div>
+                    </section>`;
+                }).join('')
+                : `<div class="model-picker-empty">暂无模型，请到 API 设置添加</div>`;
+            lucide.createIcons();
+        }
+
+        async function loadConversations(){
+            const data = await fetch('/api/conversations', {headers:{'X-User-ID':userId}}).then(r=>r.json());
+            conversations = data.conversations || [];
+            renderThreads();
+            if(!currentConversation) {
+                const rememberedId = rememberedConversation();
+                const target = (rememberedId && conversations.find(item => item.id === rememberedId)) || conversations[0];
+                if(target) await openConversation(target.id);
+            }
+            if(!currentConversation) renderMessages([]);
+        }
+
+        function renderThreads(){
+            const list = document.getElementById('threadList');
+            list.innerHTML = '';
+            if(!conversations.length){
+                list.innerHTML = `<div class="px-3 py-8 text-center text-[11px] font-bold text-gray-300 uppercase tracking-widest">${tr('chat.noHistory')}</div>`;
+                return;
+            }
+            conversations.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'thread-row';
+                const btn = document.createElement('button');
+                btn.className = `thread-item ${currentConversation?.id === item.id ? 'active' : ''}`;
+                btn.onclick = () => openConversation(item.id, true);
+                btn.innerHTML = `<div class="text-sm font-bold truncate">${escapeHtml(item.title || defaultTitle())}</div><div class="text-[11px] opacity-50 truncate mt-1">${escapeHtml(item.last_message || '')}</div>`;
+                const rename = document.createElement('button');
+                rename.className = 'thread-action thread-rename';
+                rename.title = window.StudioI18n?.lang?.() === 'en' ? 'Rename conversation' : '重命名对话';
+                rename.setAttribute('aria-label', rename.title);
+                rename.onclick = (event) => startRenameConversation(item.id, event);
+                rename.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
+                const del = document.createElement('button');
+                del.className = 'thread-action thread-delete';
+                del.title = tr('chat.deleteTitle');
+                del.onclick = (event) => deleteConversation(item.id, event);
+                del.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+                row.appendChild(btn);
+                row.appendChild(rename);
+                row.appendChild(del);
+                list.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function startRenameConversation(id, event){
+            event.stopPropagation();
+            const item = conversations.find(conversation => conversation.id === id);
+            const row = event.currentTarget.closest('.thread-row');
+            if(!item || !row || row.classList.contains('renaming')) return;
+            row.classList.add('renaming');
+            const input = document.createElement('input');
+            input.className = 'thread-rename-input';
+            input.type = 'text';
+            input.maxLength = 80;
+            input.value = item.title || defaultTitle();
+            input.setAttribute('aria-label', window.StudioI18n?.lang?.() === 'en' ? 'Conversation title' : '对话标题');
+            input.onclick = renameEvent => renameEvent.stopPropagation();
+            const finish = async shouldSave => {
+                if(input.dataset.finished === '1') return;
+                input.dataset.finished = '1';
+                const title = input.value.trim();
+                if(!shouldSave || !title || title === String(item.title || '').trim()) {
+                    renderThreads();
+                    return;
+                }
+                input.disabled = true;
+                try {
+                    const response = await fetch(`/api/conversations/${id}`, {
+                        method:'PATCH',
+                        headers:headers(),
+                        body:JSON.stringify({title})
+                    });
+                    const data = await response.json();
+                    if(!response.ok) throw new Error(data.detail || '重命名失败');
+                    conversations = conversations.map(conversation => conversation.id === id
+                        ? {...conversation, title:data.conversation.title}
+                        : conversation);
+                    if(currentConversation?.id === id) {
+                        currentConversation = data.conversation;
+                        setChatTitle(currentConversation.title);
+                    }
+                    renderThreads();
+                } catch(error) {
+                    alert(error.message || '重命名失败');
+                    renderThreads();
+                }
+            };
+            input.onkeydown = renameEvent => {
+                if(renameEvent.key === 'Enter') {
+                    renameEvent.preventDefault();
+                    finish(true);
+                } else if(renameEvent.key === 'Escape') {
+                    renameEvent.preventDefault();
+                    finish(false);
+                }
+            };
+            input.onblur = () => finish(true);
+            row.appendChild(input);
+            input.focus();
+            input.select();
+        }
+
+        async function newConversation(){
+            if(chatSending){ setChatConnectionStatus('正在等待回复，请完成后再新建对话。'); return; }
+            const data = await fetch('/api/conversations', {method:'POST', headers:headers(), body:JSON.stringify({title:'新对话'})}).then(r=>r.json());
+            currentConversation = data.conversation;
+            followLatestMessage = true;
+            rememberConversation(currentConversation.id);
+            setChatTitle(currentConversation.title);
+            await loadConversations();
+            renderMessages([]);
+            toggleHistory(false);
+        }
+
+        async function openConversation(id, closePanel=false){
+            if(chatSending){ setChatConnectionStatus('正在等待回复，请完成后再切换对话。'); return; }
+            const data = await fetch(`/api/conversations/${id}`, {headers:{'X-User-ID':userId}}).then(r=>r.json());
+            currentConversation = data.conversation;
+            followLatestMessage = true;
+            rememberConversation(currentConversation.id);
+            setChatTitle(currentConversation.title);
+            renderThreads();
+            renderMessages(currentConversation.messages || []);
+            if(closePanel) toggleHistory(false);
+        }
+
+        async function deleteConversation(id, event){
+            event?.preventDefault?.();
+            event.stopPropagation();
+            if(chatSending){ setChatConnectionStatus('正在等待回复，请完成后再删除对话。'); return; }
+            if(!confirm(tr('chat.deleteConfirm'))) return;
+            try {
+                const response = await fetch(`/api/conversations/${id}`, {method:'DELETE', headers:{'X-User-ID':userId}});
+                let data = {};
+                try { data = await response.json(); } catch(_) {}
+                if(!response.ok || data.ok !== true) throw new Error(data.detail || `删除失败（HTTP ${response.status}）`);
+                const deletedCurrent = currentConversation?.id === id;
+                if(deletedCurrent){ currentConversation = null; rememberConversation(''); setChatTitle(''); renderMessages([]); }
+                await loadConversations();
+                if(deletedCurrent && conversations[0]) await openConversation(conversations[0].id);
+            } catch(error) {
+                setChatConnectionStatus(`删除失败：${chatRequestError(error)}`, true);
+            }
+        }
+
+        function toggleHistory(force){
+            const pop = document.getElementById('historyPopover');
+            if(!pop) return;
+            const persistentRail = !window.isCanvasAgentEmbed?.() && window.innerWidth > 900;
+            if(persistentRail){
+                pop.hidden = false;
+                pop.setAttribute('aria-hidden', 'false');
+                pop.classList.add('open');
+                return;
+            }
+            const shouldOpen = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+            pop.hidden = !shouldOpen;
+            pop.setAttribute('aria-hidden', String(!shouldOpen));
+            pop.classList.toggle('open', shouldOpen);
+            if(shouldOpen){
+                toggleSystemPrompt(false);
+                lucide.createIcons();
+            }
+        }
+
+        document.addEventListener('click', (event) => {
+            const skillPopover = document.getElementById('skillPickerPopover');
+            const skillButton = document.getElementById('skillPickerBtn');
+            if(skillPopover?.classList.contains('open') && !skillPopover.contains(event.target) && !skillButton?.contains(event.target)) toggleSkillPicker(false);
+            const picker = document.getElementById('modelPicker');
+            const popover = document.getElementById('modelPickerPopover');
+            if(picker?.classList.contains('open') && !picker.contains(event.target) && !popover?.contains(event.target)) toggleModelPicker(false);
+            const resolutionPicker = document.getElementById('resolutionPicker');
+            const resolutionPopover = document.getElementById('resolutionPickerPopover');
+            if(resolutionPicker?.classList.contains('open') && !resolutionPicker.contains(event.target) && !resolutionPopover?.contains(event.target)) toggleResolutionPicker(false);
+            if(window.innerWidth > 900) return;
+            const rail = document.getElementById('historyPopover');
+            const actions = document.querySelector('.top-actions');
+            if(rail?.classList.contains('open') && !rail.contains(event.target) && actions && !actions.contains(event.target)) toggleHistory(false);
+        });
+
+        function setMode(next, persist = true){
+            mode = 'chat';
+            modelPickerScope = 'chat';
+            toggleModelPicker(false);
+            toggleResolutionPicker(false);
+            document.getElementById('chatModeBtn')?.classList.add('active');
+            document.getElementById('agentModeBtn')?.classList.remove('active');
+            document.getElementById('imageModeBtn')?.classList.remove('active');
+            document.getElementById('imageControls')?.classList.add('hidden');
+            renderProviderControls();
+            updateModelLabel();
+            if(persist) saveChatSettings();
+        }
+
+        function updateModelLabel(){
+            let label = '';
+            if (provider === 'modelscope') {
+                label = msModel || (config.ms_chat_models?.[0]) || 'ModelScope';
+                // Shorten the display label
+                label = label.split('/').pop().split(':')[0];
+            } else {
+                label = activeChatModel || config.chat_model || 'Chat';
+            }
+            const labelEl = document.getElementById('modelLabel');
+            if(labelEl) labelEl.textContent = label;
+        }
+
+        function setChatRatio(next, preferredSize = ''){
+            chatRatio = next;
+            ['square','portrait','portrait43','landscape43','landscape','story','wide'].forEach(item => {
+                document.getElementById(`chat-ratio-${item}`)?.classList.toggle('active', item === next);
+            });
+            if(preferredSize){
+                const match = SIZE_OPTIONS[next]?.find(([value]) => value === preferredSize);
+                if(match) chatPresetResolution = match[1];
+            }
+            if(chatResolution !== 'auto' && chatResolution !== 'custom') chatResolution = chatPresetResolution;
+            updateChatResolutionUI();
+            saveChatSettings();
+        }
+
+        function normalizeChatCustomSize(value){
+            const match = String(value || '').trim().match(/^([1-9]\d{2,3})\s*[xX×*]\s*([1-9]\d{2,3})$/);
+            if(!match) return '';
+            const w = Math.round(Number(match[1]));
+            const h = Math.round(Number(match[2]));
+            if(w < 256 || h < 256 || w > 8192 || h > 8192) return '';
+            return `${w}x${h}`;
+        }
+
+        function chatSizeForResolution(label = chatResolution){
+            if(label === 'auto') return '1024x1024';
+            if(label === 'custom') return normalizeChatCustomSize(chatCustomSize) || '1024x1024';
+            const options = SIZE_OPTIONS[chatRatio] || SIZE_OPTIONS.square;
+            const match = options.find(([, item]) => item === label) || options[0];
+            return match[0];
+        }
+
+        function setChatResolution(next){
+            const normalized = ['auto','1k','2k','4k','custom'].includes(next) ? next : 'auto';
+            if(['1k','2k','4k'].includes(normalized)) chatPresetResolution = normalized;
+            chatResolution = normalized;
+            updateChatResolutionUI();
+            saveChatSettings();
+        }
+
+        function setResolutionPickerScope(scope){
+            if(scope === 'auto') {
+                chatResolution = 'auto';
+                updateChatResolutionUI();
+                saveChatSettings();
+            } else if(scope === 'custom') {
+                setChatResolution('custom');
+            } else {
+                chatResolution = chatPresetResolution || '1k';
+                if(chatResolution === 'auto') chatResolution = '1k';
+                chatPresetResolution = chatResolution;
+                updateChatResolutionUI();
+                saveChatSettings();
+            }
+        }
+
+        function selectBuiltInRatio(next){
+            setChatRatio(next);
+        }
+
+        function selectResolutionPreset(next){
+            setChatResolution(next);
+        }
+
+        function applyCustomResolution(){
+            const width = document.getElementById('customResolutionWidth')?.value || '';
+            const height = document.getElementById('customResolutionHeight')?.value || '';
+            const hint = document.getElementById('customResolutionHint');
+            const normalized = normalizeChatCustomSize(`${width}x${height}`);
+            if(!normalized){
+                if(hint){ hint.textContent = '请输入 256-8192 之间的有效宽度和高度'; hint.classList.add('error'); }
+                return;
+            }
+            chatCustomSize = normalized;
+            if(hint){ hint.textContent = '已应用自定义分辨率'; hint.classList.remove('error'); }
+            setResolutionPickerScope('custom');
+        }
+
+        function updateChatResolutionUI(){
+            const typeEl = document.getElementById('resolutionPickerType');
+            const valueEl = document.getElementById('resolutionPickerValue');
+            const hint = document.getElementById('customResolutionHint');
+            const autoScopeBtn = document.getElementById('resolutionScopeAuto');
+            const presetScopeBtn = document.getElementById('resolutionScopePreset');
+            const customScopeBtn = document.getElementById('resolutionScopeCustom');
+            const autoPane = document.getElementById('resolutionAutoPane');
+            const presetPane = document.getElementById('resolutionPresetPane');
+            const customPane = document.getElementById('resolutionCustomPane');
+            const picker = document.getElementById('resolutionPicker');
+            if(!['1k','2k','4k'].includes(chatPresetResolution)) chatPresetResolution = '1k';
+            const custom = normalizeChatCustomSize(chatCustomSize) || '1024x1024';
+            if(chatCustomSize !== custom) chatCustomSize = custom;
+            const currentSize = chatSizeForResolution();
+            const ratioLabels = { square:'1:1', portrait:'2:3', portrait43:'3:4', landscape43:'4:3', landscape:'3:2', story:'9:16', wide:'16:9' };
+            const ratioLabel = ratioLabels[chatRatio] || '1:1';
+            const builtInLabel = `${ratioLabel} · ${chatPresetResolution.toUpperCase()} · ${chatSizeForResolution(chatPresetResolution)}`;
+            const isAuto = chatResolution === 'auto';
+            const isCustom = chatResolution === 'custom';
+            if(typeEl) typeEl.textContent = '尺寸';
+            if(valueEl) valueEl.textContent = isAuto ? '自动' : (isCustom ? `自定义 · ${currentSize}` : builtInLabel);
+            if(picker){
+                picker.classList.toggle('auto-mode', isAuto);
+                picker.classList.toggle('custom-mode', isCustom);
+            }
+            if(autoScopeBtn) autoScopeBtn.classList.toggle('active', isAuto);
+            if(presetScopeBtn) presetScopeBtn.classList.toggle('active', !isAuto && !isCustom);
+            if(customScopeBtn) customScopeBtn.classList.toggle('active', isCustom);
+            if(autoPane) autoPane.classList.toggle('hidden', !isAuto);
+            if(presetPane) presetPane.classList.toggle('hidden', isAuto || isCustom);
+            if(customPane) customPane.classList.toggle('hidden', !isCustom);
+            ['1k','2k','4k'].forEach(label => {
+                const btn = document.querySelector(`.resolution-picker-option[data-resolution="${label}"]`);
+                const sizeEl = document.getElementById(`resolutionPreset${label}`);
+                if(btn) btn.classList.toggle('active', !isAuto && !isCustom && chatPresetResolution === label);
+                if(sizeEl) sizeEl.textContent = chatSizeForResolution(label);
+            });
+            ['square','portrait','portrait43','landscape43','landscape','story','wide'].forEach(label => {
+                const btn = document.getElementById(`chat-ratio-${label}`);
+                if(btn) btn.classList.toggle('active', !isAuto && !isCustom && chatRatio === label);
+            });
+            const [w, h] = custom.split('x');
+            const widthInput = document.getElementById('customResolutionWidth');
+            const heightInput = document.getElementById('customResolutionHeight');
+            if(widthInput && widthInput.value !== w) widthInput.value = w;
+            if(heightInput && heightInput.value !== h) heightInput.value = h;
+            if(hint && !hint.classList.contains('error')) hint.textContent = '输入 256-8192 之间的宽度和高度';
+            if(document.getElementById('resolutionPicker')?.classList.contains('open')) {
+                requestAnimationFrame(positionResolutionPicker);
+            }
+            lucide.createIcons();
+        }
+
+        function currentChatSize(){
+            return chatSizeForResolution();
+        }
+
+        function chatSizeFromPrompt(message, fallbackSize = currentChatSize()){
+            const text = String(message || '');
+            const direct = text.match(/(^|[^\d])([1-9]\d{2,4})\s*[xX×*]\s*([1-9]\d{2,4})(?!\d)/);
+            if(direct) {
+                const w = Number(direct[2]);
+                const h = Number(direct[3]);
+                if(w >= 256 && h >= 256) return `${w}x${h}`;
+            }
+            const normalized = text.replace(/[：﹕∶]/g, ':').replace(/比/g, ':').replace(/[／/]/g, ':');
+            const match = normalized.match(/(^|[^\d])(1|2|3|4|9|16)\s*:\s*(1|2|3|4|9|16)(?!\d)/);
+            if(!match) return fallbackSize;
+            const ratio = `${Number(match[2])}:${Number(match[3])}`;
+            const ratioMap = { '1:1':'square', '2:3':'portrait', '3:2':'landscape', '3:4':'portrait43', '4:3':'landscape43', '9:16':'story', '16:9':'wide' };
+            const key = ratioMap[ratio];
+            if(!key) return fallbackSize;
+            const wants4k = /4\s*k|4K|超清|超高分辨率/i.test(text);
+            const wants2k = /2\s*k|2K|高清|高分辨率/i.test(text);
+            if(chatResolution === 'custom' && !wants4k && !wants2k) return fallbackSize;
+            const fallbackEdge = Math.max(...String(fallbackSize || '').split(/[xX×*]/).map(n => Number(n) || 0));
+            const targetLabel = wants4k ? '4k' : (wants2k ? '2k' : (chatResolution === 'auto' ? '1k' : (fallbackEdge >= 2400 ? '4k' : (fallbackEdge >= 1500 ? '2k' : '1k'))));
+            return (SIZE_OPTIONS[key] || SIZE_OPTIONS.square).find(([, label]) => label === targetLabel)?.[0] || fallbackSize;
+        }
+
+        function renderMessages(messages){
+            const box = document.getElementById('messages');
+            const previousScrollTop = box.scrollTop;
+            const shouldFollowLatest = followLatestMessage;
+            const shelf = document.getElementById('agentSkillShelf');
+            if(shelf) shelf.hidden = !window.isCanvasAgentEmbed?.() || messages.length > 0;
+            clearDocumentDownloadUrls();
+            box.innerHTML = '';
+            if(!messages.length){
+                box.innerHTML = `<div class="empty-state"><i data-lucide="messages-square"></i><div class="empty-state-text">${tr('chat.ready')}</div></div>`;
+                renderConversationOutline([]);
+                lucide.createIcons();
+                return;
+            }
+            messages.forEach(addMessageBubble);
+            renderConversationOutline(messages);
+            if(shouldFollowLatest) {
+                scrollBottom();
+            } else {
+                requestAnimationFrame(() => {
+                    box.scrollTop = Math.min(previousScrollTop, Math.max(0, box.scrollHeight - box.clientHeight));
+                });
+            }
+        }
+
+        function conversationSummary(msg){
+            let content = msg?.type === 'image' ? (msg?.agent_reply || msg?.content || '') : (msg?.content || '');
+            content = String(content)
+                .replace(/```[\s\S]*?```/g, block => block.replace(/```[^\n]*\n?|```/g, ' '))
+                .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1 图片')
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/(^|\s)[#>*_`~-]+(?=\s|$)/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if(!content && (msg?.image_url || msg?.image_urls?.length)) content = '图片内容';
+            if(!content && msg?.attachments?.length) content = `附件：${msg.attachments.map(item => item?.name || '文件').join('、')}`;
+            if(!content) content = msg?.role === 'user' ? '新消息' : '模型正在回复';
+            return content.length > 108 ? `${content.slice(0, 108)}...` : content;
+        }
+
+        function renderConversationOutline(messages){
+            const outline = document.getElementById('conversationOutline');
+            if(!outline) return;
+            outline.innerHTML = '';
+            const entries = (messages || [])
+                .map((message, index) => ({message, index}))
+                .filter(entry => entry.message?.role === 'user' || entry.message?.role === 'assistant');
+            const shouldHide = window.isCanvasAgentEmbed?.() || !entries.length;
+            outline.hidden = shouldHide;
+            if(shouldHide) return;
+            entries.forEach(({message, index}, visibleIndex) => {
+                const roleName = message.role === 'user' ? '我' : 'GPT';
+                const summary = conversationSummary(message);
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = `conversation-outline-item ${message.role}`;
+                button.dataset.messageIndex = index;
+                button.dataset.testid = 'conversation-outline-item';
+                button.setAttribute('aria-label', `${roleName}，第 ${visibleIndex + 1} 条：${summary}`);
+                button.innerHTML = '<span class="conversation-outline-mark" aria-hidden="true"></span>';
+                const tooltip = document.createElement('span');
+                tooltip.className = 'conversation-outline-tooltip';
+                const tooltipRole = document.createElement('span');
+                tooltipRole.className = 'conversation-outline-role';
+                tooltipRole.textContent = `${roleName} · 第 ${visibleIndex + 1} 条`;
+                const tooltipSummary = document.createElement('span');
+                tooltipSummary.className = 'conversation-outline-summary';
+                tooltipSummary.textContent = summary;
+                tooltip.appendChild(tooltipRole);
+                tooltip.appendChild(tooltipSummary);
+                button.appendChild(tooltip);
+                button.addEventListener('click', () => scrollToConversationMessage(index));
+                outline.appendChild(button);
+            });
+            syncConversationOutlineActive();
+        }
+
+        function scrollToConversationMessage(index){
+            const box = document.getElementById('messages');
+            const row = box?.querySelectorAll('.bubble-row')?.[index];
+            if(!box || !row) return;
+            const top = Math.max(0, row.offsetTop - ((box.clientHeight - row.offsetHeight) / 2));
+            box.scrollTo({top, behavior:'smooth'});
+        }
+
+        function syncConversationOutlineActive(){
+            const box = document.getElementById('messages');
+            const buttons = [...document.querySelectorAll('.conversation-outline-item')];
+            const rows = [...(box?.querySelectorAll('.bubble-row') || [])];
+            if(!box || !buttons.length || !rows.length) return;
+            const focusLine = box.scrollTop + (box.clientHeight * .3);
+            let activeIndex = 0;
+            let activeDistance = Infinity;
+            rows.forEach((row, index) => {
+                const distance = Math.abs((row.offsetTop + (row.offsetHeight / 2)) - focusLine);
+                if(distance < activeDistance){
+                    activeDistance = distance;
+                    activeIndex = index;
+                }
+            });
+            buttons.forEach(button => {
+                const active = Number(button.dataset.messageIndex) === activeIndex;
+                button.classList.toggle('active', active);
+                if(active) button.setAttribute('aria-current', 'true');
+                else button.removeAttribute('aria-current');
+            });
+        }
+
+        const LONG_DOCUMENT_MIN_CHARS = 600;
+        const documentDownloadUrls = new Set();
+
+        function clearDocumentDownloadUrls(){
+            documentDownloadUrls.forEach(url => URL.revokeObjectURL(url));
+            documentDownloadUrls.clear();
+        }
+
+        function isDownloadableDocument(msg){
+            return msg?.role === 'assistant'
+                && msg?.type !== 'image'
+                && String(msg?.content || '').trim().length >= LONG_DOCUMENT_MIN_CHARS;
+        }
+
+        function documentDownloadName(){
+            const title = String(currentConversation?.title || 'GPT 对话')
+                .replace(/[\\/:*?"<>|\u0000-\u001F]/g, '-')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 60) || 'GPT 对话';
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            return `${title}-${timestamp}.docx`;
+        }
+
+        function xmlEscape(value){
+            return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
+        }
+
+        function cleanMarkdownText(value){
+            return String(value)
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/__(.*?)__/g, '$1')
+                .replace(/`([^`]+)`/g, '$1');
+        }
+
+        function wordParagraph(line){
+            let text = String(line || '');
+            let style = '';
+            const heading = text.match(/^(#{1,3})\s+(.*)$/);
+            if(heading){
+                style = `Heading${heading[1].length}`;
+                text = heading[2];
+            } else if(/^>\s?/.test(text)) {
+                style = 'Quote';
+                text = text.replace(/^>\s?/, '');
+            } else if(/^\s*---+\s*$/.test(text)) {
+                return '<w:p/>';
+            }
+            if(!text.trim()) return '<w:p/>';
+            const paragraphStyle = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : '';
+            return `<w:p>${paragraphStyle}<w:r><w:t xml:space="preserve">${xmlEscape(cleanMarkdownText(text))}</w:t></w:r></w:p>`;
+        }
+
+        function littleEndian16(value){
+            return Uint8Array.of(value & 255, (value >>> 8) & 255);
+        }
+
+        function littleEndian32(value){
+            return Uint8Array.of(value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255);
+        }
+
+        function concatBytes(parts){
+            const length = parts.reduce((sum, part) => sum + part.length, 0);
+            const output = new Uint8Array(length);
+            let offset = 0;
+            parts.forEach(part => {
+                output.set(part, offset);
+                offset += part.length;
+            });
+            return output;
+        }
+
+        const CRC32_TABLE = (() => {
+            const table = new Uint32Array(256);
+            for(let i = 0; i < 256; i++){
+                let value = i;
+                for(let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xEDB88320 : 0);
+                table[i] = value >>> 0;
+            }
+            return table;
+        })();
+
+        function crc32(bytes){
+            let crc = 0xFFFFFFFF;
+            for(const byte of bytes) crc = (crc >>> 8) ^ CRC32_TABLE[(crc ^ byte) & 255];
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        function createStoredZip(files){
+            const encoder = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let localOffset = 0;
+            files.forEach(file => {
+                const name = encoder.encode(file.name);
+                const data = encoder.encode(file.content);
+                const checksum = crc32(data);
+                const localHeader = concatBytes([
+                    littleEndian32(0x04034B50), littleEndian16(20), littleEndian16(0), littleEndian16(0),
+                    littleEndian16(0), littleEndian16(0), littleEndian32(checksum), littleEndian32(data.length),
+                    littleEndian32(data.length), littleEndian16(name.length), littleEndian16(0)
+                ]);
+                localParts.push(localHeader, name, data);
+                const centralHeader = concatBytes([
+                    littleEndian32(0x02014B50), littleEndian16(20), littleEndian16(20), littleEndian16(0),
+                    littleEndian16(0), littleEndian16(0), littleEndian16(0), littleEndian32(checksum),
+                    littleEndian32(data.length), littleEndian32(data.length), littleEndian16(name.length),
+                    littleEndian16(0), littleEndian16(0), littleEndian16(0), littleEndian16(0),
+                    littleEndian32(0), littleEndian32(localOffset)
+                ]);
+                centralParts.push(centralHeader, name);
+                localOffset += localHeader.length + name.length + data.length;
+            });
+            const centralDirectory = concatBytes(centralParts);
+            const endRecord = concatBytes([
+                littleEndian32(0x06054B50), littleEndian16(0), littleEndian16(0),
+                littleEndian16(files.length), littleEndian16(files.length), littleEndian32(centralDirectory.length),
+                littleEndian32(localOffset), littleEndian16(0)
+            ]);
+            return concatBytes([...localParts, centralDirectory, endRecord]);
+        }
+
+        function createWordDocument(title, content){
+            const paragraphs = String(content).split(/\r?\n/).map(wordParagraph).join('');
+            const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>${xmlEscape(title)}</w:t></w:r></w:p>${paragraphs}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+            const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="宋体"/><w:sz w:val="22"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/><w:spacing w:after="320"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:rFonts w:eastAsia="黑体"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="280" w:after="140"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="220" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="420"/><w:spacing w:before="80" w:after="80"/></w:pPr><w:rPr><w:i/><w:color w:val="64748B"/></w:rPr></w:style></w:styles>`;
+            return createStoredZip([
+                {name:'[Content_Types].xml', content:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+                {name:'_rels/.rels', content:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+                {name:'word/document.xml', content:documentXml},
+                {name:'word/styles.xml', content:stylesXml},
+                {name:'word/_rels/document.xml.rels', content:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'}
+            ]);
+        }
+
+        function createAssistantDocumentDownload(msg){
+            const content = String(msg?.content || '').trim();
+            if(!content) return null;
+            const title = String(currentConversation?.title || 'GPT 对话').trim() || 'GPT 对话';
+            const docx = createWordDocument(title, content);
+            const blob = new Blob([docx], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+            const url = URL.createObjectURL(blob);
+            documentDownloadUrls.add(url);
+            return {url, name:documentDownloadName()};
+        }
+
+        function generatedImageDownloadName(url, index){
+            try {
+                const pathname = new URL(url, window.location.href).pathname;
+                const filename = decodeURIComponent(pathname.split('/').pop() || '').trim();
+                if(filename && /\.(png|jpe?g|webp|gif|avif)$/i.test(filename)) return filename;
+            } catch(e) {}
+            return `gpt-image-${index + 1}.png`;
+        }
+
+        function chatMessageText(msg){
+            const content = msg.type === 'image' ? (msg.agent_reply || tr('chat.generated')) : (msg.content || '');
+            return msg.incomplete ? [content, msg.incomplete_detail || '回复连接中断，尚未完整结束。已保留收到的内容。'].filter(Boolean).join('\n\n') : content;
+        }
+
+        function addMessageBubble(msg){
+            const box = document.getElementById('messages');
+            const shelf = document.getElementById('agentSkillShelf');
+            if(shelf) shelf.hidden = true;
+            const row = document.createElement('div');
+            row.className = `bubble-row ${msg.role === 'user' ? 'user' : 'assistant'}`;
+            const bubble = document.createElement('div');
+            bubble.className = `bubble ${msg.role === 'user' ? 'user' : 'assistant'}`;
+            const imageUrls = Array.isArray(msg.image_urls) && msg.image_urls.length ? msg.image_urls : (msg.image_url ? [msg.image_url] : []);
+            if(imageUrls.length) bubble.classList.add('image-bubble');
+            const text = document.createElement('div');
+            text.textContent = chatMessageText(msg);
+            text.className = 'bubble-text';
+            bubble.appendChild(text);
+            if(msg.attachments?.length){
+                const thumbs = document.createElement('div');
+                thumbs.className = 'thumbs';
+                msg.attachments.forEach(ref => {
+                    const thumb = renderAttachmentThumb(ref);
+                    thumbs.appendChild(thumb);
+                });
+                bubble.appendChild(thumbs);
+            }
+            if(imageUrls.length){
+                const grid = document.createElement('div');
+                grid.className = `generated-grid count-${Math.min(imageUrls.length, 4)}`;
+                imageUrls.forEach((url, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'generated-item';
+                    const img = document.createElement('img');
+                    img.className = 'generated';
+                    img.src = url;
+                    img.onclick = () => openImagePreview(url);
+                    const downloadBtn = document.createElement('a');
+                    downloadBtn.href = url;
+                    downloadBtn.download = generatedImageDownloadName(url, index);
+                    downloadBtn.className = 'generated-image-download';
+                    downloadBtn.dataset.testid = 'download-generated-image';
+                    downloadBtn.title = '下载图片';
+                    downloadBtn.setAttribute('aria-label', `下载图片 ${index + 1}`);
+                    downloadBtn.innerHTML = '<i data-lucide="download"></i>';
+                    downloadBtn.onclick = event => event.stopPropagation();
+                    item.appendChild(img);
+                    item.appendChild(downloadBtn);
+                    grid.appendChild(item);
+                });
+                bubble.appendChild(grid);
+            }
+            // Show model badge for assistant messages
+            if(msg.role === 'assistant' && msg.model){
+                const badge = document.createElement('div');
+                const modelShort = msg.model.split('/').pop().split(':')[0];
+                const isMs = msg.model.includes('/') && !msg.model.includes('gpt');
+                badge.style.cssText = `margin-top:8px;font-size:9px;font-weight:700;opacity:.45;letter-spacing:.06em;`;
+                badge.textContent = modelShort;
+                bubble.appendChild(badge);
+            }
+            if(isDownloadableDocument(msg)){
+                const documentDownload = createAssistantDocumentDownload(msg);
+                const actions = document.createElement('div');
+                actions.className = 'bubble-document-actions';
+                const downloadBtn = document.createElement('a');
+                downloadBtn.href = documentDownload.url;
+                downloadBtn.download = documentDownload.name;
+                downloadBtn.className = 'document-download-btn';
+                downloadBtn.dataset.testid = 'download-document';
+                downloadBtn.title = '下载 Word 文档';
+                downloadBtn.setAttribute('aria-label', '下载 Word 文档');
+                downloadBtn.innerHTML = '<i data-lucide="download"></i>';
+                downloadBtn.onclick = event => {
+                    event.stopPropagation();
+                };
+                actions.appendChild(downloadBtn);
+                bubble.appendChild(actions);
+            }
+            row.appendChild(bubble);
+            box.appendChild(row);
+            lucide.createIcons();
+            return {row, bubble, text};
+        }
+
+        function openImagePreview(url){
+            const modal = document.getElementById('imagePreviewModal');
+            const img = document.getElementById('imagePreviewImg');
+            if(!modal || !img || !url) return;
+            img.src = url;
+            modal.classList.add('open');
+            lucide.createIcons();
+        }
+
+        function closeImagePreview(){
+            const modal = document.getElementById('imagePreviewModal');
+            const img = document.getElementById('imagePreviewImg');
+            modal?.classList.remove('open');
+            if(img) img.src = '';
+        }
+
+        function isImageRef(ref){
+            const kind = String(ref?.kind || '').toLowerCase();
+            const mime = String(ref?.mime || '').toLowerCase();
+            const url = String(ref?.url || '').toLowerCase();
+            return kind === 'image' || mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?)(\?|#|$)/.test(url);
+        }
+
+        function attachmentName(ref){
+            return ref?.name || (ref?.url || '').split('/').pop() || '附件';
+        }
+
+        function renderAttachmentThumb(ref){
+            if(isImageRef(ref)){
+                const img = document.createElement('img');
+                img.className = 'thumb';
+                img.src = ref.url;
+                img.title = attachmentName(ref);
+                img.onclick = () => openImagePreview(ref.url);
+                return img;
+            }
+            const node = document.createElement('div');
+            node.className = 'thumb file-thumb';
+            node.title = attachmentName(ref);
+            node.innerHTML = `<i data-lucide="file"></i><span class="thumb-name">${escapeHtml(attachmentName(ref))}</span>`;
+            return node;
+        }
+
+        function renderRefChip(ref, i){
+            if(isImageRef(ref)){
+                return `<div class="ref-chip"><img src="${escapeHtml(ref.url)}" title="${escapeHtml(attachmentName(ref))}"><button onclick="removeRef(${i})">×</button></div>`;
+            }
+            return `<div class="ref-chip file"><i data-lucide="file"></i><span class="ref-file-name" title="${escapeHtml(attachmentName(ref))}">${escapeHtml(attachmentName(ref))}</span><button onclick="removeRef(${i})">×</button></div>`;
+        }
+
+        async function uploadFiles(files){
+            if(!files?.length) return;
+            const available = Math.max(0, CHAT_ATTACHMENT_MAX - refs.length);
+            if(!available) return;
+            const form = new FormData();
+            [...files].slice(0, available).forEach(file => form.append('files', file));
+            try {
+                const data = await fetch('/api/ai/upload', {method:'POST', body:form}).then(async r => { if(!r.ok) throw new Error((await r.json()).detail || '上传失败'); return r.json(); });
+                refs.push(...(data.files || []));
+                renderRefs();
+            } catch(e) {
+                alert(e.message || '上传失败');
+            }
+        }
+
+        function renderRefs(){
+            const strip = document.getElementById('refStrip');
+            strip.innerHTML = refs.map((ref,i) => renderRefChip(ref, i)).join('');
+            lucide.createIcons();
+            updateComposerOverflow();
+        }
+
+        function removeRef(i){ refs.splice(i,1); renderRefs(); }
+
+        window.addEventListener('paste', e => {
+            const files = [...(e.clipboardData?.items || [])].filter(x => x.kind === 'file').map(x => x.getAsFile()).filter(Boolean);
+            if(files.length) uploadFiles(files);
+        });
+
+        const composerBody = document.getElementById('composerBody');
+        composerBody.addEventListener('dragover', e => {
+            if(!hasUploadFiles(e.dataTransfer?.items)) return;
+            e.preventDefault();
+            composerBody.classList.add('drag-over');
+        });
+        composerBody.addEventListener('dragleave', e => {
+            if(!composerBody.contains(e.relatedTarget)) composerBody.classList.remove('drag-over');
+        });
+        composerBody.addEventListener('drop', e => {
+            if(!hasUploadFiles(e.dataTransfer?.items)) return;
+            e.preventDefault();
+            composerBody.classList.remove('drag-over');
+            const files = [...(e.dataTransfer?.files || [])];
+            uploadFiles(files);
+        });
+
+        function hasUploadFiles(items){ return [...(items || [])].some(item => item.kind === 'file'); }
+        function updateComposerOverflow(){
+            const body = document.getElementById('composerBody');
+            if(!body) return;
+            body.classList.toggle('has-overflow', body.scrollHeight > body.clientHeight + 2);
+        }
+        function autoGrow(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 150) + 'px'; updateComposerOverflow(); }
+        function handleKey(e){
+            if(e.isComposing || e.keyCode === 229) return;
+            if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+        }
+        window.addEventListener('keydown', e => {
+            if(e.key === 'Escape') closeImagePreview();
+        });
+
+        function setChatConnectionStatus(message = '', canReconnect = false){
+            const box = document.getElementById('chatConnectionStatus');
+            const text = document.getElementById('chatConnectionText');
+            const retry = document.getElementById('chatConnectionRetry');
+            if(text) text.textContent = message;
+            if(box) box.hidden = !message;
+            if(retry) retry.hidden = !canReconnect;
+        }
+
+        function chatRequestError(error){
+            if(error?.name === 'TypeError' || /Failed to fetch|NetworkError|Load failed/i.test(String(error?.message || ''))) return '网络连接失败，请检查连接';
+            if(error?.name === 'SyntaxError') return '服务返回的数据格式异常';
+            return String(error?.message || '请求失败');
+        }
+
+        async function readChatResponse(response){
+            let data;
+            try { data = await response.json(); }
+            catch(error) { throw new Error(response.ok ? '服务返回的数据格式异常' : `服务暂不可用（HTTP ${response.status}）`); }
+            if(!response.ok){
+                const detail = typeof data?.detail === 'string' ? data.detail : '';
+                throw new Error(detail || `请求失败（HTTP ${response.status}）`);
+            }
+            return data;
+        }
+
+        function chatSubmissionError(){
+            if(!chatConfigReady) return chatConfigError || '正在加载模型配置，请稍候。';
+            const kind = mode === 'image' ? 'image' : 'chat';
+            const selectedProvider = kind === 'image' ? activeImageProvider : provider;
+            const selectedModel = kind === 'image' ? activeImageModel : activeChatModel;
+            const entry = apiProviders.find(item => item.id === selectedProvider && item.enabled !== false);
+            if(!entry || !(entry[`${kind}_models`] || []).includes(selectedModel)) return '请先在输入框下方选择可用的模型；没有模型时，请联系管理员检查平台配置。';
+            return '';
+        }
+
+        async function retryChatConnection(){
+            if(chatSending) return;
+            setChatConnectionStatus('正在重新连接，请稍候。');
+            await loadConfig();
+            try { await loadConversations(); }
+            catch(error) { setChatConnectionStatus(`无法加载历史对话：${chatRequestError(error)}`, true); }
+        }
+
+        function shouldStreamChat(chatMode, providerId, modelId){
+            // 此供应商与模型组合已验证普通回复可用；直接使用兼容路径，不在失败后自动重发。
+            return chatMode === 'chat' && !(providerId === 'custom-api-6' && modelId === 'gpt-6-astra');
+        }
+
+        async function sendMessage(){
+            if(chatSending) return;
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if(!message) return;
+            const unavailable = chatSubmissionError();
+            if(unavailable){ setChatConnectionStatus(unavailable, !chatConfigReady); return; }
+            chatSending = true;
+            setChatConnectionStatus('');
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            const requestedSize = chatSizeFromPrompt(message);
+            const pendingRefs = refs.slice();
+            refs = [];
+            renderRefs();
+            input.value = '';
+            autoGrow(input);
+            if(!currentConversation){
+                currentConversation = {id:'', title:'新对话', messages:[]};
+                document.getElementById('messages').innerHTML = '';
+            }
+            addMessageBubble({role:'user', content:message, attachments:pendingRefs});
+            const fallbackMessages = [...(currentConversation.messages || []), {role:'user', content:message, attachments:pendingRefs}];
+            const useStreaming = shouldStreamChat(mode, provider, activeChatModel || config.chat_model);
+            const pendingText = mode === 'image' ? tr('chat.generatingImage') : (useStreaming ? '' : (mode === 'agent' ? tr('chat.agentWorking') : '正在回复…'));
+            const assistantBubble = addMessageBubble({role:'assistant', content: pendingText});
+            if(useStreaming || mode === 'agent' || mode === 'chat') assistantBubble.bubble.classList.add('streaming');
+            followLatestMessage = true;
+            scrollBottom({force:true});
+            try {
+                if(useStreaming) {
+                    await streamChatMessage(message, pendingRefs, assistantBubble);
+                } else if(mode === 'chat') {
+                    const data = await fetch('/api/chat', {
+                        method:'POST',
+                        headers:headers(),
+                        body:JSON.stringify({
+                            conversation_id: currentConversation.id || '',
+                            message,
+                            system_prompt: currentSystemPrompt(),
+                            mode:'chat',
+                            size: requestedSize,
+                            model: provider === 'modelscope' ? (msModel || activeChatModel) : (activeChatModel || config.chat_model),
+                            ms_model: provider === 'modelscope' ? (msModel || activeChatModel) : '',
+                            reference_images: pendingRefs,
+                            provider,
+                        })
+                    }).then(readChatResponse);
+                    currentConversation = data.conversation;
+                    rememberConversation(currentConversation.id);
+                    setChatTitle(currentConversation.title);
+                    renderMessages(currentConversation.messages || []);
+                    await loadConversations().catch(() => setChatConnectionStatus('回复已完成，历史列表暂时未更新，可稍后重新连接。', true));
+                } else if(mode === 'agent') {
+                    const data = await fetch('/api/chat/agent', {
+                        method:'POST',
+                        headers:headers(),
+                        body:JSON.stringify({
+                            conversation_id: currentConversation.id || '',
+                            message,
+                            system_prompt: currentSystemPrompt(),
+                            mode:'agent',
+                            size: requestedSize,
+                            model: provider === 'modelscope' ? (msModel || activeChatModel) : (activeChatModel || config.chat_model),
+                            ms_model: provider === 'modelscope' ? (msModel || activeChatModel) : '',
+                            image_model: activeImageModel || config.image_model,
+                            reference_images: pendingRefs,
+                            provider,
+                            image_provider: activeImageProvider,
+                        })
+                    }).then(readChatResponse);
+                    currentConversation = data.conversation;
+                    rememberConversation(currentConversation.id);
+                    setChatTitle(currentConversation.title);
+                    renderMessages(currentConversation.messages || []);
+                    await loadConversations().catch(() => setChatConnectionStatus('回复已完成，历史列表暂时未更新，可稍后重新连接。', true));
+                } else {
+                    const data = await fetch('/api/chat', {
+                        method:'POST',
+                        headers:headers(),
+                        body:JSON.stringify({
+                            conversation_id: currentConversation.id || '',
+                            message,
+                            system_prompt: currentSystemPrompt(),
+                            mode,
+                            size: requestedSize,
+                            model: activeChatModel || config.chat_model,
+                            image_model: activeImageModel || config.image_model,
+                            reference_images: pendingRefs,
+                            provider: activeImageProvider,
+                        })
+                    }).then(readChatResponse);
+                    currentConversation = data.conversation;
+                    rememberConversation(currentConversation.id);
+                    setChatTitle(currentConversation.title);
+                    renderMessages(currentConversation.messages || []);
+                    await loadConversations().catch(() => setChatConnectionStatus('回复已完成，历史列表暂时未更新，可稍后重新连接。', true));
+                }
+            } catch(err) {
+                const detail = chatRequestError(err);
+                const messages = currentConversation.messages?.length > fallbackMessages.length - 1 ? currentConversation.messages : fallbackMessages;
+                const partial = useStreaming ? assistantBubble.text.textContent : '';
+                const visibleMessages = [...messages];
+                const lastMessage = visibleMessages.at(-1);
+                if(partial && !(lastMessage?.role === 'assistant' && lastMessage.content === partial)) {
+                    visibleMessages.push({role:'assistant', content:partial});
+                }
+                const previousMessageIds = new Set(fallbackMessages.map(item => item.id).filter(Boolean));
+                const currentPartial = lastMessage?.role === 'assistant' && lastMessage.incomplete && lastMessage.id
+                    && !previousMessageIds.has(lastMessage.id) ? lastMessage : null;
+                // 仅本轮新片段的错误在状态区显示；历史未完成提示与服务端记录保持原样。
+                renderMessages(visibleMessages.map(item => item === currentPartial ? {...item, incomplete:false} : item));
+                if(!input.value.trim()) input.value = message;
+                const known = new Set(refs.map(ref => ref.url));
+                pendingRefs.forEach(ref => { if(refs.length < CHAT_ATTACHMENT_MAX && !known.has(ref.url)){ refs.push(ref); known.add(ref.url); } });
+                renderRefs();
+                autoGrow(input);
+                setChatConnectionStatus(detail);
+            } finally {
+                chatSending = false;
+                btn.disabled = false;
+                scrollBottom();
+            }
+        }
+
+        async function streamChatMessage(message, pendingRefs, assistantBubble){
+            const currentProvider = provider;
+            const currentMsModel = provider === 'modelscope' ? (msModel || activeChatModel || (config.ms_chat_models?.[0] || '')) : '';
+            const currentChatModel = activeChatModel || config.chat_model;
+
+            const res = await fetch('/api/chat/stream', {
+                method:'POST',
+                headers:headers(),
+                body:JSON.stringify({
+                    conversation_id: currentConversation.id || '',
+                    message,
+                    system_prompt: currentSystemPrompt(),
+                    mode:'chat',
+                    model: currentProvider === 'modelscope' ? currentMsModel : currentChatModel,
+                    ms_model: currentProvider === 'modelscope' ? currentMsModel : '',
+                    provider: currentProvider,
+                    reference_images: pendingRefs
+                })
+            });
+            if(!res.ok) await readChatResponse(res);
+            if((res.headers?.get('Content-Type') || '').includes('application/json')){
+                const data = await readChatResponse(res);
+                if(!data?.conversation?.id || !Array.isArray(data.conversation.messages)) throw new Error('服务未返回完整对话，请查看历史记录');
+                currentConversation = data.conversation;
+                rememberConversation(currentConversation.id);
+                setChatTitle(currentConversation.title);
+                renderMessages(currentConversation.messages);
+                await loadConversations().catch(() => {});
+                return;
+            }
+            if(!res.body?.getReader) throw new Error('当前浏览器无法读取回复，请使用支持流式响应的浏览器');
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let fullText = '';
+            let completed = false;
+            const processEvent = eventText => {
+                    const lines = eventText.split(/\r?\n/).filter(item => item.startsWith('data:'));
+                    if(!lines.length) return;
+                    let event;
+                    try { event = JSON.parse(lines.map(line => line.slice(5).trim()).join('\n')); }
+                    catch(error) { throw new Error('回复数据格式异常，请查看历史记录确认结果'); }
+                    if(event.type === 'meta'){
+                        currentConversation = event.conversation;
+                        rememberConversation(currentConversation.id);
+                        setChatTitle(currentConversation.title);
+                    }
+                    if(event.type === 'delta'){
+                        fullText += event.delta || '';
+                        assistantBubble.text.textContent = fullText;
+                        scrollBottom();
+                    }
+                    if(event.type === 'error'){
+                        if(event.conversation?.id && Array.isArray(event.conversation.messages)){
+                            currentConversation = event.conversation;
+                            rememberConversation(currentConversation.id);
+                            setChatTitle(currentConversation.title);
+                        }
+                        throw new Error(event.detail || tr('chat.requestFailed'));
+                    }
+                    if(event.type === 'done'){
+                        if(!event.conversation?.id || !Array.isArray(event.conversation.messages)) throw new Error('服务未返回完整对话，请查看历史记录');
+                        completed = true;
+                        assistantBubble.bubble.classList.remove('streaming');
+                        currentConversation = event.conversation;
+                        rememberConversation(currentConversation.id);
+                        setChatTitle(currentConversation.title);
+                        renderMessages(currentConversation.messages || []);
+                    }
+            };
+            try {
+                while(true){
+                    const {value, done} = await reader.read();
+                    buffer += done ? decoder.decode() : decoder.decode(value, {stream:true});
+                    const events = buffer.split(/\r?\n\r?\n/);
+                    buffer = events.pop() || '';
+                    events.forEach(processEvent);
+                    if(done){
+                        if(buffer.trim()) processEvent(buffer);
+                        break;
+                    }
+                }
+                if(!completed) throw new Error('回复连接中断，尚未确认完成，请查看历史记录');
+                await loadConversations().catch(() => {});
+            } finally {
+                reader.releaseLock?.();
+                assistantBubble.bubble.classList.remove('streaming');
+            }
+        }
+
+        function isMessagesNearBottom(box, threshold = 80){
+            return !box || box.scrollHeight - box.scrollTop - box.clientHeight <= threshold;
+        }
+
+        function handleMessagesScroll(){
+            const box = document.getElementById('messages');
+            followLatestMessage = isMessagesNearBottom(box);
+            syncConversationOutlineActive();
+        }
+
+        function scrollBottom({force = false} = {}){
+            if(!force && !followLatestMessage) return;
+            requestAnimationFrame(() => {
+                if(!force && !followLatestMessage) return;
+                const box = document.getElementById('messages');
+                if(!box) return;
+                box.scrollTop = box.scrollHeight;
+                followLatestMessage = true;
+            });
+        }
+        function escapeHtml(str){ return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+        window.onload = async () => {
+            syncAgentEmbedViewport();
+            document.getElementById('messages')?.addEventListener('scroll', handleMessagesScroll, {passive:true});
+            applyLanguage();
+            syncSystemPromptUI();
+            setChatRatio(chatRatio);
+            setChatResolution(chatResolution);
+            await loadConfig();
+            try { await loadConversations(); }
+            catch(error) { setChatConnectionStatus(`无法加载历史对话：${chatRequestError(error)}`, true); }
+            if(document.documentElement.classList.contains('agent-embed')) {
+                currentConversation = {id:'', title:'新对话', messages:[]};
+                setChatTitle('');
+                renderMessages([]);
+                renderThreads();
+            }
+            renderAgentSkills();
+            updateComposerOverflow();
+        };
+    </script>
+<script src="/static/js/quick-tooltip.js?v=2026.10.01.1789469767"></script>
+</body>
+</html>

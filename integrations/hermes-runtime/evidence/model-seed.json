@@ -1,0 +1,16 @@
+{
+  "source_profile": "/home/admin1/services/jubao-hermes/state/profiles/jubao-drama",
+  "copied_config_keys": [
+    "model",
+    "providers",
+    "image_gen",
+    "auxiliary",
+    "plugins",
+    "cron",
+    "skills"
+  ],
+  "secret_count": 3,
+  "copied_account_count": 0,
+  "copied_session_count": 0,
+  "full_env_copied": false
+}

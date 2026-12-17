@@ -1,0 +1,65 @@
+{
+  "published_at": "2026-10-23T03:37:46.173730+00:00",
+  "host": "192.168.10.52",
+  "release": "20261023-r3",
+  "previous_release": "20261023-r2",
+  "artifact_comparison": {
+    "files_checked": 28,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "a43f3f44b7b3b1d713356d975b018435c3f7a120b0b550d65fdeab7d479c3fc3",
+    "workflow_index.py": "aae6cb37c9b7a841225850286cb30f531e3eb61eab000a172d58aba8c8d11527"
+  },
+  "pre_restart_idle": [
+    {
+      "pid": "3270502",
+      "threads": 1,
+      "checked_at": "2026-10-23T03:37:41.056421+00:00"
+    },
+    {
+      "pid": "3270502",
+      "threads": 1,
+      "checked_at": "2026-10-23T03:37:44.066648+00:00"
+    }
+  ],
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    }
+  ],
+  "service": "active",
+  "pid": "3345870",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261023-r3",
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-r3-20261023",
+  "browser_checks": [
+    "仅选择第1章后重新导入弹窗仍包含全部3章，确认后刷新保留3章及正文",
+    "r3重启后重新以独立访问码登录并完成原算法拆章",
+    "评分设置原样保存报告仍为已生成，修改时长后显示待更新且继续质检按钮禁用，刷新保留正文与失效标记",
+    "小说卡进入新建后改选画布，进入真实画布项目详情而非小说流程",
+    "两个标签同时保留创建弹窗，先后创建画布甲乙，刷新后两项目均保留",
+    "两个资产编辑弹窗并发操作，旧弹窗拒绝覆盖新说明，输入仍保留",
+    "备忘输入期间另一标签改名，失焦拒写，显示内联冲突提示并保留输入，主动载入最新后显示新名称"
+  ],
+  "front_end_tests": 31,
+  "backend_tests": 29
+}

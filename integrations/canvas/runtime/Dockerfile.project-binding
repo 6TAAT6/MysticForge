@@ -1,0 +1,3 @@
+FROM tiangong-canvas-runtime:20261023-r2-pillow13
+COPY --chown=canvas:canvas runtime-source/main.py /app/main.py
+COPY --chown=canvas:canvas runtime/runtime_entry.py runtime/test_runtime.py /app/

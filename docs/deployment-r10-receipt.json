@@ -1,0 +1,332 @@
+{
+  "published_at": "2026-10-28T07:35:12.967295+00:00",
+  "host": "192.168.10.52",
+  "release": "20261028-r10",
+  "previous_release": "20261027-r9",
+  "artifact_comparison": {
+    "files_checked": 31,
+    "mismatches": []
+  },
+  "backend_sha256": {
+    "serve.py": "9747697b808dbe80d95d4853c633210d91a6ccbb32daf5263b072a7f0ce9575c",
+    "workflow_backend.py": "150edb477b1d813a5ac610e247a6123075ef0ea421a3bce5697abac77ae79b69",
+    "workflow_index.py": "3ca12fcce6f00b5b86ecb433f2f2b0177360ade236fc98979e7f3b7ea0cf3882",
+    "workflow_files.py": "dd4fa1f4614d3d642c73b113bd7e3fd11795e9962eba4708269d98f50a1061ce",
+    "workflow_longform.py": "d368379a8324670b54bf7658885b09e8f1d3f46f6a40ac0bc702ae3173f84ab9",
+    "workflow_stream.py": "6285134101d545043a685be5c4d3369565012c2d036ced17482012409651bc78"
+  },
+  "changed_backend": [],
+  "preserved_backend": [
+    "serve.py",
+    "workflow_backend.py",
+    "workflow_index.py",
+    "workflow_files.py",
+    "workflow_longform.py",
+    "workflow_stream.py"
+  ],
+  "unit_and_environment_unchanged": true,
+  "rules_manifest_unchanged": true,
+  "pre_restart_idle": [
+    {
+      "checked_at": "2026-10-28T07:35:09.198379+00:00",
+      "pid": "2934457",
+      "threads": 1,
+      "listen_queue": 0,
+      "idle": true
+    },
+    {
+      "checked_at": "2026-10-28T07:35:12.235338+00:00",
+      "pid": "2934457",
+      "threads": 1,
+      "listen_queue": 0,
+      "idle": true
+    }
+  ],
+  "immediate_idle": {
+    "checked_at": "2026-10-28T07:35:12.359575+00:00",
+    "pid": "2934457",
+    "threads": 1,
+    "listen_queue": 0,
+    "idle": true
+  },
+  "status": {
+    "enabled": true,
+    "model": "gemini-3.8-flash-high",
+    "authenticated": false,
+    "directAccess": true
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/workflow_backend.py",
+      "status": 404
+    },
+    {
+      "path": "/workflow_stream.py",
+      "status": 404
+    },
+    {
+      "path": "/docs/workflow-rules/manifest.json",
+      "status": 404
+    },
+    {
+      "path": "/reference/ic-skyproduction-logo-color.svg",
+      "status": 404
+    },
+    {
+      "path": "/assets/AgentWorkspace-B-RjGdoe.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/AgentWorkspace-DdnQdAdV.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/CanvasWorkspace-DfmGruoy.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/CanvasWorkspace-qx6KGOqo.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/Workflow-CveEwmYD.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/Workflow-VkdLE6gj.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/index-Bw-0l4M7.css",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/index-Dma0mvO4.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/jubao-favicon.png",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/jubao-logo.png",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/assets/loader-circle-D8F225D2.js",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-add.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-assets-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-book-open-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-canvas.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-chevron-right.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-agent-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-novel-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-pic-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-script-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-script-scoring-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-parse-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-home-video-qc-color.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-project-fill.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-question-mark-circle.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-right.svg",
+      "status": 200,
+      "sha256_verified": true
+    },
+    {
+      "path": "/reference/ic-trash.svg",
+      "status": 200,
+      "sha256_verified": true
+    }
+  ],
+  "service": {
+    "MainPID": "1272684",
+    "NRestarts": "0",
+    "ActiveState": "active"
+  },
+  "current": "releases/20261028-r10",
+  "opened_static_directory": "/home/admin/services/tiangong-workbench/releases/20261028-r10",
+  "protected_services_before": {
+    "units": {
+      "tiangong-agent-studio.service": {
+        "MainPID": "3984823",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "tiangong-agent-core.service": {
+        "MainPID": "3984822",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      }
+    },
+    "listener_pids": {
+      "18081": [],
+      "18085": [
+        "3984823"
+      ]
+    },
+    "canvas_container": {
+      "id": "57492bbcc4d1fb825e4d0b34ae2f589a8572c4d65bdf23bf3098845a07620d00",
+      "image": "sha256:388925575ad7caef80474835e72bbdbe4a61440ed402396b03adf7105ccf98f8",
+      "pid": 235788,
+      "restart_count": 0
+    },
+    "agent_current": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/releases/20261023-r1"
+  },
+  "protected_services_after": {
+    "units": {
+      "tiangong-agent-studio.service": {
+        "MainPID": "3984823",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      },
+      "tiangong-agent-core.service": {
+        "MainPID": "3984822",
+        "NRestarts": "0",
+        "ActiveState": "active"
+      }
+    },
+    "listener_pids": {
+      "18081": [],
+      "18085": [
+        "3984823"
+      ]
+    },
+    "canvas_container": {
+      "id": "57492bbcc4d1fb825e4d0b34ae2f589a8572c4d65bdf23bf3098845a07620d00",
+      "image": "sha256:388925575ad7caef80474835e72bbdbe4a61440ed402396b03adf7105ccf98f8",
+      "pid": 235788,
+      "restart_count": 0
+    },
+    "agent_current": "/home/admin/services/tiangong-workbench/integrations/hermes-runtime/releases/20261023-r1"
+  },
+  "backup": "/home/admin/services/tiangong-workbench/backups/before-20261028-r10",
+  "sessions_reset_by_restart": true,
+  "active_jobs_interrupted": false,
+  "model_calls_by_deployment": 0,
+  "browser_checks": [
+    {
+      "name": "线上首页加载 r10 构建产物 index-Dma0mvO4.js 与 index-Bw-0l4M7.css",
+      "passed": true
+    },
+    {
+      "name": "1440 宽度下新建项目、新建资产方块与资产图片均在 285 像素网格列内，不再重叠",
+      "passed": true
+    },
+    {
+      "name": "项目封面与侧栏最近创作显示真实项目类型（含完整“剧本医生”），无“第一集”和固定统计",
+      "passed": true
+    },
+    {
+      "name": "项目详情页显示“项目概览”与实际使用的工具“巨豹画布”",
+      "passed": true
+    },
+    {
+      "name": "剧本医生导入阶段显示审稿提示，不再出现小说拆章规则",
+      "passed": true
+    },
+    {
+      "name": "画布副本 18081 在工作台内免登录打开，状态为“创作空间已打开”",
+      "passed": true
+    },
+    {
+      "name": "智能体副本 18085 在工作台内免登录连接，状态为“创作空间已连接”",
+      "passed": true
+    },
+    {
+      "name": "390 宽度下项目卡片不重叠、无横向滚动，剧本工作流章节范围与集数按钮均在面板内",
+      "passed": true
+    },
+    {
+      "name": "工作台自身无控制台报错；仅画布副本有 Tailwind CDN、postMessage 目标源与 badge-hd 图标警告，与 r9 相同",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,942 @@
+[
+  {
+    "path": "apps/drama-studio/DEPLOYMENT.md",
+    "bytes": 18727,
+    "sha256": "e496fc9fdfbe07ff34b4103c14c985c99b484edd64521b63ab11b6ef2122e6e3"
+  },
+  {
+    "path": "apps/drama-studio/README.md",
+    "bytes": 27558,
+    "sha256": "94d6f8204d159e2510cfa8afd34507f08d67f0d6390ef3edff437aac3e1e1c3a"
+  },
+  {
+    "path": "apps/drama-studio/index.html",
+    "bytes": 553,
+    "sha256": "7dab4523e9063a942d58c6bc3ff36819a3a2bae71ac7c3b99bf498ea68bfc0b9"
+  },
+  {
+    "path": "apps/drama-studio/package.json",
+    "bytes": 932,
+    "sha256": "2738cb081fb025d7b9b629d9454ff5f3f42066139fae9b0770f866cfcbe66953"
+  },
+  {
+    "path": "apps/drama-studio/public/jubao-mark.png",
+    "bytes": 22310,
+    "sha256": "3fa8fd81e06bd0a8946595a63c8117cceb6c4dade3788c7af3391cc459546e75"
+  },
+  {
+    "path": "apps/drama-studio/scripts/backend-lifecycle.mjs",
+    "bytes": 1730,
+    "sha256": "270ce27b461278e82d370185c05a7266532e342376e27b18b12b3402ca0264e8"
+  },
+  {
+    "path": "apps/drama-studio/scripts/run-backend.py",
+    "bytes": 1732,
+    "sha256": "9a300d72bd1b8b47fa25db68d65f281716d1da9931a0851f31a6b6ba88db127a"
+  },
+  {
+    "path": "apps/drama-studio/scripts/serve.mjs",
+    "bytes": 1670,
+    "sha256": "d401239d08e516c218255308eea35b46e0f42ff5451321cfed92e7fc9b7fba48"
+  },
+  {
+    "path": "apps/drama-studio/scripts/start.mjs",
+    "bytes": 4233,
+    "sha256": "1fac1922cfbed9b1f510c111c7c64810c9e15b5e00f9be32172cc9ae9e7ccbba"
+  },
+  {
+    "path": "apps/drama-studio/server/accounts.mjs",
+    "bytes": 16569,
+    "sha256": "b54047da728c0a93c1bbc3aaaec4e597522f3386c7a4016ac3ae90cf18b16fad"
+  },
+  {
+    "path": "apps/drama-studio/server/activation-codes.mjs",
+    "bytes": 3481,
+    "sha256": "9f75dd1d56304b3cfff0fe9d5a26a5b2f47dc8146fe5a6976996216ca595e25c"
+  },
+  {
+    "path": "apps/drama-studio/server/backend.mjs",
+    "bytes": 21443,
+    "sha256": "aa9da37c25dafc53bf4a62503af5710251737197487f3b0e3ebf6544b7c0ba6e"
+  },
+  {
+    "path": "apps/drama-studio/server/employee-access.mjs",
+    "bytes": 8763,
+    "sha256": "5ed32a01badcdb28808ed0322fa0439a28e2c3353977b3bc2a801092284f8378"
+  },
+  {
+    "path": "apps/drama-studio/server/file-handles.mjs",
+    "bytes": 6966,
+    "sha256": "23cbafeb76adc301c05afe360cf0213c8422eef914244addfa49542e5b5caa3f"
+  },
+  {
+    "path": "apps/drama-studio/server/gemini-images.mjs",
+    "bytes": 918,
+    "sha256": "6adbdab5a56abb04b4899eaa18e54c14318d86be38bd01dcfead67fe6f930dd9"
+  },
+  {
+    "path": "apps/drama-studio/server/image-attachments.mjs",
+    "bytes": 3127,
+    "sha256": "c5f397d4f1579f3065f5e57361ff9d19a85c4188bae887bbd32edad4c6089b58"
+  },
+  {
+    "path": "apps/drama-studio/server/image-selection.mjs",
+    "bytes": 1507,
+    "sha256": "758fb04820e4b9ccc28445f998747f018775e8d9615940a3017a0ab649e91dd2"
+  },
+  {
+    "path": "apps/drama-studio/server/image_selection.py",
+    "bytes": 2106,
+    "sha256": "b6cf0c8ad6b85a062ab8575bea6ac1486a333f8e04a530b0a750ebde42a6b1a1"
+  },
+  {
+    "path": "apps/drama-studio/server/index.mjs",
+    "bytes": 14783,
+    "sha256": "d80d04c156fa1ae1c8a85862edfb7bcc81a3273e15ce6ce3043af7e6fc1d81f1"
+  },
+  {
+    "path": "apps/drama-studio/server/inference-broker.mjs",
+    "bytes": 22396,
+    "sha256": "887345be95f2109ee3bb1234776f3d1c88c6668a9432275e34e0b5193636a728"
+  },
+  {
+    "path": "apps/drama-studio/server/inference-deadline.mjs",
+    "bytes": 1612,
+    "sha256": "3ce4a8e3c396cb099d9c6b095bab6b805c508d92c6e4e572164890d48ec4c855"
+  },
+  {
+    "path": "apps/drama-studio/server/inference-errors.mjs",
+    "bytes": 2703,
+    "sha256": "adcc4873b6226a25105c422695ae2fe5b43542701d8a42138c15003e2c1c5e75"
+  },
+  {
+    "path": "apps/drama-studio/server/inference-queue.mjs",
+    "bytes": 1585,
+    "sha256": "dbf8756c95bbe6862cb0037cd5214fb02dd4d045114b5ed9abe4d869d08e9549"
+  },
+  {
+    "path": "apps/drama-studio/server/linux_worker.py",
+    "bytes": 6284,
+    "sha256": "6f7b533337e885d06cfa5a3d527497935ea81fcb967e5560c58107c09eef8d1e"
+  },
+  {
+    "path": "apps/drama-studio/server/model-display-names.mjs",
+    "bytes": 13039,
+    "sha256": "5ee894ba48f344cf70732abcc3ebb9f2ba66f0b4fe19b1e60911f1be5bf79527"
+  },
+  {
+    "path": "apps/drama-studio/server/model-origins.mjs",
+    "bytes": 1111,
+    "sha256": "5c1ae40be7d12745b177194171155f1b6dc6e5a0595d64f1478e7db81211d235"
+  },
+  {
+    "path": "apps/drama-studio/server/model-settings.mjs",
+    "bytes": 8170,
+    "sha256": "1ad36c2c9e00e923b884550f28971aeffe747c98df2c6e86a3de9fbce88213a3"
+  },
+  {
+    "path": "apps/drama-studio/server/model_settings.py",
+    "bytes": 3486,
+    "sha256": "783a0e154e524198690bcb3a5a463c83b797ebf66163e3412e74796330095388"
+  },
+  {
+    "path": "apps/drama-studio/server/origin-policy.mjs",
+    "bytes": 1828,
+    "sha256": "c80699aa59be35dac48151e6a35233596778c5104f1dcbfac551f9872bb0f28c"
+  },
+  {
+    "path": "apps/drama-studio/server/presentation-activity.mjs",
+    "bytes": 2904,
+    "sha256": "0e912d2bd96218d1e0b66234ba6698f6e35e805f06e99416d1248f37aff3cdb4"
+  },
+  {
+    "path": "apps/drama-studio/server/presentation.mjs",
+    "bytes": 36093,
+    "sha256": "25b6a91eae04b188e9354c599eb40fee2a2b61ce4cd1f2d078808cff84751779"
+  },
+  {
+    "path": "apps/drama-studio/server/profiles.py",
+    "bytes": 21619,
+    "sha256": "aef32a2801a7a3ba9e1c6190c3741bab8e7a7d9ffc723ff39a4cb4c8b355c813"
+  },
+  {
+    "path": "apps/drama-studio/server/provision.mjs",
+    "bytes": 1572,
+    "sha256": "d8b20553e09852e2a2586ee22fa774033b7a5f30f56553880c8bf2157c70210c"
+  },
+  {
+    "path": "apps/drama-studio/server/python-runtime.mjs",
+    "bytes": 1598,
+    "sha256": "000895e5f32fd5543914079457be246d961bc420d4d34375b4cdf2b5ef6391b5"
+  },
+  {
+    "path": "apps/drama-studio/server/reasoning-catalog.py",
+    "bytes": 2596,
+    "sha256": "599ef0a2951bd357d51b03b2871744c24a6fccaf51b22a1f69cdb4dbd2fd3ae0"
+  },
+  {
+    "path": "apps/drama-studio/server/reasoning.mjs",
+    "bytes": 2797,
+    "sha256": "64b8e5c2474cdef158249baa64900b8c420abcc89bd779290c48e084ac122d1e"
+  },
+  {
+    "path": "apps/drama-studio/server/response-forwarding.mjs",
+    "bytes": 835,
+    "sha256": "476bd0a58e81d95a4c9866c3c315918ab4553c3456217ad3153e962e0ba2c29f"
+  },
+  {
+    "path": "apps/drama-studio/server/runtime-credentials.mjs",
+    "bytes": 1547,
+    "sha256": "ea0759e8c78bf9fc216dc25eb1ccaf2bafa60300b42886ac58dcd5ebac0d4f8e"
+  },
+  {
+    "path": "apps/drama-studio/server/runtime.py",
+    "bytes": 6427,
+    "sha256": "c1e643c827650afd26e7cbc891f198be3dca2f72b94e3cf9ea33190c85d10c03"
+  },
+  {
+    "path": "apps/drama-studio/server/seatbelt.py",
+    "bytes": 6955,
+    "sha256": "0b45efaf933e828fa3f59503b5004d2f2bd44b5dde757fd562db63a5caaf13c2"
+  },
+  {
+    "path": "apps/drama-studio/server/serve.mjs",
+    "bytes": 5047,
+    "sha256": "570ee30797f864be07ca46b65958b2976325561baca8f050b84810c8475e9245"
+  },
+  {
+    "path": "apps/drama-studio/server/session-documents.mjs",
+    "bytes": 1493,
+    "sha256": "3363ff67867d91101c9727405370ef7b5344cf28bd976f1567c58c944065f1e4"
+  },
+  {
+    "path": "apps/drama-studio/server/session-model.mjs",
+    "bytes": 3076,
+    "sha256": "df635adbe39f309578d51743239aeb77d8ab9b541d0f610f6de5df27318ed19e"
+  },
+  {
+    "path": "apps/drama-studio/server/session_documents.py",
+    "bytes": 1474,
+    "sha256": "c42f38ec35901af779c6c939643e68225d88f16a01e3cd79287ab2c18a6843d1"
+  },
+  {
+    "path": "apps/drama-studio/server/sidebar.mjs",
+    "bytes": 10079,
+    "sha256": "86fa7fa0301f4dc660789f4fd233a16418c88bdbd3be2d91f79b976a13f71e0c"
+  },
+  {
+    "path": "apps/drama-studio/server/socket.mjs",
+    "bytes": 8320,
+    "sha256": "f2c15e753c2126e84a72bc326f425a528b2897583cfe23b1db67b2fa1529e166"
+  },
+  {
+    "path": "apps/drama-studio/server/static-boundary.mjs",
+    "bytes": 1187,
+    "sha256": "cf5dc425e43652a3c139623d546a7aace0d5350399edf7745cac261f756e6c61"
+  },
+  {
+    "path": "apps/drama-studio/server/worker-launch.py",
+    "bytes": 3266,
+    "sha256": "ad04cf2048ca94f26c03179916f4fb95e266fa735b553f739f78efb22e74d718"
+  },
+  {
+    "path": "apps/drama-studio/server/worker-pool.mjs",
+    "bytes": 14824,
+    "sha256": "78705bb5cd850c0329ac9dda0a47e984af065356038e66046e6cc6361818893a"
+  },
+  {
+    "path": "apps/drama-studio/server/worker-settings.py",
+    "bytes": 6070,
+    "sha256": "902f2d19815ac65efdc287696e9b3bc12f3b6b2403f8658a8f5ea859d61d42e3"
+  },
+  {
+    "path": "apps/drama-studio/server/worker_relay.py",
+    "bytes": 4666,
+    "sha256": "d126a589a86794b4955b6b2440a2121c466551840a864a0f246f119a05a1f2da"
+  },
+  {
+    "path": "apps/drama-studio/shared/attachments.mjs",
+    "bytes": 880,
+    "sha256": "67e210f6e79eef549426b9b0038e67fa65a9f809ed46643c9e53fc30163d7925"
+  },
+  {
+    "path": "apps/drama-studio/shared/public-errors.mjs",
+    "bytes": 3856,
+    "sha256": "a6d1c7561e6e9708e226191f6200761f5a6e4e708206d7e3a4e6dc20d9618173"
+  },
+  {
+    "path": "apps/drama-studio/shared/script-format.md",
+    "bytes": 2528,
+    "sha256": "6434b93a15ad5ea20f58f4f2e861acb5c5dde9bb8680b16997f72b759599d3c1"
+  },
+  {
+    "path": "apps/drama-studio/src/App.tsx",
+    "bytes": 7512,
+    "sha256": "98a96cb15ea3fd8c992fc6655f31ab078404da4e1391d0a331660dfe762e1f80"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/AccountPanel.tsx",
+    "bytes": 4426,
+    "sha256": "74d1f36ff607a08a195c039ec40fb05bd51a007cbcb390163a4a5d18cc1f8be9"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/AccountsSettings.tsx",
+    "bytes": 5531,
+    "sha256": "c461ff068b29840a69be42f79396670a8507237db63fce052fbb461ca087090a"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ActivationCodesPanel.css",
+    "bytes": 885,
+    "sha256": "9b7d1e31d728652d491ec1d2603228d1b4ca1ba047023ff2829c54f05dcc72a9"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ActivationCodesPanel.tsx",
+    "bytes": 5621,
+    "sha256": "4b13ba69832b99a6a52c919d80992ba8b5a463e33faa3ba52c169db303d9aee8"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ArchivedChatsPanel.css",
+    "bytes": 1595,
+    "sha256": "ec8f8c3dec9d9a20b708df29a0715911989c2b9b9df14c8ed6374ed92970fc44"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ArchivedChatsPanel.tsx",
+    "bytes": 6630,
+    "sha256": "79a3fcfb847e72f17b835219dcdd4f19a0897eea61b91059dcd20b7a090484da"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/AuthGate.tsx",
+    "bytes": 4616,
+    "sha256": "89e822a06495f7c4d9ba5cb3962b30292875316b790fe1581130f178e3721cb7"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/Fields.tsx",
+    "bytes": 1157,
+    "sha256": "43ad4645f0e560e3f8ce20c93857274fb1650830079270804e5dff9584841d69"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/Login.css",
+    "bytes": 3880,
+    "sha256": "70874d1f80d5043d0b89e955d956bf584c8aec1eff031d469428c945c323528b"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/LoginBackdrop.css",
+    "bytes": 244,
+    "sha256": "f14af34759ad22aa1f757fdc883bc103b19c7ab10e5235e4dbae3e20616cc7de"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/LoginBackdrop.tsx",
+    "bytes": 350,
+    "sha256": "bb768cf2fee93e0e148f43a62c091f8f3e1bcbbd1d4777ca3e9693b02fd2c4b9"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ModelNamesPanel.tsx",
+    "bytes": 4655,
+    "sha256": "96850734a6c63d8af70ffd571436fa74ce7b64a7a7472ee1b40cb0a51b63faf9"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ModelsPanel.css",
+    "bytes": 4096,
+    "sha256": "ea078a3dc4938df199f6df0b7057db710443abcc829ae48fa3af142c1ed33e3a"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/ModelsPanel.tsx",
+    "bytes": 7994,
+    "sha256": "5f076205ddc92047331519723d46aa6cc03b743185c84ecf2e827d0837f41762"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/UserEditor.tsx",
+    "bytes": 6081,
+    "sha256": "d3776d6d5d1c664b89eb4b34665d6a927ebdd9fb3fcc68b1392d4cdb91a28f87"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/UsersPanel.tsx",
+    "bytes": 9512,
+    "sha256": "dd80a1352e7787f22177e899849ec1f3d84b9cd5e0898b6099870810ed253de7"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/accounts.css",
+    "bytes": 19253,
+    "sha256": "3dfd02d78e601230ffe056844cf75a33211f233224939c20b870e52e68d4e306"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/api.ts",
+    "bytes": 7718,
+    "sha256": "68a08d6aa5b2cf560c9ec59d926f34678fe667ed8ade3d808a7b7ac9934bf0d6"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/login-wave.mjs",
+    "bytes": 8635,
+    "sha256": "5125152d98433f7753eaaf7ff18862de501f581f66f921d784c9cca4a4a2bcf4"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/regions.ts",
+    "bytes": 1174,
+    "sha256": "3014e76aef815c8d21cdb5297a4fa80cdebd47daddf03396f801a5ec04c63bb2"
+  },
+  {
+    "path": "apps/drama-studio/src/components/AttachmentLabel.css",
+    "bytes": 1101,
+    "sha256": "7467872f177474a811144fe78c8ce27a9b5fca7fe7ecead6ae1e86c1b8d98657"
+  },
+  {
+    "path": "apps/drama-studio/src/components/AttachmentLabel.tsx",
+    "bytes": 624,
+    "sha256": "75c45545dc40659020abec440611aa1db9491c0ab2849ac2e6e58d3f7ff40d8c"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Brand.css",
+    "bytes": 881,
+    "sha256": "ada7a58ac0c94c8a9fd4e01ae69f2233c2f2044f27cb902889ebdeaa387ca0af"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Brand.tsx",
+    "bytes": 709,
+    "sha256": "7a3f191eb27d8a717a1ea2ab58856a842bedb2905d677a08c2f7eb3ad7a05dc4"
+  },
+  {
+    "path": "apps/drama-studio/src/components/CapabilityTag.tsx",
+    "bytes": 1377,
+    "sha256": "4f2a0b05119140ae7c2de6bb5ffa711b3f4fa1938115c49f0e63fc220cb72ed7"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Composer.tsx",
+    "bytes": 21924,
+    "sha256": "0f9a1e5c1b836c575d8f9f0100ef33ab7c409326df4eab67c9291dff7f8dbc8a"
+  },
+  {
+    "path": "apps/drama-studio/src/components/CreateProjectDialog.tsx",
+    "bytes": 2576,
+    "sha256": "f739151a874f2fcc914355fb6c561b73e10b98435177f849f5e9c2a9a3b79490"
+  },
+  {
+    "path": "apps/drama-studio/src/components/DocumentReader.css",
+    "bytes": 2642,
+    "sha256": "adfe3c5fe68259403c607b93881349bedec85ed574ad638e18ee3b9b69b0de12"
+  },
+  {
+    "path": "apps/drama-studio/src/components/DocumentReader.tsx",
+    "bytes": 4666,
+    "sha256": "02b64051824fe8b49b74cbebe7f8599a267bb2cd3b4b9b522a1111f36b6a0a15"
+  },
+  {
+    "path": "apps/drama-studio/src/components/EmployeeConversationViewer.css",
+    "bytes": 2050,
+    "sha256": "563447f9de2a3f05901bdf7f3e5b5639250b9a8b2e959419e4e8c0f5c6ea8bf2"
+  },
+  {
+    "path": "apps/drama-studio/src/components/EmployeeConversationViewer.tsx",
+    "bytes": 3488,
+    "sha256": "da190e701555c9b341070d8298132801ddb3c6395c2924688514b89f96915c1f"
+  },
+  {
+    "path": "apps/drama-studio/src/components/ExecutionProgress.css",
+    "bytes": 3031,
+    "sha256": "515b9749ea45f7e13e0a9fac8a3baf50aa6f85f53afa655416d758bd22e96690"
+  },
+  {
+    "path": "apps/drama-studio/src/components/ExecutionProgress.tsx",
+    "bytes": 5308,
+    "sha256": "b1aaad1156c94b8b3049032230ec8ef561592d93f70a70b789b428df2ca1b1b6"
+  },
+  {
+    "path": "apps/drama-studio/src/components/FileDownloadLink.tsx",
+    "bytes": 2562,
+    "sha256": "488e265260a7a32e92be208afc4eb19ec0e7e5e03e381290dd4797d541ac0bf6"
+  },
+  {
+    "path": "apps/drama-studio/src/components/FileDropOverlay.css",
+    "bytes": 1195,
+    "sha256": "dfdb8d19274b934df4cc687630ea373533422430f7d8c8a5babcc47ddfea6bd0"
+  },
+  {
+    "path": "apps/drama-studio/src/components/FileDropOverlay.tsx",
+    "bytes": 3751,
+    "sha256": "f86d3e3fcffe20d2e15491b7ffacafa8b84726a29fe1adb4df7f70529ef7d29d"
+  },
+  {
+    "path": "apps/drama-studio/src/components/GeneratedImage.tsx",
+    "bytes": 1614,
+    "sha256": "09fb1fd383547e39c9a02488b50b6165f1fb8cf8f3fa67d953bd2393a6fccaef"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Inspector.css",
+    "bytes": 3404,
+    "sha256": "8c536edfb43c3c4cc8630ab23a959e4a88da4c7e85f03e62573c47ddffe40b49"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Inspector.tsx",
+    "bytes": 9858,
+    "sha256": "38e7833d5dd998f1508fbbfeb12609bfe2dc0bd1254cc7af1234685e6a0faeab"
+  },
+  {
+    "path": "apps/drama-studio/src/components/ManuscriptDelivery.css",
+    "bytes": 1045,
+    "sha256": "74bf466ff3395b386327c0548a23c49d3316865d1a0b85a4661a63d078c746cb"
+  },
+  {
+    "path": "apps/drama-studio/src/components/ManuscriptDelivery.tsx",
+    "bytes": 2297,
+    "sha256": "7bcb987c2d337f7cf1ea2606963b00aa0c2a23c98290437a29e89609fdfaaf91"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Markdown.tsx",
+    "bytes": 459,
+    "sha256": "e0f19ce42a055ee25038b02ed628b8deb1fe793388c48d1d6ad304580a28725a"
+  },
+  {
+    "path": "apps/drama-studio/src/components/MarkdownBody.tsx",
+    "bytes": 3223,
+    "sha256": "9b0e95889b0456421df80f8aab987c5c0abb0df13bb30616da753e378dd922b6"
+  },
+  {
+    "path": "apps/drama-studio/src/components/NativeActivity.css",
+    "bytes": 3099,
+    "sha256": "08dbe4c89f2fbaf2c28669ffec6c1cfe501f91fc0751ec62bb3e20b1b960a502"
+  },
+  {
+    "path": "apps/drama-studio/src/components/NativeActivity.tsx",
+    "bytes": 5983,
+    "sha256": "d78bb94ddf3c0f30d651ab06966febe720146a9f8350e381ce8d40e969741af2"
+  },
+  {
+    "path": "apps/drama-studio/src/components/NextStepSuggestions.css",
+    "bytes": 2554,
+    "sha256": "fb6d5826248cd361aa6f41f5b5b7482a0e326860a34380799c0e5d91e81fd3fd"
+  },
+  {
+    "path": "apps/drama-studio/src/components/NextStepSuggestions.tsx",
+    "bytes": 2084,
+    "sha256": "1e5f827add7730cd983d969fefab7fb4b5151068413f1a8f1a0fd16464803253"
+  },
+  {
+    "path": "apps/drama-studio/src/components/ReleaseNotice.tsx",
+    "bytes": 950,
+    "sha256": "4f21b1b854f4a8f12785ddb6b3d3f5a92fe94b676a465a9b554016a766a5f1f8"
+  },
+  {
+    "path": "apps/drama-studio/src/components/RequestCards.tsx",
+    "bytes": 4825,
+    "sha256": "42405840fb0a975d86775b6e1a73fe3383a0612606765a77f25a04d90f4f0b24"
+  },
+  {
+    "path": "apps/drama-studio/src/components/SelectMenu.css",
+    "bytes": 4517,
+    "sha256": "f7f3c03e10ea0f3d5f03fa49a4cbd2f93233f6c1dd02c93d86ec6155b3797367"
+  },
+  {
+    "path": "apps/drama-studio/src/components/SelectMenu.tsx",
+    "bytes": 7483,
+    "sha256": "f7644e4b2930cfcf377b21eaca1eecd665ae361527fe60f87fa870607ad8802c"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Sidebar.css",
+    "bytes": 7153,
+    "sha256": "4e0c5fa1706fce27d26c7606b3eaf4bbf624b0a0358544e6ae3a09bc89364ba5"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Sidebar.tsx",
+    "bytes": 20087,
+    "sha256": "97ac6ad969f8a6ff98f1f731c3a2b4cf69769e7e69ce7dbca8c5a81d149b3e3e"
+  },
+  {
+    "path": "apps/drama-studio/src/components/SidebarMenu.tsx",
+    "bytes": 5941,
+    "sha256": "785a3117e786abe35aaeee5fde73484a976003d79107a33262ac48c190027e24"
+  },
+  {
+    "path": "apps/drama-studio/src/components/SourceImage.css",
+    "bytes": 651,
+    "sha256": "5be277bdc58033934125b8f241e1d3d4b843fb20a08fd388f68a61326273eb5c"
+  },
+  {
+    "path": "apps/drama-studio/src/components/SourceImage.tsx",
+    "bytes": 1635,
+    "sha256": "3077199ed9efe19b04b53f41cb85da4b9cdb4b829f5792ac76954776ec770d1f"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Transcript.css",
+    "bytes": 6012,
+    "sha256": "068405dd1fdc44fdf83e435dbeec7ca6bcd33349f67becf7c27821efd4d94123"
+  },
+  {
+    "path": "apps/drama-studio/src/components/Transcript.tsx",
+    "bytes": 10823,
+    "sha256": "922a03370908fec95813bf24c120c98aa527f8c3c455c5cce77f2c97c9038f06"
+  },
+  {
+    "path": "apps/drama-studio/src/components/UserMessageContent.tsx",
+    "bytes": 1381,
+    "sha256": "7438113efc873f0fb9595173106dd7968fbe6dfead7ebd12239ee2d0548f2c33"
+  },
+  {
+    "path": "apps/drama-studio/src/employee-access/EmployeeAccessPanel.tsx",
+    "bytes": 5565,
+    "sha256": "7390518afb5a1cf362577e870753c6442de1da728c91d71443bf426d057cf36b"
+  },
+  {
+    "path": "apps/drama-studio/src/employee-access/api.ts",
+    "bytes": 3860,
+    "sha256": "93688f9e0212bddc7e3bba811301a2bf1b9f7a034e629d350492710523dec61b"
+  },
+  {
+    "path": "apps/drama-studio/src/env.d.ts",
+    "bytes": 38,
+    "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/activity-summary.ts",
+    "bytes": 5166,
+    "sha256": "3c1ee98b6d4cf5c105271e7e1bd620d2fee9a4a7acc5cc221b6716c23729cc08"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/attachments.ts",
+    "bytes": 1711,
+    "sha256": "7d6114ffebb0b5b28bcba6ab2f7a487f3c77e6c887477cb2881ed88209203d12"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/capabilities.ts",
+    "bytes": 7355,
+    "sha256": "444076684dc3e66cd14a7b455d5747930efc09df0745a8e96ba5a3d359e37d9d"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/chat-downloads.ts",
+    "bytes": 3205,
+    "sha256": "65d5632d2d9d9c0a45350c30dacba67e19533f943aa89f3e52146648a005c348"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/creative.ts",
+    "bytes": 8171,
+    "sha256": "42b41b7d208891eb51d636b4397636dd15e460131b2e4a685865dd269f93c250"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/document-layout.ts",
+    "bytes": 1533,
+    "sha256": "e04605f750b4ba3aca389259bafb51c24fae557c178fd1fd2c25cc4c24cbaeda"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/download.ts",
+    "bytes": 257,
+    "sha256": "fd471a630094a8ca079f6d7923fa27fb31a151276dd74022158fc48c84066949"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/gateway.ts",
+    "bytes": 7864,
+    "sha256": "fe43fad986de017706f825fd4dc9d77f54a4ea0e3fa8f313cf7b161fd6658194"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/id.ts",
+    "bytes": 460,
+    "sha256": "41fd0b282a5a3469fd277fbf7086da5aa34f520b8dfb75e7ade10b021da7ff5b"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/model-options.ts",
+    "bytes": 1353,
+    "sha256": "644c30fe9673e49be490c2e0431a5df7907ab2c3c56511665f20014120ab4878"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/native-activity.ts",
+    "bytes": 8288,
+    "sha256": "f7c001eab332572ad7476435a9cf73e3657afe21ed81be091f0d9b0b8001e31c"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/new-conversation-model.ts",
+    "bytes": 1614,
+    "sha256": "2dd3f4e462d7eac42d433a97dbe650368021e301be250e0e47bd31e2c2c6880e"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/office-preview.ts",
+    "bytes": 6209,
+    "sha256": "30f2e3990482fda4bc28ae829056a0b53963606313cf6dc4e0e38ecbba25b9c4"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/progress.ts",
+    "bytes": 10461,
+    "sha256": "dccba50b7ce6481b594995c67e988b31f4128a0335c5d12b5f60d684fa56914e"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/prompt-language.ts",
+    "bytes": 13526,
+    "sha256": "9d7fcc010149ddf4f1c7593b60b35d2dc15360aa06b6e4e1ed4e2063cec35595"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/reasoning.ts",
+    "bytes": 2265,
+    "sha256": "f53d523700f4ecc3ff2975ecc33ca979ddeaf32891a6508cae4239e4c619f6f0"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/resizable-pane.ts",
+    "bytes": 3619,
+    "sha256": "fbdcdfd01158c432e26146fea348d5d4975d18cdaac3c3d23657d54f3bc5a14e"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/sidebar.ts",
+    "bytes": 5226,
+    "sha256": "62988b375c48a91c7f768dc78457cf68204b915d84cc3b1de253ff335870fb65"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/suggestions.ts",
+    "bytes": 8243,
+    "sha256": "edafb1740a698f61258cb00b2a25fa3863dcece136280db00dbc89a84d0be6f5"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/transcript.ts",
+    "bytes": 15307,
+    "sha256": "85a1b684d6a0ba27072c7f8f9b56dec4ec5029f564feb30ceeda76fc74fc252d"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/use-drawer-focus.ts",
+    "bytes": 1260,
+    "sha256": "d22d9afd2f575ca59c755fe56c6e1cce7d9c74d18acdb1e08add5cb367a1bcd7"
+  },
+  {
+    "path": "apps/drama-studio/src/lib/workspace-update.ts",
+    "bytes": 1612,
+    "sha256": "5fdb7bfc4935ce42dc05ddf095c18f60eaf7f814daff3c114e1aa9559731b418"
+  },
+  {
+    "path": "apps/drama-studio/src/main.tsx",
+    "bytes": 1401,
+    "sha256": "b43f82e346552442847da8c74e61c4c17e92cc6f940c85407bb20462c4a327a6"
+  },
+  {
+    "path": "apps/drama-studio/src/motion.css",
+    "bytes": 6525,
+    "sha256": "05a1ec96a9298014bd97534033758f77d2305634055dc28fdc62a3abf3cfc5a4"
+  },
+  {
+    "path": "apps/drama-studio/src/store/session-preferences.ts",
+    "bytes": 7850,
+    "sha256": "86be12e440c74502ae692beef6f5d9464178d1d311e61a237f3ee3e23169ad11"
+  },
+  {
+    "path": "apps/drama-studio/src/store/workspace-sync.ts",
+    "bytes": 3196,
+    "sha256": "d033ea2355e32c323d53f025dc04189f420dfefd0637c9809e7805f7c2537d33"
+  },
+  {
+    "path": "apps/drama-studio/src/store/workspace.ts",
+    "bytes": 44866,
+    "sha256": "8a346171855fdbde37cf61f0ec09698398ed66e9590a04acbd835f36663bcece"
+  },
+  {
+    "path": "apps/drama-studio/src/styles.css",
+    "bytes": 26431,
+    "sha256": "70e260b88b5a9705f35c31adecab95a939e204203a82b91e80bd5c64ae7a6ad6"
+  },
+  {
+    "path": "apps/drama-studio/tsconfig.json",
+    "bytes": 372,
+    "sha256": "61a39fba48ec86f5e3a57ff25a7ebfc3839d750a4d0d4598ebdec981385d87b9"
+  },
+  {
+    "path": "apps/drama-studio/vite.config.ts",
+    "bytes": 1792,
+    "sha256": "a2972ca5c08ed957012fcdceb94ece5117941de0c1889ff79d4c4596e18be825"
+  },
+  {
+    "path": "apps/drama-studio/vitest.config.ts",
+    "bytes": 183,
+    "sha256": "afefcaf01780a95f95c9e8ed4a75e58e6874aabb7617fb497d6369d9a3e589bb"
+  },
+  {
+    "path": "apps/shared/eslint.config.mjs",
+    "bytes": 84,
+    "sha256": "7e312481a9dee43ba74102e5b77f434ee746010a730c02fd2741fc15b9d42be9"
+  },
+  {
+    "path": "apps/shared/package.json",
+    "bytes": 1125,
+    "sha256": "7945fbf79594cfa1796e1c182c3bed80cf9819d55608ab63b70d1b9c6e6a471a"
+  },
+  {
+    "path": "apps/shared/src/ansi.ts",
+    "bytes": 2054,
+    "sha256": "2b79f0d7de3a64b648733a45e0b26767bed45d341028e2ae9618ee3cc0bb6daa"
+  },
+  {
+    "path": "apps/shared/src/backend-scope.ts",
+    "bytes": 1633,
+    "sha256": "fd6998b8f0d4b6969f3147a19d7a1c93c2603f26cddc930b86a9e2e58ff34a3f"
+  },
+  {
+    "path": "apps/shared/src/billing-policy.ts",
+    "bytes": 2108,
+    "sha256": "491a27b345caf18ae403831d5c43b897f94270b67069e1aa0375df90d447d757"
+  },
+  {
+    "path": "apps/shared/src/billing-types.ts",
+    "bytes": 12647,
+    "sha256": "bc2974e2d5d2259cfa4aa2a99ef2f74d2227312466c8aa6d8dca236587409aaf"
+  },
+  {
+    "path": "apps/shared/src/catalog-install.ts",
+    "bytes": 1088,
+    "sha256": "d251eddf63a0b391e3b4417c1cb1541f1ac5c1f5e01d57d9374efbbf10730ee9"
+  },
+  {
+    "path": "apps/shared/src/charge-settlement.ts",
+    "bytes": 2266,
+    "sha256": "851ce021ccd139b02696319b9ad977662463fad7a91f91998f6b515f73fcb062"
+  },
+  {
+    "path": "apps/shared/src/color.ts",
+    "bytes": 6136,
+    "sha256": "608965b40f22d98eede54d49319a5423acc12565f7d769a681ec725f33073cba"
+  },
+  {
+    "path": "apps/shared/src/cron-trigger-controller.ts",
+    "bytes": 1163,
+    "sha256": "3ac783e39d6926b799f997451a8e86595e1bf99a23bc3a7d6e20bd70764b3a54"
+  },
+  {
+    "path": "apps/shared/src/data-url-read-max.ts",
+    "bytes": 985,
+    "sha256": "c3bd504456faef7ce1bb73c8e1ef017d96e97d0fba35869b4bd542c4af954af3"
+  },
+  {
+    "path": "apps/shared/src/format.ts",
+    "bytes": 1050,
+    "sha256": "70b1b4b8e3e013225b40be5c819540b1508e46678b5d83e6676bb68d71d9d521"
+  },
+  {
+    "path": "apps/shared/src/fuzzy.ts",
+    "bytes": 5673,
+    "sha256": "005f379adcc672e24133062b99d0e581c38dd00f4f5bacea37b0722af671c4cc"
+  },
+  {
+    "path": "apps/shared/src/gateway-contract.generated.ts",
+    "bytes": 210743,
+    "sha256": "dcb316e624ee33a67871b0b381e96b88779dbe0e40bee1ec65d9179c768ab392"
+  },
+  {
+    "path": "apps/shared/src/gateway-contract.openrpc.json",
+    "bytes": 986316,
+    "sha256": "08f0d3376f04d1af3cf2e957a27b92cb4cfe523211c4fcda7fd2aead38e27f20"
+  },
+  {
+    "path": "apps/shared/src/gateway-events.ts",
+    "bytes": 2863,
+    "sha256": "f2172b313c2002d15784d0d74c988cb00e15011220fa9d26d5ce38222d2611e0"
+  },
+  {
+    "path": "apps/shared/src/i18n.ts",
+    "bytes": 7043,
+    "sha256": "346a7d455250b67af2a72c34b039e588a48b241993e7a3556762f680e2faebca"
+  },
+  {
+    "path": "apps/shared/src/index.ts",
+    "bytes": 4672,
+    "sha256": "41d9539d884e80eabd5b654addba813f5580a3c5a00c3365fc7b0570abed7f03"
+  },
+  {
+    "path": "apps/shared/src/json-rpc-channel.ts",
+    "bytes": 21253,
+    "sha256": "6add007c699fdb8412de29be06599ce43f3b6bdb0d9c1cc85b5e02ab0fabc307"
+  },
+  {
+    "path": "apps/shared/src/json-rpc-gateway.ts",
+    "bytes": 25628,
+    "sha256": "c70142d979b55d54072265e2d08004aa7e8cd601978118de9396ee80d9c4e9cc"
+  },
+  {
+    "path": "apps/shared/src/model-search-text.ts",
+    "bytes": 953,
+    "sha256": "d9def71ec6168ce884ea653c6ce6b7ae626449f5d1e88ccb14e66a700a69d22a"
+  },
+  {
+    "path": "apps/shared/src/reasoning-effort.ts",
+    "bytes": 1022,
+    "sha256": "9ac6319a8947d25e7241c3eab625aa85f1ebd9df16ddf4950a8c98ce3ff070ae"
+  },
+  {
+    "path": "apps/shared/src/reconnect-backoff.ts",
+    "bytes": 2710,
+    "sha256": "066a9efab5237e47b0b892ef72ec129485622a45ff8e1b964e278999c8466328"
+  },
+  {
+    "path": "apps/shared/src/skill-scaffold.ts",
+    "bytes": 2733,
+    "sha256": "fb2ed52d1ed50cab8439e7f275e04ace702e888dcd51a39e98eed5bce92064de"
+  },
+  {
+    "path": "apps/shared/src/skin.ts",
+    "bytes": 3682,
+    "sha256": "59b74561b98c14510dd2eb346e1357273d0cdd2e901eeb687b997571d04e4760"
+  },
+  {
+    "path": "apps/shared/src/slash.ts",
+    "bytes": 4244,
+    "sha256": "44118cc7d445af3331999ed354fb85fa160705baab8804787e974bb7be84e869"
+  },
+  {
+    "path": "apps/shared/src/theme-presets.ts",
+    "bytes": 16262,
+    "sha256": "ada88929c0500ce1f0a5b9d097c85c0ea6959c65107146bee8017445bd0e937b"
+  },
+  {
+    "path": "apps/shared/src/translucency.ts",
+    "bytes": 19756,
+    "sha256": "7912511a1becefaa8ec442a75d557d8cd8b7e45f07579d7cb1e698563fc80a74"
+  },
+  {
+    "path": "apps/shared/src/websocket-url.ts",
+    "bytes": 4552,
+    "sha256": "a4282b7d610d3c022a8dbcb77597b85497885eec606f6f09a354d373fea3d10c"
+  },
+  {
+    "path": "apps/shared/tsconfig.json",
+    "bytes": 359,
+    "sha256": "5b93f92433b92f0af8199f5d6b814ed2de978a17f82c9a49ed74d4ff014c5ec1"
+  },
+  {
+    "path": "extensions/jubao-drama/capabilities.json",
+    "bytes": 2114,
+    "sha256": "6d3b5adf533240cb1312f966f8f2c108d5d119b87a9ccb1da96abf9933ea593c"
+  },
+  {
+    "path": "extensions/jubao-drama/skills/jubao-skill-outline-script/references/format-standard.md",
+    "bytes": 5745,
+    "sha256": "abb499e2bb1f5b3217da3dfffb314a83cf9a6a3d952b3304e180c90dd9d02641"
+  },
+  {
+    "path": "LICENSE",
+    "bytes": 1070,
+    "sha256": "821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6"
+  },
+  {
+    "path": "apps/drama-studio/server/runtime-credentials.d.mts",
+    "bytes": 95,
+    "sha256": "579dfc9cf269e620a159c9dd3df067326013e542d1dc8eae7c6cfefeffe54eef"
+  },
+  {
+    "path": "apps/drama-studio/server/static-boundary.d.mts",
+    "bytes": 172,
+    "sha256": "5077a2b93fef123a6bdc0c892713c4ca93f1827362a5d832adebbc0e57f885b0"
+  },
+  {
+    "path": "apps/drama-studio/server/index.d.mts",
+    "bytes": 1111,
+    "sha256": "27d09c28691054510b5c6b90ff1d87c1cf1717400b152a491de5ace739714e96"
+  },
+  {
+    "path": "apps/drama-studio/server/worker-pool.d.mts",
+    "bytes": 424,
+    "sha256": "a18b823a5c60cf32fb6be682b064b5823860e17aa047d1b506cbf8a3343eb4b3"
+  },
+  {
+    "path": "apps/drama-studio/shared/attachments.d.mts",
+    "bytes": 370,
+    "sha256": "787dfa5a256e0149b45dcacd24cfd74a86036463080df80834cce668a62d3970"
+  },
+  {
+    "path": "apps/drama-studio/shared/public-errors.d.mts",
+    "bytes": 239,
+    "sha256": "16b27cb3c1f13a8315510f2b75a869bb72de2ce675ab4edf242a137db541e0db"
+  },
+  {
+    "path": "apps/drama-studio/src/accounts/login-wave.d.mts",
+    "bytes": 97,
+    "sha256": "88b00250ae845221357dafb382af26e3462453e10201022ca5622230b9625052"
+  }
+]

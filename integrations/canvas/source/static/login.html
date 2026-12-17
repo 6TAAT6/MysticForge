@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 巨豹画布2</title>
+    <style>
+        :root{color-scheme:dark;--ink:#F7F7F7;--muted:#919191;--faint:#686868;--line:#363636;--line-strong:#525252;--panel:#262626;--raised:#303030;--input:#212121;--bg:#141414;--accent:#22C55E;--accent-hover:#4ADE80;--accent-ink:#141414}
+        *{box-sizing:border-box;letter-spacing:0} body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 16% 12%,#202020 0,#141414 42%,#101010 100%);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+        .shell{width:min(960px,calc(100vw - 48px));min-height:min(640px,calc(100vh - 48px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 80px rgba(0,0,0,.42);display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden}
+        .brand{padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel);color:var(--ink);border-right:1px solid var(--line)}
+        .mark{width:44px;height:44px;display:grid;place-items:center}.mark img{display:block;width:44px;height:44px;object-fit:contain}
+        .brand h1{font-size:40px;line-height:1.1;margin:0 0 20px;font-weight:750;letter-spacing:-.04em}.brand p{max-width:350px;color:var(--muted);line-height:1.75;margin:0;font-size:13px}
+        .brand-foot{font-size:10px;color:var(--faint);letter-spacing:.09em;text-transform:uppercase}
+        .form-side{padding:56px 52px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.04em;margin-bottom:16px}.form-side h2{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 9px}.sub{font-size:13px;color:var(--muted);margin-bottom:34px}
+        label{display:block;margin:0 0 18px} label span{display:block;font-size:11px;font-weight:700;margin-bottom:8px;color:var(--muted)} input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;outline:none;background:var(--input);color:var(--ink);transition:border-color .16s,box-shadow .16s} input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+        button{height:48px;width:100%;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;cursor:pointer;margin-top:4px;transition:background .16s,border-color .16s,transform .16s} button:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px)} button:disabled{opacity:.55;cursor:wait;transform:none}.error{min-height:22px;margin-top:14px;color:#fca5a5;font-size:12px;line-height:1.6}.hint{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font-size:11px;color:var(--faint);line-height:1.7}
+        @media(max-width:760px){.shell{width:min(520px,calc(100vw - 32px));min-height:calc(100vh - 32px);grid-template-columns:1fr}.brand{display:none}.form-side{padding:42px 28px;min-height:560px}}
+    </style>
+    <link rel="stylesheet" href="/static/css/studio-ui.css?v=2026.07.15.1785405211">
+</head>
+<body class="login-page">
+    <main class="shell">
+        <section class="brand">
+            <div class="mark"><img src="/static/images/jubao-mark.png" width="44" height="44" alt="巨豹互娱"></div>
+            <div><h1>巨豹画布2<br>创作工作台</h1><p>使用你的团队账号登录。项目内容会按照超级管理员、管理员、组长和组员的层级自动分配可见范围。</p></div>
+            <div class="brand-foot">Infinite Canvas</div>
+        </section>
+        <section class="form-side">
+            <div class="eyebrow">SECURE ACCESS</div>
+            <h2>欢迎回来</h2>
+            <div class="sub">请输入管理员分配给你的账号和密码</div>
+            <form id="loginForm">
+                <label><span>用户名</span><input id="username" name="username" autocomplete="username" required autofocus></label>
+                <label><span>密码</span><input id="password" name="password" type="password" autocomplete="current-password" required></label>
+                <button id="submitBtn" type="submit">登录工作台</button>
+                <div id="error" class="error" role="alert"></div>
+            </form>
+            <div class="hint">账号权限由上级用户管理。若无法登录，请联系你的组长、管理员或超级管理员。</div>
+        </section>
+    </main>
+    <script>
+        const form=document.getElementById('loginForm'),btn=document.getElementById('submitBtn'),error=document.getElementById('error');
+        form.addEventListener('submit',async event=>{
+            event.preventDefault();error.textContent='';btn.disabled=true;btn.textContent='正在登录…';
+            try{
+                const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:form.username.value.trim(),password:form.password.value})});
+                const data=await response.json().catch(()=>({}));
+                if(!response.ok) throw new Error(data.detail||'登录失败');
+                const next=new URLSearchParams(location.search).get('next')||'/';
+                location.href=next==='/'||next==='/+'?'/':(next.startsWith('/')&&!next.startsWith('//')?next:'/');
+            }catch(err){error.textContent=err.message||'登录失败，请重试';form.password.select();}
+            finally{btn.disabled=false;btn.textContent='登录工作台';}
+        });
+    </script>
+</body>
+</html>

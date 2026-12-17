@@ -1,0 +1,42 @@
+[
+  {
+    "path": "assets/MarkdownBody-D3vDCEa3.js",
+    "bytes": 505704,
+    "sha256": "591b015ce38d2871bc50f7a75041a8d8ac7ab266c1faccf1dbd883525c3d893b"
+  },
+  {
+    "path": "assets/highlighted-body-JLMTFACH-DuMbpH4j.js",
+    "bytes": 595,
+    "sha256": "b21f375977ccb48dbfff46e2b845add98386cbd037c81afef53c942c7810aaf8"
+  },
+  {
+    "path": "assets/index-CgTlvv63.css",
+    "bytes": 89283,
+    "sha256": "81b7fa690954aafb3559efb57b9ce374af636717ada8e999843c77ade1ac70c1"
+  },
+  {
+    "path": "assets/index-Dx7rSpLP.js",
+    "bytes": 462873,
+    "sha256": "8b4813e0151000bc6d467c30fc4bd46d3a3e6719680ce53b6c1b0af57a921047"
+  },
+  {
+    "path": "assets/mermaid-WFAXDIZX-CSfcLeox.js",
+    "bytes": 53,
+    "sha256": "dde649318ace6386d30ef343f603e5643f3439e2082a0b47eac46d93cbca2491"
+  },
+  {
+    "path": "assets/office-preview-DLxsC2gH.js",
+    "bytes": 9062,
+    "sha256": "63eff8a3d9f31d25097d29c639afd125069dabc04fa1b5495b10f905b8f0daf4"
+  },
+  {
+    "path": "index.html",
+    "bytes": 678,
+    "sha256": "773759cc03ac216cf6c580a05e454a1bffe9df9688668a7400d8320a3d333aba"
+  },
+  {
+    "path": "jubao-mark.png",
+    "bytes": 22310,
+    "sha256": "3fa8fd81e06bd0a8946595a63c8117cceb6c4dade3788c7af3391cc459546e75"
+  }
+]

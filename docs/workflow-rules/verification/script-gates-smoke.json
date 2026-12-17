@@ -1,0 +1,7 @@
+{
+  "valid_minimal_script": true,
+  "unknown_speaker_rejected": true,
+  "overlong_line_rejected": true,
+  "model_calls": 0,
+  "upstream_crosscheck": "未提供上游，仅验证本地确定性门"
+}

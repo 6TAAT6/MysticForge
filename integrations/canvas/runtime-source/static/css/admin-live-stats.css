@@ -1,0 +1,18 @@
+.admin-live-stats[hidden] { display:none !important; }
+.admin-live-stats {
+    box-sizing:border-box;
+    color:var(--text, #f2f2f2);
+    background:var(--monitor-bg, rgba(21,22,38,.88));
+    border:1px solid var(--monitor-border, rgba(242,242,242,.08));
+    border-radius:9px;
+    font-size:10px;
+    line-height:1.6;
+    font-variant-numeric:tabular-nums;
+}
+.admin-live-stats-sidebar { display:grid; gap:2px; width:66px; padding:5px 4px; flex:0 0 auto; }
+.admin-live-stat { display:flex; align-items:center; justify-content:space-between; gap:5px; white-space:nowrap; }
+.admin-live-stat-label { color:var(--muted, #8fadbf); }
+.admin-live-stat strong { color:var(--text, #f2f2f2); font-size:11px; font-weight:650; }
+.admin-live-stats[data-status="offline"] strong { color:var(--muted, #8fadbf); }
+.sidebar:hover .admin-live-stats-sidebar,
+.sidebar.is-pinned .admin-live-stats-sidebar { width:170px; grid-template-columns:1fr 1fr; gap:14px; padding:6px 10px; }

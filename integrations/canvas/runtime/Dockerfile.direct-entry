@@ -1,0 +1,2 @@
+FROM tiangong-canvas-runtime:20261023-r3-projects
+COPY --chown=canvas:canvas runtime/runtime_entry.py runtime/test_runtime.py /app/

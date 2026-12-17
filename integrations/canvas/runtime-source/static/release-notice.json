@@ -1,0 +1,12 @@
+{
+  "id": "20261003-gemini-3-1-flash-image",
+  "enabled": true,
+  "date": "2026.10.03",
+  "title": "Gemini 生图模型已开放",
+  "items": [
+    "现在可以使用 gemini-3.1-flash-image 进行生图",
+    "在模型选择中选用该模型，支持快速生成、图片理解与编辑"
+  ],
+  "image": "/static/images/gemini-3.1-flash-image.png",
+  "image_alt": "gemini-3.1-flash-image 模型入口截图"
+}
