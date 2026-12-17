@@ -1115,10 +1115,10 @@ export function AppShell() {
 
           <nav className="top-nav-pill" role="navigation" aria-label="核心工具导航">
             {[
-              { id: 'script' as const, label: '剧本智能体', target: '/script' },
-              { id: 'canvas' as const, label: '画布', target: '/canvas' },
-              { id: 'video' as const, label: '一键成片', target: '/video' },
-              { id: 'assets' as const, label: '我的资产', target: '/assets' },
+              { id: 'script' as const, label: '剧本智能体', target: '/script', icon: <Bot size={16} strokeWidth={2} /> },
+              { id: 'canvas' as const, label: '画布', target: '/canvas', icon: <LayoutGrid size={16} strokeWidth={2} /> },
+              { id: 'video' as const, label: '一键成片', target: '/video', icon: <Clapperboard size={16} strokeWidth={2} /> },
+              { id: 'assets' as const, label: '我的资产', target: '/assets', icon: <Box size={16} strokeWidth={2} /> },
             ].map((item) => (
               <button
                 key={item.id}
@@ -1130,7 +1130,8 @@ export function AppShell() {
                   navigate(item.target);
                 }}
               >
-                {item.label}
+                <span className="top-nav-icon" aria-hidden="true">{item.icon}</span>
+                <span>{item.label}</span>
               </button>
             ))}
           </nav>
