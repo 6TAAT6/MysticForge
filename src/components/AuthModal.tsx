@@ -160,14 +160,18 @@ export function AuthModal({ smsEnabled = false, onClose, onSuccess }: AuthModalP
     >
       <div className="auth-shell">
         <div className="auth-visual">
-          <img
-            src="/assets/hero-auth-drama.jpg"
-            alt=""
-            className="auth-visual-img"
-            aria-hidden="true"
-          />
+          {AUTH_SLIDES.map((s, idx) => (
+            <img
+              key={s.title}
+              src={s.image}
+              alt=""
+              className={`auth-visual-img ${idx === slideIndex ? 'active' : ''}`}
+              aria-hidden="true"
+            />
+          ))}
           <div className="auth-visual-scrim" />
           <div className="auth-visual-copy">
+            <span className="auth-visual-kicker">MYSTICFORGE STUDIO</span>
             <h2>{activeSlide.title}</h2>
             <p>{activeSlide.subtitle}</p>
             <div className="auth-slide-bars" role="tablist" aria-label="产品亮点轮播">

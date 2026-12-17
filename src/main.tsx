@@ -4,25 +4,32 @@ import {
   ArrowDownUp,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   BookOpen,
   Box,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleHelp,
+  Clapperboard,
   Clock3,
   Coins,
   FileText,
   FolderOpen,
+  Image,
   Layers3,
+  LayoutGrid,
+  Loader2,
   LogOut,
   Menu,
   Mic,
   Mountain,
   Music2,
   Pencil,
+  PlayCircle,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -39,11 +46,22 @@ import {
   ASSET_CATEGORIES,
   type AssetCategory,
   type AssetRecord,
+  type CanvasDocument,
   type ProjectKind,
   type ProjectRecord,
   type UserProfile,
 } from '../shared/types';
-import { PROJECT_STYLES, SHOWCASE_CARDS, type ShowcaseCard } from './config';
+import {
+  GALLERY_CATEGORIES,
+  GALLERY_WORKS,
+  HERO_SPOTLIGHT_SLIDES,
+  PROJECT_STYLES,
+  QUICK_PROMPTS,
+  SHOWCASE_CARDS,
+  type GalleryWorkItem,
+  type QuickPromptItem,
+  type ShowcaseCard,
+} from './config';
 import {
   advanceApiAuthEpoch,
   api,
@@ -84,22 +102,56 @@ function broadcastAuthChange(userId: string | null): void {
   }
 }
 
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
-  return <img aria-hidden="true" className="ref-icon" src={`/reference/${name}.svg`} width={size} height={size} alt="" />;
-}
-
 function BrandLogo({ size = 28 }: { size?: number }) {
-  return <img aria-hidden="true" className="ref-icon" src="/assets/mysticforge-logo.svg" width={size} height={size} alt="" />;
+  return <img aria-hidden="true" className="brand-logo-img" src="/assets/mysticforge-logo.svg" width={size} height={size} alt="" />;
 }
 
-function Badge({ children = 'NEW' }: { children?: ReactNode }) {
-  return <span className="badge">{children}</span>;
+function Badge({ children = 'New', tone = 'cyan' }: { children?: ReactNode; tone?: 'cyan' | 'warm' }) {
+  return <span className={`badge ${tone === 'warm' ? 'badge-warm' : ''}`}>{children}</span>;
 }
 
 function kindIcon(kind: ProjectKind, size: number) {
-  if (kind === 'canvas') return <Icon name="ic-canvas" size={size} />;
-  if (kind === 'audio') return <Mic size={size} />;
-  return <Sparkles size={size} />;
+  if (kind === 'canvas') return <LayoutGrid size={size} strokeWidth={1.75} />;
+  if (kind === 'audio') return <Mic size={size} strokeWidth={1.75} />;
+  return <Clapperboard size={size} strokeWidth={1.75} />;
+}
+
+function buildSeededCanvas(promptText: string, style: string): CanvasDocument {
+  const firstId = `idea-${Date.now().toString(36)}`;
+  const secondId = `visual-${(Date.now() + 1).toString(36)}`;
+  return {
+    viewport: { x: 0, y: 0, zoom: 1 },
+    nodes: [
+      {
+        id: firstId,
+        type: 'idea',
+        title: '核心创意起点',
+        content: promptText,
+        x: 72,
+        y: 72,
+      },
+      {
+        id: secondId,
+        type: 'visual',
+        title: `首幕视觉分镜（${style}）`,
+        content: '延续核心创意光影基调，建议以远景氛围空镜切入主角近景眼神，留出后续多镜拆解与配音轨道扩展位。',
+        x: 410,
+        y: 120,
+      },
+    ],
+  };
+}
+
+function deriveProjectTitle(promptText: string, kind: ProjectKind): string {
+  const head = promptText
+    .replace(/^\/\s*/, '')
+    .split(/[，。！？、；\n]/)
+    .map((s) => s.trim())
+    .find(Boolean);
+  if (head) return head.slice(0, 18);
+  if (kind === 'canvas') return '未命名智能画布';
+  if (kind === 'audio') return '未命名配音项目';
+  return '未命名短剧项目';
 }
 
 function Dialog({
@@ -248,6 +300,16 @@ export function AppShell() {
   const [recentOpen, setRecentOpen] = useState(true);
   const [sortNewest, setSortNewest] = useState(true);
   const [versionTip, setVersionTip] = useState('');
+  const [composerMode, setComposerMode] = useState<'create' | 'canvas'>('create');
+  const [composerKind, setComposerKind] = useState<ProjectKind>('studio');
+  const [composerStyle, setComposerStyle] = useState<(typeof PROJECT_STYLES)[number]>('真人');
+  const [composerText, setComposerText] = useState('');
+  const [composerPulse, setComposerPulse] = useState(false);
+  const [creatingFromComposer, setCreatingFromComposer] = useState(false);
+  const [spotlightIdx, setSpotlightIdx] = useState(0);
+  const [galleryCategory, setGalleryCategory] = useState<(typeof GALLERY_CATEGORIES)[number]>('精选大片');
+  const composerInputRef = useRef<HTMLTextAreaElement>(null);
+  const composerPulseTimerRef = useRef<number | null>(null);
 
   // 当 401 发生且本地应急存储写入失败时，在 AppShell 层持久保留待恢复内容并硬拦截刷新（不随编辑器卸载丢失）
   const [blockedRecoveryDraft, setBlockedRecoveryDraft] = useState<{
@@ -671,6 +733,102 @@ export function AppShell() {
     requireAuth(() => setModal({ type: 'new', kind: card.action === 'audio' ? 'audio' : 'studio' }));
   };
 
+  useEffect(() => {
+    if (route !== '/') return;
+    const timer = window.setInterval(() => {
+      setSpotlightIdx((prev) => (prev + 1) % HERO_SPOTLIGHT_SLIDES.length);
+    }, 5600);
+    return () => window.clearInterval(timer);
+  }, [route]);
+
+  useEffect(() => {
+    return () => {
+      if (composerPulseTimerRef.current !== null) {
+        window.clearTimeout(composerPulseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const switchComposerMode = (next: 'create' | 'canvas') => {
+    setComposerMode(next);
+    if (next === 'canvas') {
+      setComposerKind('canvas');
+    } else if (composerKind === 'canvas') {
+      setComposerKind('studio');
+    }
+  };
+
+  const cycleComposerKind = () => {
+    const order: ProjectKind[] = ['studio', 'audio', 'canvas'];
+    const next = order[(order.indexOf(composerKind) + 1) % order.length];
+    setComposerKind(next);
+    setComposerMode(next === 'canvas' ? 'canvas' : 'create');
+  };
+
+  const cycleComposerStyle = () => {
+    const idx = PROJECT_STYLES.indexOf(composerStyle);
+    setComposerStyle(PROJECT_STYLES[(idx + 1) % PROJECT_STYLES.length]);
+  };
+
+  const applyTemplateToComposer = (item: Pick<QuickPromptItem | GalleryWorkItem, 'prompt' | 'kind' | 'style'>, toastTitle?: string) => {
+    setComposerText(item.prompt);
+    setComposerKind(item.kind);
+    setComposerMode(item.kind === 'canvas' ? 'canvas' : 'create');
+    setComposerStyle(item.style);
+    setComposerPulse(true);
+    if (composerPulseTimerRef.current !== null) {
+      window.clearTimeout(composerPulseTimerRef.current);
+    }
+    composerPulseTimerRef.current = window.setTimeout(() => setComposerPulse(false), 900);
+    if (toastTitle) {
+      setToast(`已载入「${toastTitle}」同款创作思路，点击右侧发送即可直接建项`);
+    }
+    requestAnimationFrame(() => {
+      composerInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      composerInputRef.current?.focus();
+    });
+  };
+
+  const handleComposerLaunch = () => {
+    if (creatingFromComposer) return;
+    const text = composerText.trim();
+    const targetKind: ProjectKind = composerMode === 'canvas' ? 'canvas' : composerKind;
+    if (!text) {
+      if (targetKind === 'canvas') {
+        handleEnterCanvasQuick();
+      } else {
+        requireAuth(() => setModal({ type: 'new', kind: targetKind }));
+      }
+      return;
+    }
+    requireAuth(async () => {
+      const reqEpoch = getApiAuthEpoch();
+      setCreatingFromComposer(true);
+      try {
+        const name = deriveProjectTitle(text, targetKind);
+        const res = await api.createProject({
+          name,
+          kind: targetKind,
+          style: composerStyle,
+          description: text,
+          canvasData: targetKind === 'canvas' ? buildSeededCanvas(text, composerStyle) : undefined,
+        });
+        if (reqEpoch !== getApiAuthEpoch()) return;
+        setProjects((prev) => [res.project, ...prev]);
+        setComposerText('');
+        setToast(targetKind === 'canvas' ? '已按你的创意生成智能画布' : '已按你的创意创建新项目');
+        navigate(targetKind === 'canvas' ? `/canvas/${res.project.id}` : `/projects/${res.project.id}`);
+      } catch (err) {
+        if (reqEpoch !== getApiAuthEpoch()) return;
+        setToast(err instanceof ApiError ? err.message : '创建项目失败，请稍后重试');
+      } finally {
+        if (reqEpoch === getApiAuthEpoch()) {
+          setCreatingFromComposer(false);
+        }
+      }
+    });
+  };
+
   const createNewProject = async (name: string, kind: ProjectKind, style: string) => {
     const reqEpoch = getApiAuthEpoch();
     try {
@@ -933,34 +1091,84 @@ export function AppShell() {
           <BrandLogo size={28} />
           <span>{APP_NAME}</span>
         </button>
-        <button
-          type="button"
-          className="new-canvas"
-          onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'canvas' }))}
-        >
-          <Plus size={18} />
-          新建画布项目
-        </button>
-        <nav aria-label="工作台导航">
-          {[
-            { id: 'home', path: '/', name: '首页', icon: 'ic-home-fill' },
-            { id: 'projects', path: '/projects', name: '我的项目', icon: 'ic-project-fill' },
-            { id: 'assets', path: '/assets', name: '资产库', icon: 'ic-assets-fill', fresh: true },
-            { id: 'trash', path: '/trash', name: '回收站', icon: 'ic-trash' },
-          ].map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              className={`nav-item ${page === n.id ? 'active' : ''}`}
-              onClick={() => navigate(n.path)}
-              aria-current={page === n.id ? 'page' : undefined}
-            >
-              <Icon name={n.icon} />
-              <span>{n.name}</span>
-              {n.fresh && <Badge />}
-            </button>
-          ))}
+
+        <nav className="nav-group" aria-label="工作台导航">
+          <button
+            type="button"
+            className={`nav-item ${page === 'home' ? 'active' : ''}`}
+            onClick={() => navigate('/')}
+            aria-current={page === 'home' ? 'page' : undefined}
+          >
+            <Sparkles size={17} strokeWidth={1.8} />
+            <span>灵感创作</span>
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            onClick={handleEnterCanvasQuick}
+          >
+            <LayoutGrid size={17} strokeWidth={1.8} />
+            <span>智能画布</span>
+            <Badge tone="warm">Hot</Badge>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${page === 'projects' ? 'active' : ''}`}
+            onClick={() => navigate('/projects')}
+            aria-current={page === 'projects' ? 'page' : undefined}
+          >
+            <FolderOpen size={17} strokeWidth={1.8} />
+            <span>我的项目</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${page === 'assets' ? 'active' : ''}`}
+            onClick={() => navigate('/assets')}
+            aria-current={page === 'assets' ? 'page' : undefined}
+          >
+            <Image size={17} strokeWidth={1.8} />
+            <span>资产与主体</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${page === 'trash' ? 'active' : ''}`}
+            onClick={() => navigate('/trash')}
+            aria-current={page === 'trash' ? 'page' : undefined}
+          >
+            <Trash2 size={17} strokeWidth={1.8} />
+            <span>回收站</span>
+          </button>
         </nav>
+
+        <div className="sidebar-section-label">核心工坊</div>
+        <div className="nav-group">
+          <button
+            type="button"
+            className="nav-item"
+            onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'studio' }))}
+          >
+            <Clapperboard size={17} strokeWidth={1.8} />
+            <span>玄机短剧工坊</span>
+            <Badge>New</Badge>
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'audio' }))}
+          >
+            <Mic size={17} strokeWidth={1.8} />
+            <span>玄机配音台</span>
+            <Badge>New</Badge>
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            onClick={handleEnterCanvasQuick}
+          >
+            <PlayCircle size={17} strokeWidth={1.8} />
+            <span>视觉分镜实验室</span>
+          </button>
+        </div>
 
         <div className="recent">
           <button
@@ -981,7 +1189,7 @@ export function AppShell() {
                   key={p.id}
                   onClick={() => navigate(p.kind === 'canvas' ? `/canvas/${p.id}` : `/projects/${p.id}`)}
                 >
-                  <span className="recent-icon">{kindIcon(p.kind, 16)}</span>
+                  <span className="recent-icon">{kindIcon(p.kind, 15)}</span>
                   <span>
                     <strong>{p.name}</strong>
                     <small>
@@ -998,16 +1206,18 @@ export function AppShell() {
         <div className="sidebar-bottom">
           <button
             type="button"
-            className="nav-item"
+            className="sidebar-credit-card"
             onClick={() => requireAuth(() => setModal({ type: 'credits' }))}
           >
-            <Coins size={17} />
-            <span>积分中心</span>
-            <span className="sidebar-credit-val">✦ {user ? user.credits : 0}</span>
+            <span className="sidebar-credit-left">
+              <span className="credit-star">✦</span>
+              <span>创作积分</span>
+            </span>
+            <strong className="sidebar-credit-val">{user ? user.credits.toLocaleString('zh-CN') : 0}</strong>
           </button>
           <button
             type="button"
-            className="nav-item muted"
+            className="nav-item muted compact"
             onClick={() => void handleManualVersionCheck()}
             title={
               hasUpdate
@@ -1015,13 +1225,13 @@ export function AppShell() {
                 : `当前版本 ${displayVersion}，点击检查更新`
             }
           >
-            <RefreshCw size={16} className={checkingVersion ? 'spin' : ''} />
-            <span>{checkingVersion ? '检查中…' : versionTip || displayVersion}</span>
+            <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
+            <span>{checkingVersion ? '检查中…' : versionTip || `${displayVersion} · 检查更新`}</span>
             {hasUpdate && <span className="update-red-dot" aria-label="有新版本可更新" />}
           </button>
-          <button type="button" className="nav-item muted" onClick={() => setModal({ type: 'help' })}>
-            <CircleHelp size={17} />
-            <span>帮助</span>
+          <button type="button" className="nav-item muted compact" onClick={() => setModal({ type: 'help' })}>
+            <CircleHelp size={15} />
+            <span>使用帮助</span>
           </button>
         </div>
       </aside>
@@ -1133,87 +1343,295 @@ export function AppShell() {
 
         {recoveryBanner}
 
-        <main>
-          {route === '/' && (
-            <div className="home-page">
-              <h1 className="home-title">
-                <span>🎭</span>一起创作爆款内容
-              </h1>
+        <main key={route === '/' ? 'home' : route.split('/')[1] || 'other'} className="view-enter">
+          {route === '/' && (() => {
+            const spotlight = HERO_SPOTLIGHT_SLIDES[spotlightIdx];
+            const filteredGallery =
+              galleryCategory === '精选大片'
+                ? GALLERY_WORKS
+                : GALLERY_WORKS.filter((item) => item.category === galleryCategory);
+            const composerModeLabel =
+              composerKind === 'canvas'
+                ? '节点画布模式'
+                : composerKind === 'audio'
+                  ? '声景配音模式'
+                  : '短剧导演模式';
 
-              <div className="section-title">
-                <h2>从画布开始创作</h2>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setProjectTab('画布');
-                    navigate('/projects');
-                  }}
-                >
-                  查看已有画布
-                  <ChevronRight size={13} />
-                </button>
-              </div>
+            return (
+              <div className="home-page">
+                <section className="dream-hero" aria-label="灵感创作指挥舱">
+                  <h1 className="dream-hero-title">你好，今天想创作什么爆款？</h1>
 
-              <button type="button" className="canvas-hero-wide" onClick={handleEnterCanvasQuick}>
-                <div className="hero-dots" />
-                <div className="canvas-hero-content">
-                  <Icon name="ic-canvas" size={30} />
-                  <h2>
-                    只需一张画布，
-                    <br />
-                    连接你的多种创意想法
-                  </h2>
-                  <span className="white-button">
-                    <ArrowRight size={17} />
-                    进入智能画布
-                  </span>
-                </div>
-              </button>
-
-              <section className="showcase-section" aria-label="核心创作工坊">
-                <div className="showcase-grid">
-                  {SHOWCASE_CARDS.map((card, index) => (
+                  <div className="dream-mode-switch" role="tablist" aria-label="创作模式切换">
+                    <span
+                      className={`dream-mode-thumb ${composerMode === 'canvas' ? 'is-right' : ''}`}
+                      aria-hidden="true"
+                    />
                     <button
-                      key={card.id}
                       type="button"
-                      className={`showcase-card ${index < 2 ? 'featured' : ''}`}
-                      onClick={() => handleShowcaseClick(card)}
+                      role="tab"
+                      aria-selected={composerMode === 'create'}
+                      className={`dream-mode-tab ${composerMode === 'create' ? 'active' : ''}`}
+                      onClick={() => switchComposerMode('create')}
                     >
-                      <img src={card.image} alt="" className="showcase-img" aria-hidden="true" />
-                      <div className="showcase-scrim" />
-                      <div className="showcase-top">
-                        <span className="showcase-tag">{card.tag}</span>
-                        {card.badge && <Badge>{card.badge}</Badge>}
+                      智能创作
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={composerMode === 'canvas'}
+                      className={`dream-mode-tab ${composerMode === 'canvas' ? 'active' : ''}`}
+                      onClick={() => switchComposerMode('canvas')}
+                    >
+                      无限画布
+                    </button>
+                  </div>
+
+                  <div className={`dream-composer ${composerPulse ? 'is-pulsing' : ''} ${composerText.trim() ? 'has-text' : ''}`}>
+                    <div className="dream-composer-top">
+                      <button
+                        type="button"
+                        className="dream-plus-tile"
+                        aria-label="新建自定义项目或画布"
+                        title="自定义新建项目"
+                        onClick={() => requireAuth(() => setModal({ type: 'new', kind: composerKind }))}
+                      >
+                        <Plus size={20} strokeWidth={2} />
+                      </button>
+                      <textarea
+                        ref={composerInputRef}
+                        className="dream-composer-input"
+                        rows={2}
+                        aria-label="输入创作灵感"
+                        placeholder={
+                          composerMode === 'canvas'
+                            ? '输入一句故事设想或分镜想法，一键生成可自由拖拽编排的玄机智能画布…'
+                            : '输入一句创意、短剧大纲或角色对白，和玄机万构一起直接开启创作…'
+                        }
+                        value={composerText}
+                        onChange={(e) => setComposerText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                            e.preventDefault();
+                            handleComposerLaunch();
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="dream-composer-foot">
+                      <div className="dream-composer-tools">
+                        <button
+                          type="button"
+                          className="dream-tool-chip hi"
+                          onClick={cycleComposerKind}
+                          title="点击切换创作模式"
+                        >
+                          <Sparkles size={13} />
+                          <span>{composerModeLabel}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dream-tool-chip"
+                          onClick={cycleComposerStyle}
+                          title="点击切换画面风格"
+                        >
+                          <span>风格 · {composerStyle}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dream-tool-chip"
+                          onClick={handleEnterCanvasQuick}
+                        >
+                          <LayoutGrid size={13} />
+                          <span>进入节点画布</span>
+                        </button>
                       </div>
-                      <div className="showcase-bottom">
-                        <div>
-                          <h3>{card.title}</h3>
-                          <p>{card.subtitle}</p>
-                        </div>
-                        <span className="showcase-cta">
-                          {card.statusLabel}
-                          <ArrowUpRight size={14} />
+                      <button
+                        type="button"
+                        className={`dream-send-btn ${composerText.trim() ? 'charged' : ''}`}
+                        aria-label={composerText.trim() ? '按当前灵感创建项目' : '快速进入创作'}
+                        title={composerText.trim() ? '立即按当前灵感创建（Cmd/Ctrl + Enter）' : '立即开始创作'}
+                        disabled={creatingFromComposer}
+                        onClick={handleComposerLaunch}
+                      >
+                        {creatingFromComposer ? (
+                          <Loader2 size={16} className="spin" />
+                        ) : (
+                          <ArrowUp size={17} strokeWidth={2.4} />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="dream-quick-prompts" aria-label="快捷灵感指令">
+                    {QUICK_PROMPTS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="dream-prompt-chip"
+                        onClick={() => applyTemplateToComposer(item)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="dream-featured" aria-label="核心创作工坊">
+                  <div className="dream-spotlight-card">
+                    <button
+                      type="button"
+                      className="dream-spotlight-hit"
+                      onClick={() => {
+                        if (spotlight.action === 'canvas') handleEnterCanvasQuick();
+                        else requireAuth(() => setModal({ type: 'new', kind: spotlight.action }));
+                      }}
+                    >
+                      {HERO_SPOTLIGHT_SLIDES.map((s, idx) => (
+                        <img
+                          key={s.id}
+                          src={s.image}
+                          alt=""
+                          aria-hidden="true"
+                          className={`dream-spotlight-img ${idx === spotlightIdx ? 'active' : ''}`}
+                        />
+                      ))}
+                      <div className="dream-spotlight-scrim" />
+                      <div className="dream-spotlight-copy">
+                        <span className="dream-spotlight-kicker">{spotlight.kicker}</span>
+                        <h2>{spotlight.title}</h2>
+                        <p>{spotlight.subtitle}</p>
+                        <span className="dream-spotlight-cta">
+                          {spotlight.ctaLabel}
+                          <ArrowRight size={14} />
                         </span>
                       </div>
                     </button>
-                  ))}
-                </div>
-              </section>
+                    <div className="dream-spotlight-controls">
+                      <button
+                        type="button"
+                        aria-label="上一张推荐"
+                        onClick={() =>
+                          setSpotlightIdx((prev) => (prev - 1 + HERO_SPOTLIGHT_SLIDES.length) % HERO_SPOTLIGHT_SLIDES.length)
+                        }
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="下一张推荐"
+                        onClick={() => setSpotlightIdx((prev) => (prev + 1) % HERO_SPOTLIGHT_SLIDES.length)}
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
+                    <div className="dream-spotlight-bars" role="tablist" aria-label="主推工坊轮播">
+                      {HERO_SPOTLIGHT_SLIDES.map((s, idx) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === spotlightIdx}
+                          aria-label={`切换到 ${s.title}`}
+                          className={idx === spotlightIdx ? 'active' : ''}
+                          onClick={() => setSpotlightIdx(idx)}
+                        />
+                      ))}
+                    </div>
+                  </div>
 
-              <footer className="home-footer">
-                <span>{APP_NAME}</span>
-                <span className="footer-dot">·</span>
-                <span>{displayVersion}</span>
-                <span className="footer-dot">·</span>
-                <span>热更新不停服架构</span>
-                <button type="button" onClick={() => setModal({ type: 'help' })}>
-                  使用帮助
-                  <ArrowUpRight size={12} />
-                </button>
-              </footer>
-            </div>
-          )}
+                  <div className="dream-split-grid">
+                    {SHOWCASE_CARDS.map((card) => (
+                      <button
+                        key={card.id}
+                        type="button"
+                        className="dream-split-card"
+                        onClick={() => handleShowcaseClick(card)}
+                      >
+                        <div className="dream-split-media">
+                          <img src={card.image} alt="" aria-hidden="true" />
+                        </div>
+                        <div className="dream-split-body">
+                          <div className="dream-split-head">
+                            <h3>{card.title}</h3>
+                            {card.badge && <Badge tone={card.badge === 'Hot' ? 'warm' : 'cyan'}>{card.badge}</Badge>}
+                          </div>
+                          <p>{card.subtitle}</p>
+                          <span className="dream-split-link">
+                            {card.statusLabel}
+                            <ArrowUpRight size={13} />
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="dream-gallery-section" aria-label="精选大片灵感画廊">
+                  <div className="dream-gallery-bar">
+                    <div className="dream-gallery-tabs" role="tablist" aria-label="大片题材筛选">
+                      {GALLERY_CATEGORIES.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          role="tab"
+                          aria-selected={galleryCategory === cat}
+                          className={galleryCategory === cat ? 'active' : ''}
+                          onClick={() => setGalleryCategory(cat)}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setProjectTab('画布');
+                        navigate('/projects');
+                      }}
+                    >
+                      查看已有画布
+                      <ChevronRight size={13} />
+                    </button>
+                  </div>
+
+                  <div className="dream-gallery-grid">
+                    {filteredGallery.map((work) => (
+                      <button
+                        key={work.id}
+                        type="button"
+                        className="dream-gal-card"
+                        onClick={() => applyTemplateToComposer(work, work.title)}
+                      >
+                        <img src={work.image} alt="" aria-hidden="true" />
+                        <div className="dream-gal-scrim" />
+                        <div className="dream-gal-cap">
+                          <div className="dream-gal-text">
+                            <strong>{work.title}</strong>
+                            <span>{work.meta}</span>
+                          </div>
+                          <span className="dream-gal-cta">做同款</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <footer className="home-footer">
+                  <span>{APP_NAME}</span>
+                  <span className="footer-dot">·</span>
+                  <span>{displayVersion}</span>
+                  <span className="footer-dot">·</span>
+                  <span>热更新不停服架构</span>
+                  <button type="button" onClick={() => setModal({ type: 'help' })}>
+                    使用帮助
+                    <ArrowUpRight size={12} />
+                  </button>
+                </footer>
+              </div>
+            );
+          })()}
 
           {route === '/projects' && (
             <div className="listing-page">

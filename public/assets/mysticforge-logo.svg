@@ -1,13 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="mf-lime" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f0ff94"/>
-      <stop offset="52%" stop-color="#87ff5c"/>
-      <stop offset="100%" stop-color="#22c55e"/>
+    <linearGradient id="mf-silver" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="52%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="mf-arc" x1="6" y1="36" x2="58" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#7CE8FF"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="mf-slit" x1="32" y1="10" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#7CE8FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="#131614" stroke="#2f3b2e" stroke-width="2"/>
-  <path d="M18 19.5C18 18.12 19.12 17 20.5 17H34.5C35.88 17 37 18.12 37 19.5V27.5H28.5C27.12 27.5 26 28.62 26 30V37H20.5C19.12 37 18 35.88 18 34.5V19.5Z" fill="url(#mf-lime)"/>
-  <path d="M27 36.5V29.5C27 28.12 28.12 27 29.5 27H43.5C44.88 27 46 28.12 46 29.5V44.5C46 45.88 44.88 47 43.5 47H29.5C28.12 47 27 45.88 27 44.5V36.5Z" fill="url(#mf-lime)" fill-opacity="0.88"/>
-  <rect x="29.5" y="29.5" width="7.5" height="7.5" rx="2" fill="#0b0e0b"/>
+  <!-- 后环轨道弧线 -->
+  <path d="M12 24.5C15.5 16.5 23.2 11 32 11C43.6 11 53 20.4 53 32C53 43.6 43.6 53 32 53C23.2 53 15.5 47.5 12 39.5" stroke="url(#mf-silver)" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+  <!-- 建筑巨构双玄柱（象征玄机万构） -->
+  <path d="M24 14L29.2 11V53L24 50V14Z" fill="url(#mf-silver)"/>
+  <path d="M40 14L34.8 11V53L40 50V14Z" fill="url(#mf-silver)" opacity="0.86"/>
+  <!-- 中心极细冰青光缝 -->
+  <rect x="31.1" y="13" width="1.8" height="38" rx="0.9" fill="url(#mf-slit)"/>
+  <!-- 前景倾斜星环（呼应悬浮星环巨石） -->
+  <ellipse cx="32" cy="32" rx="25" ry="9.2" transform="rotate(-16 32 32)" stroke="url(#mf-arc)" stroke-width="2.6"/>
+  <!-- 焦点微光棱点 -->
+  <circle cx="32" cy="32" r="2.5" fill="#FFFFFF"/>
 </svg>
