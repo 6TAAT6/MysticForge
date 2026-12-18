@@ -315,29 +315,69 @@ body,
   box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.78), 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.14) !important;
 }
 
-/* LibTV 核心：节点下方参数与提示词悬浮舱 */
+/* LibTV 核心：节点下方参数与提示词悬浮舱（精准对齐 LibTV 舒展比例与 11.5~12.5px 精致字阶） */
 .tc-task-node__toolbar-frame--media {
-  padding: 10px !important;
-  border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.095) !important;
-  background: rgba(14, 18, 27, 0.88) !important;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  max-width: min(560px, calc(100vw - 112px)) !important;
+  padding: 9px 11px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: rgba(15, 18, 25, 0.92) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   backdrop-filter: blur(22px) saturate(145%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
 }
 
+.tc-task-node__toolbar-frame--media .tc-libtv-media-actions {
+  gap: 5px !important;
+  min-height: 26px !important;
+}
+
+.tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item {
+  height: 25px !important;
+  padding: 0 8px !important;
+  gap: 4px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.055) !important;
+  color: rgba(203, 213, 225, 0.82) !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+}
+
+.tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item:hover:not(:disabled),
+.tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item--active {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+}
+
+.tc-task-node__toolbar-frame--media .tc-libtv-media-actions__icon {
+  width: 13px !important;
+  height: 13px !important;
+}
+
 .tc-task-node__toolbar-frame--media textarea,
 .tc-task-node__toolbar-frame--media .mantine-Textarea-input {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   line-height: 1.55 !important;
   color: rgba(241, 245, 249, 0.94) !important;
 }
 
+.tc-task-node__toolbar-frame--media textarea::placeholder,
+.tc-task-node__toolbar-frame--media .mantine-Textarea-input::placeholder {
+  color: rgba(148, 163, 184, 0.48) !important;
+  font-size: 12px !important;
+}
+
 .tc-task-node__toolbar-frame--media .control-chips-button {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding-inline: 8px !important;
+  border-radius: 8px !important;
   background: rgba(255, 255, 255, 0.045) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: rgba(226, 232, 240, 0.9) !important;
-  font-size: 12px !important;
+  color: rgba(226, 232, 240, 0.88) !important;
+  font-size: 11.5px !important;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease !important;
 }
 
@@ -347,14 +387,136 @@ body,
   color: #f8fafc !important;
 }
 
-/* 顶部图片/视频快捷条统一融入黑曜石玻璃 */
+/* 顶部图片/视频快捷条：按 LibTV 紧致比例收至 36px 高、11.5px 精致小字，不再横穿整屏压住侧栏 */
 .top-toolbar--libtv-image .top-toolbar-content,
 .top-toolbar--libtv-video .top-toolbar-content {
-  border: 1px solid rgba(255, 255, 255, 0.095) !important;
-  background: rgba(15, 19, 28, 0.88) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  gap: 2px !important;
+  padding: 4px 5px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: rgba(15, 18, 25, 0.92) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+
+.top-toolbar--libtv-image .top-toolbar-action,
+.top-toolbar--libtv-video .top-toolbar-action {
+  width: 27px !important;
+  min-width: 27px !important;
+  height: 27px !important;
+  min-height: 27px !important;
+  border-radius: 7px !important;
+  color: rgba(235, 240, 248, 0.88) !important;
+}
+
+.top-toolbar--libtv-image .top-toolbar-action svg,
+.top-toolbar--libtv-video .top-toolbar-action svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.top-toolbar--libtv-image .top-toolbar-action:has(.top-toolbar-action-label),
+.top-toolbar--libtv-video .top-toolbar-action:has(.top-toolbar-action-label) {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 7px !important;
+  gap: 4px !important;
+}
+
+.top-toolbar--libtv-image .top-toolbar-action-label,
+.top-toolbar--libtv-video .top-toolbar-action-label {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+}
+
+.top-toolbar--libtv-image .top-toolbar-divider,
+.top-toolbar--libtv-video .top-toolbar-divider {
+  height: 16px !important;
+  margin-inline: 3px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.tc-image-toolbar-new-badge {
+  width: auto !important;
+  height: 15px !important;
+  padding: 0 5px !important;
+  margin-left: 2px !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  color: #5eead4 !important;
+  background: rgba(20, 184, 166, 0.18) !important;
+}
+
+/* ================= 所有展开下拉菜单统一 LibTV 精致小字暗黑磨砂玻璃 ================= */
+.tc-libtv-image-menu,
+.mantine-Menu-dropdown,
+.mantine-Select-dropdown,
+.mantine-Combobox-dropdown {
+  padding: 5px !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  border-radius: 12px !important;
+  background: rgba(18, 21, 28, 0.96) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+}
+
+.tc-libtv-image-menu--portrait-texture {
+  width: 148px !important;
+}
+
+.tc-libtv-image-menu--grid-split {
+  width: 136px !important;
+}
+
+.tc-libtv-image-menu--nine-grid {
+  width: 236px !important;
+}
+
+.tc-libtv-image-menu__item,
+.mantine-Menu-item,
+.mantine-Combobox-option {
+  min-height: 30px !important;
+  height: auto !important;
+  padding: 6px 9px !important;
+  gap: 8px !important;
+  border-radius: 7px !important;
+  color: rgba(235, 240, 248, 0.9) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  transition: background 120ms ease, color 120ms ease !important;
+}
+
+.tc-libtv-image-menu__item svg,
+.mantine-Menu-item svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.tc-libtv-image-menu__item:hover,
+.tc-libtv-image-menu__item[data-hovered],
+.mantine-Menu-item:hover,
+.mantine-Menu-item[data-hovered],
+.mantine-Combobox-option:hover,
+.mantine-Combobox-option[data-combobox-selected] {
+  background: rgba(255, 255, 255, 0.085) !important;
+  color: #ffffff !important;
+}
+
+.mantine-Menu-label {
+  font-size: 11px !important;
+  color: rgba(148, 163, 184, 0.72) !important;
+  padding: 4px 9px 5px !important;
+}
+
+.mantine-Menu-divider {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  margin: 4px 2px !important;
 }
 
 /* 优雅连线、冰青流光脉冲与中点剪刀断开圆钮（复刻 LibTV） */
@@ -1263,11 +1425,17 @@ body,
 :root[data-mantine-color-scheme="light"] .mc-bottom-pill,
 :root[data-mantine-color-scheme="light"] .mc-zoom-menu,
 :root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu,
+:root[data-mantine-color-scheme="light"] .tc-libtv-image-menu,
+:root[data-mantine-color-scheme="light"] .mantine-Menu-dropdown,
+:root[data-mantine-color-scheme="light"] .mantine-Select-dropdown,
+:root[data-mantine-color-scheme="light"] .mantine-Combobox-dropdown,
+:root[data-mantine-color-scheme="light"] .top-toolbar--libtv-image .top-toolbar-content,
+:root[data-mantine-color-scheme="light"] .top-toolbar--libtv-video .top-toolbar-content,
 :root[data-mantine-color-scheme="light"] .tc-canvas-bottom-controls,
 :root[data-mantine-color-scheme="light"] .tc-task-node__toolbar-frame--media,
 :root[data-mantine-color-scheme="light"] .mc-agent-panel,
 :root[data-mantine-color-scheme="light"] .mc-agent-launcher {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
   color: #0f172a !important;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
@@ -1277,7 +1445,12 @@ body,
 :root[data-mantine-color-scheme="light"] .mc-bottom-pill__zoom,
 :root[data-mantine-color-scheme="light"] .mc-zoom-menu__item,
 :root[data-mantine-color-scheme="light"] .mc-zoom-menu__input,
-:root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu-action {
+:root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu-action,
+:root[data-mantine-color-scheme="light"] .tc-libtv-image-menu__item,
+:root[data-mantine-color-scheme="light"] .mantine-Menu-item,
+:root[data-mantine-color-scheme="light"] .mantine-Combobox-option,
+:root[data-mantine-color-scheme="light"] .top-toolbar--libtv-image .top-toolbar-action,
+:root[data-mantine-color-scheme="light"] .top-toolbar--libtv-video .top-toolbar-action {
   color: #0f172a !important;
 }
 

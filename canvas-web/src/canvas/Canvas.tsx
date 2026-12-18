@@ -1273,7 +1273,7 @@ function CanvasInner({
     // 单节点/少量节点稳稳锁在精致可读区间，绝不暴力放大撑满屏，也不缩得过小
     const rawTarget =
       nodeCount <= 4
-        ? Math.min(Math.max(afterFit, 0.72), DEFAULT_FIT_MAX_ZOOM)
+        ? Math.min(Math.max(afterFit, 0.64), DEFAULT_FIT_MAX_ZOOM)
         : Math.min(afterFit * DEFAULT_ZOOM_MULTIPLIER, DEFAULT_FIT_MAX_ZOOM)
     const targetZoom = Math.max(Math.min(rawTarget, MAX_ZOOM), CANVAS_MIN_ZOOM)
     rf.zoomTo?.(targetZoom, { duration: 0 })
@@ -1310,7 +1310,7 @@ function CanvasInner({
       })
       return
     }
-    rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
+    rf.fitView?.({ padding: 0.34, maxZoom: DEFAULT_FIT_MAX_ZOOM })
     requestAnimationFrame(() => {
       applyDefaultZoom()
       initialFitAppliedRef.current = true
@@ -1329,7 +1329,7 @@ function CanvasInner({
       try {
         const count = useRFStore.getState().nodes.length
         if (!count) { applyDefaultZoom(); return }
-        rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
+        rf.fitView?.({ padding: 0.34, maxZoom: DEFAULT_FIT_MAX_ZOOM })
         requestAnimationFrame(() => { applyDefaultZoom() })
       } catch { /* ignore */ }
     }
@@ -1610,7 +1610,7 @@ function CanvasInner({
   const SNAP_DISTANCE = 96
   const NODE_SNAP_DISTANCE = 200
   const MAX_ZOOM = 1.8 // 放大上限保持克制，避免轻易进入“单节点占满屏幕”的状态
-  const DEFAULT_FIT_MAX_ZOOM = 0.88 // 首屏与自动居中时的最大缩放比例，保证单节点精致留白、字号清晰
+  const DEFAULT_FIT_MAX_ZOOM = 0.72 // 对标 LibTV 舒展视野比例，上下浮栏展开后四周仍留足呼吸感
   const DEFAULT_ZOOM_MULTIPLIER = 0.86 // 多节点场景在 fitView 基础上温和留白，避免过小或撑满屏
 
   const onConnectEnd = useCallback<OnConnectEnd>((evt) => {
@@ -3809,7 +3809,7 @@ function CanvasInner({
     useRFStore.getState().autoLayoutAllDagVertical()
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM, duration: 250 })
+        rf.fitView?.({ padding: 0.34, maxZoom: DEFAULT_FIT_MAX_ZOOM, duration: 250 })
       })
     })
   }, [nodes.length, rf, viewOnly])
@@ -3828,7 +3828,7 @@ function CanvasInner({
     if (viewOnly) return
     if (initialFitAppliedRef.current) return
     if (!nodes.length) return
-    rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
+    rf.fitView?.({ padding: 0.34, maxZoom: DEFAULT_FIT_MAX_ZOOM })
     requestAnimationFrame(() => {
       applyDefaultZoom()
       initialFitAppliedRef.current = true
