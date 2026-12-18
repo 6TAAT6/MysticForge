@@ -15,6 +15,24 @@ import {
   splitManuscriptIntoChapters,
 } from '../shared/script-manuscript-core.ts';
 import {
+  alignTranslationLinesWithCues,
+  analyzeDramaticHealth,
+  combineNormalizedNovelMaterials,
+  formatDramaticHealthForPrompt,
+  planNovelAdaptationBatches,
+} from '../shared/four-tools-intelligence.ts';
+import {
+  alignSubtitlesAndVadToShots,
+  parseSubtitleText,
+} from '../shared/video-audio-teardown-core.ts';
+import type {
+  DramaticHealthMetrics,
+  GlossaryLockEntry,
+  ScoringGenreTrack,
+  ShotTransitionKind,
+  SpeechVadSegment,
+} from '../shared/four-tools-types.ts';
+import {
   CORE_BIBLE_CATEGORIES,
   MAIN_AGENT_CATALOG,
   SKILL_OVERLAY_CATALOG,
@@ -102,6 +120,41 @@ const VALID_BIBLE_CATEGORIES = new Set<StoryBibleCategory>([
   'scene',
   'timeline',
 ]);
+const VALID_GENRE_TRACKS = new Set<ScoringGenreTrack>([
+  'auto',
+  'female_romance',
+  'male_counterattack',
+  'suspense_mystery',
+  'urban_family',
+  'overseas_vertical',
+]);
+
+function sanitizeGenreTrack(raw: unknown): ScoringGenreTrack {
+  return typeof raw === 'string' && VALID_GENRE_TRACKS.has(raw as ScoringGenreTrack)
+    ? (raw as ScoringGenreTrack)
+    : 'auto';
+}
+
+function sanitizeCustomGlossary(raw: unknown): GlossaryLockEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const validCats = new Set<GlossaryLockEntry['category']>(['人名', '称谓', '专有名词', '口头禅']);
+  const seen = new Set<string>();
+  const out: GlossaryLockEntry[] = [];
+  for (const item of raw) {
+    if (!isObj(item)) continue;
+    const sourceTerm = asStr(item.sourceTerm).slice(0, 60);
+    const targetTerm = asStr(item.targetTerm).slice(0, 80);
+    if (!sourceTerm || !targetTerm || seen.has(sourceTerm)) continue;
+    seen.add(sourceTerm);
+    const category = validCats.has(item.category as GlossaryLockEntry['category'])
+      ? (item.category as GlossaryLockEntry['category'])
+      : '人名';
+    const note = asStr(item.note).slice(0, 120);
+    out.push({ sourceTerm, targetTerm, category, ...(note ? { note } : {}), locked: true });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
 
 function sha256Hex(text: string): string {
   return createHash('sha256').update(text).digest('hex');
@@ -542,6 +595,114 @@ function extractExplicitRequirementsFromPrompt(
 /**
  * 按章节或字符偏移切分长原稿，支持任意多章区间及超长单章（>46000字）的首尾/指定偏移读取（B08）。
  */
+/**
+ * 对多份原稿按统一顺序合并后执行全局章节窗口切分（解决多 TXT / DOCX 合并选章时逐文件切片漏章问题，B06 & B07）。
+ */
+function buildUnifiedWindowedMaterialsContext(
+  materials: ReadonlyArray<{ name: string; text: string }>,
+  budgetChars: number,
+  explicitWindow: { startChapter: number; endChapter?: number; startOffset?: number },
+): {
+  block: string;
+  coverage: {
+    startChapter: number;
+    endChapter: number;
+    totalChapters: number;
+    isAutoSegmented: boolean;
+    nextChapter: number | null;
+    nextOffset: number;
+  };
+} {
+  const combinedName =
+    materials.length === 1
+      ? materials[0].name
+      : `${materials[0].name} 等 ${materials.length} 份原稿`;
+  const combinedText = combineNormalizedNovelMaterials(materials.map((m) => m.text));
+  const plan = planNovelAdaptationBatches(combinedText, materials[0]?.name || '第 1 章', 12000);
+  const chapters = plan.chapters;
+  const unit = plan.isAutoSegmented ? '段' : '章';
+
+  const startChapter = Math.max(1, Math.min(chapters.length, Math.trunc(explicitWindow.startChapter)));
+  const requestedEndChapter =
+    explicitWindow.endChapter && Number.isFinite(explicitWindow.endChapter)
+      ? Math.max(startChapter, Math.min(chapters.length, Math.trunc(explicitWindow.endChapter)))
+      : chapters.length;
+  const rawStartOffset =
+    typeof explicitWindow.startOffset === 'number' && Number.isFinite(explicitWindow.startOffset) && explicitWindow.startOffset > 0
+      ? Math.trunc(explicitWindow.startOffset)
+      : 0;
+
+  const directoryPreview =
+    chapters
+      .slice(0, 60)
+      .map((ch) => `第${ch.chapter}${unit}《${ch.title.slice(0, 24)}》（${ch.length}字）`)
+      .join('、') + (chapters.length > 60 ? ` … 共 ${chapters.length} ${unit}` : '');
+
+  const pickedChapters: string[] = [];
+  let usedChars = 0;
+  let actualEndChapter = startChapter;
+  let singlePartial = '';
+  let nextChapter: number | null = null;
+  let nextOffset = 0;
+
+  for (let i = startChapter - 1; i < requestedEndChapter && i < chapters.length; i++) {
+    const ch = chapters[i];
+    const chapOffset = i === startChapter - 1 ? Math.min(rawStartOffset, Math.max(0, ch.content.length - 1)) : 0;
+    const remContent = chapOffset > 0 ? ch.content.slice(chapOffset) : ch.content;
+
+    if (usedChars > 0 && usedChars + remContent.length > budgetChars) break;
+
+    if (remContent.length > budgetChars) {
+      const chunk = remContent.slice(0, budgetChars);
+      pickedChapters.push(chunk);
+      usedChars += chunk.length;
+      actualEndChapter = ch.chapter;
+      const newEndOffset = chapOffset + chunk.length;
+      singlePartial = `（其中第 ${ch.chapter} ${unit}超长，本轮读取第 ${chapOffset + 1}–${newEndOffset} / ${ch.content.length} 字）`;
+      if (newEndOffset < ch.content.length) {
+        nextChapter = ch.chapter;
+        nextOffset = newEndOffset;
+      } else {
+        nextChapter = ch.chapter < chapters.length ? ch.chapter + 1 : null;
+        nextOffset = 0;
+      }
+      break;
+    }
+
+    if (chapOffset > 0) {
+      singlePartial = `（其中第 ${ch.chapter} ${unit}续读第 ${chapOffset + 1}–${ch.content.length} 字尾段）`;
+    }
+    pickedChapters.push(remContent);
+    usedChars += remContent.length;
+    actualEndChapter = ch.chapter;
+    nextChapter = actualEndChapter < chapters.length ? actualEndChapter + 1 : null;
+    nextOffset = 0;
+    if (usedChars >= budgetChars) break;
+  }
+
+  const allCovered =
+    !singlePartial && rawStartOffset === 0 && startChapter === 1 && actualEndChapter === chapters.length && nextChapter === null;
+  const coverageNote = allCovered
+    ? `完整覆盖全书第 1–${chapters.length} ${unit}`
+    : `全稿共 ${chapters.length} ${unit} / ${combinedText.length} 字；本轮实际读取第 ${startChapter}–${actualEndChapter} ${unit}（${usedChars} 字）${singlePartial}，其余未读部分仅列目录，严禁冒称已审读未覆盖内容`;
+
+  return {
+    block: [
+      `【参考原稿：${combinedName}（${coverageNote}）】`,
+      `【全稿目录】${directoryPreview}`,
+      pickedChapters.join('\n\n'),
+    ].join('\n'),
+    coverage: {
+      startChapter,
+      endChapter: actualEndChapter,
+      totalChapters: chapters.length,
+      isAutoSegmented: plan.isAutoSegmented,
+      nextChapter,
+      nextOffset,
+    },
+  };
+}
+
 function buildMaterialContextBlock(
   name: string,
   fullText: string,
@@ -549,11 +710,14 @@ function buildMaterialContextBlock(
   budgetChars: number,
   explicitWindow?: { startChapter?: number; endChapter?: number } | null,
 ): string {
-  const chapters = splitManuscriptIntoChapters(fullText, name);
+  const rawChapters = splitManuscriptIntoChapters(fullText, name);
+  const chapters =
+    rawChapters.length === 1 && fullText.length > 9000 && Boolean(explicitWindow?.startChapter)
+      ? planNovelAdaptationBatches(fullText, name).chapters
+      : rawChapters;
   if (fullText.length <= budgetChars && !explicitWindow?.startChapter) {
     return `【参考原稿：${name}（完整全文，共 ${chapters.length} 章/集，${fullText.length} 字）】\n${fullText}`;
   }
-
   const wantsTail = /(?:尾章|最后一[章集段]|结尾|结局|大结局|末尾|后半|收尾)/u.test(prompt);
   const offsetMatch = /从?\s*第?\s*(\d{2,7})\s*字起?/u.exec(prompt);
 
@@ -693,18 +857,31 @@ function formatTeardownMarkdown(report: TeardownReport): string {
   if (report.coverage) {
     const cov = report.coverage;
     const partialVideo = cov.totalDurationSec > cov.analyzedDurationSec + 0.5;
+    const cutDesc =
+      cov.samplingMode === 'uniform_fallback'
+        ? '未检出明显切镜，采用均匀时间点抽样（非真实剪辑切点）'
+        : (cov.hardCutCount ?? 0) === 0 && (cov.fadeCount ?? 0) > 0
+          ? `检出黑场渐隐/渐显转场（共 ${cov.fadeCount} 处）`
+          : (cov.fadeCount ?? 0) > 0
+            ? `检出硬切与黑场渐隐转场（硬切 ${cov.hardCutCount ?? 0} 处 / 渐隐 ${cov.fadeCount} 处）`
+            : '按画面特征检出硬切镜头';
+    const subSuffix =
+      typeof cov.pairedSubtitleCount === 'number' && cov.pairedSubtitleCount > 0
+        ? `；已配对并命中 ${cov.pairedSubtitleCount} 个镜头的精确字幕时间轴`
+        : '';
+    const audioOnlyFallback = subSuffix ? '已依据配对字幕与画面分析' : '仅依据画面分析';
     lines.push(
       `## 实际采样与分析覆盖范围`,
       `- **画面覆盖**：已分析 0–${cov.analyzedDurationSec.toFixed(1)} 秒 / 全片 ${cov.totalDurationSec.toFixed(1)} 秒${partialVideo ? '（超出上限片段未读取，本报告结论仅针对已覆盖区间）' : '（全片完整覆盖）'}`,
-      `- **镜头采样方式**：${cov.samplingMode === 'uniform_fallback' ? '未检出明显硬切，采用均匀时间点抽样（非真实剪辑切点）' : '按画面帧差检出硬切镜头'}`,
-      `- **音轨状态**：${
+      `- **镜头采样方式**：${cutDesc}`,
+      `- **音轨与字幕状态**：${
         cov.audioStatus === 'audible'
-          ? `已提取前 ${cov.audioAnalyzedSec.toFixed(1)} 秒音轨`
+          ? `已提取前 ${cov.audioAnalyzedSec.toFixed(1)} 秒音轨${subSuffix}`
           : cov.audioStatus === 'silent'
-            ? '未检出有效人声音轨（静音或极低音量）'
+            ? `未检出有效人声音轨（静音或极低音量）${subSuffix}`
             : cov.audioStatus === 'skipped_oversize'
-              ? '原视频超过 64 MB，已跳过音轨提取，仅依据画面分析'
-              : '音轨解码未成功，仅依据画面分析'
+              ? `原视频超过 96 MB，已跳过音轨提取，${audioOnlyFallback}`
+              : `音轨解码未成功，${audioOnlyFallback}`
       }`,
       ``,
     );
@@ -720,10 +897,13 @@ function formatTeardownMarkdown(report: TeardownReport): string {
     `## 逐镜头节奏、台词与情绪曲线`,
   );
   for (const s of report.shots) {
+    const transText =
+      s.transitionType === 'fade' ? ' ｜ 渐隐转场' : s.transitionType === 'hard_cut' ? ' ｜ 硬切' : '';
+    const spkText = s.speakerHint ? `（${s.speakerHint}）` : '';
     lines.push(
-      `### 镜 #${String(s.shotNumber).padStart(2, '0')} ｜ ${s.timeRange} ｜ ${s.shotScale || '常景'} ｜ 情绪 ${s.emotionScore}/5`,
+      `### 镜 #${String(s.shotNumber).padStart(2, '0')} ｜ ${s.timeRange} ｜ ${s.shotScale || '常景'}${transText} ｜ 情绪 ${s.emotionScore}/5`,
       `- 画面动作：${s.visualAction || '—'}`,
-      `- 台词转写：${s.dialogue || '（无对白）'}`,
+      `- 台词转写${spkText}：${s.dialogue || '（无对白）'}`,
       `- 戏剧作用：${s.hookOrBeat || '—'}`,
       ``,
     );
@@ -735,11 +915,17 @@ function formatScoringMarkdown(report: ScoringReport): string {
   const lines: string[] = [
     `# 剧本五维诊断评分报告（总分 ${report.overallScore} / 100 · ${report.verdict}）`,
     ``,
+    ...(report.detectedGenre ? [`- **识别题材赛道**：${report.detectedGenre}`] : []),
     `- **一句话梗概**：${report.logline || '—'}`,
     `- **总体审稿结论**：${report.summary || '—'}`,
-    ``,
-    `## 五维锚点明细与原文证据定位`,
   ];
+  if (report.healthMetrics) {
+    const hm = report.healthMetrics;
+    lines.push(
+      `- **客观文本体检**：体检分 ${hm.healthScore100}/100 ｜ 预估时长 ${hm.estimatedDurationSec} 秒 ｜ 对白 ${hm.totalDialogues} 句 / 动作 ${hm.totalActions} 处 ｜ 套话命中 ${hm.slopHits.length} 处 / 节奏预警 ${hm.pacingAlerts.length} 处`,
+    );
+  }
+  lines.push(``, `## 五维锚点明细与原文证据定位`);
   for (const d of report.dimensions) {
     lines.push(
       `### ${d.dimension}：${d.score} / ${d.maxScore}（${d.anchorSummary}）`,
@@ -896,6 +1082,17 @@ export async function handleScriptApi(
           .prepare('SELECT * FROM script_documents WHERE id = ? AND user_id = ?')
           .get(String(taskRow.document_id), user.id) as Record<string, unknown> | undefined)
       : undefined;
+    const docDto = docRow ? toDocumentDto(docRow, true) : null;
+    let sourceDocDto: ScriptDocumentRecord | null = null;
+    if (docDto?.kind === 'scoring' && docDto.structuredJson) {
+      const parsedScore = parseJsonSafe<{ sourceDocumentId?: string | null } | null>(docDto.structuredJson, null);
+      if (parsedScore?.sourceDocumentId) {
+        const srcRow = db
+          .prepare('SELECT * FROM script_documents WHERE id = ? AND user_id = ?')
+          .get(String(parsedScore.sourceDocumentId), user.id) as Record<string, unknown> | undefined;
+        if (srcRow) sourceDocDto = toDocumentDto(srcRow, true);
+      }
+    }
     const projectId = String(taskRow.project_id);
     let latestProject = null;
     try {
@@ -904,6 +1101,7 @@ export async function handleScriptApi(
     } catch {
       latestProject = null;
     }
+    const latestBible = latestProject ? listProjectBibleDtos(db, user.id, latestProject.id, 'DESC') : [];
     jsonReply(res, 200, {
       found: true,
       status,
@@ -912,7 +1110,9 @@ export async function handleScriptApi(
       refundPending: status === 'refund_pending',
       errorMessage: taskRow.error_message ? String(taskRow.error_message) : null,
       assistantMessage: assistantMsgRow ? toMessageDto(assistantMsgRow) : null,
-      document: docRow ? toDocumentDto(docRow, true) : null,
+      document: docDto,
+      sourceDocument: sourceDocDto,
+      bible: latestBible,
       project: latestProject,
       credits: profile.credits,
     });
@@ -1008,6 +1208,15 @@ export async function handleScriptApi(
 
   // 读取请求体（兼容大原稿与视频切镜压缩音轨上传）
   const body = await readScriptBody(req);
+
+  // 3b. 无状态解析 DOCX 纯文本（供前端选文件后实时规划章节与预提取术语，不写数据库、不建空项目，B06）
+  if (pathname === '/api/script/parse-docx' && method === 'POST') {
+    const b64 = typeof body.docxBase64 === 'string' ? body.docxBase64.trim() : '';
+    if (!b64) throw new AppError(400, '请提供有效的 Word 文档内容');
+    const textContent = extractDocxPlainText(Buffer.from(b64, 'base64'));
+    jsonReply(res, 200, { textContent, charCount: textContent.length });
+    return true;
+  }
 
   // 4. 新建会话
   const createSessMatch = /^\/api\/script\/projects\/([^/]+)\/sessions$/.exec(pathname);
@@ -1267,22 +1476,25 @@ export async function handleScriptApi(
     return true;
   }
 
-  // 10. 一键保存人物、场景和道具到「我的资产」（按同步基线保护外部手改，绝不覆盖资产手改和预览图）
+  // 10. 一键保存人物、场景和道具到「我的资产」（支持指定条目与提案原子确认同步，按同步基线保护外部手改，B08）
   const syncAssetsMatch = /^\/api\/script\/projects\/([^/]+)\/sync-assets$/.exec(pathname);
   if (syncAssetsMatch && method === 'POST') {
     const proj = requireStudioProjectOwner(db, user.id, syncAssetsMatch[1]);
-    const rows = db
-      .prepare(
-        `SELECT * FROM script_story_bible
-         WHERE project_id = ? AND user_id = ? AND status = 'confirmed'
-           AND category IN ('character', 'scene', 'key_item')
-         ORDER BY updated_at ASC`,
-      )
-      .all(proj.id, user.id) as Array<Record<string, unknown>>;
-
-    if (!rows.length) {
-      throw new AppError(400, '设定库中还没有已确认的人物、场景或道具，请先确认设定或手动添加');
+    const hasScopedBibleIds = Array.isArray(body.bibleIds);
+    const requestedBibleIds = hasScopedBibleIds
+      ? Array.from(
+          new Set(
+            (body.bibleIds as unknown[])
+              .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+              .map((x) => x.trim()),
+          ),
+        )
+      : [];
+    if (hasScopedBibleIds && requestedBibleIds.length === 0) {
+      throw new AppError(400, '请至少选择一项要保存的人物、场景或道具');
     }
+    const confirmProposed = body.confirmProposed === true;
+    const expectedUpdatedAtById = isObj(body.expectedUpdatedAtById) ? body.expectedUpdatedAtById : null;
 
     const catMap: Record<string, AssetCategory> = {
       character: '人设',
@@ -1290,20 +1502,103 @@ export async function handleScriptApi(
       key_item: '道具',
     };
     const forceOverwrite = body.forceOverwrite === true;
+    const cleanSourceProjName = proj.name.replace(/^【工具】\s*/, '').trim() || proj.name;
 
     const result = runInTransaction(db, () => {
+      const now = Date.now();
+      let rows: Array<Record<string, unknown>> = [];
+
+      if (hasScopedBibleIds) {
+        const fetched = db
+          .prepare(
+            `SELECT * FROM script_story_bible
+             WHERE project_id = ? AND user_id = ?
+               AND category IN ('character', 'scene', 'key_item')
+               AND id IN (${requestedBibleIds.map(() => '?').join(',')})`,
+          )
+          .all(proj.id, user.id, ...requestedBibleIds) as Array<Record<string, unknown>>;
+        if (fetched.length !== requestedBibleIds.length) {
+          throw new AppError(404, '部分待同步设定不存在或不属于当前项目，请刷新后重试');
+        }
+        for (const r of fetched) {
+          const rid = String(r.id);
+          if (expectedUpdatedAtById && typeof expectedUpdatedAtById[rid] === 'number') {
+            if (Number(r.updated_at) !== Number(expectedUpdatedAtById[rid])) {
+              throw new AppError(409, `设定「${String(r.name)}」已发生变更，请核对最新内容后再保存`);
+            }
+          }
+          const st = String(r.status);
+          if (st === 'rejected') {
+            throw new AppError(400, `设定「${String(r.name)}」已被驳回，无法同步入库`);
+          }
+          if (st === 'proposed') {
+            if (!confirmProposed) {
+              throw new AppError(400, `设定「${String(r.name)}」尚未确认，请先确认后再同步`);
+            }
+            let inheritedAssetId = r.synced_asset_id ? String(r.synced_asset_id) : null;
+            let inheritedHash = r.last_synced_hash ? String(r.last_synced_hash) : null;
+            const oldCandidates = db
+              .prepare(
+                `SELECT id, synced_asset_id, last_synced_hash FROM script_story_bible
+                 WHERE project_id = ? AND user_id = ? AND id != ?
+                   AND (id = ? OR (status = 'confirmed' AND category = ? AND name = ?))`,
+              )
+              .all(
+                proj.id,
+                user.id,
+                rid,
+                r.replaces_id ? String(r.replaces_id) : '',
+                String(r.category),
+                String(r.name),
+              ) as Array<{ id: string; synced_asset_id: string | null; last_synced_hash: string | null }>;
+            for (const old of oldCandidates) {
+              if (!inheritedAssetId && old.synced_asset_id) {
+                inheritedAssetId = old.synced_asset_id;
+                inheritedHash = old.last_synced_hash;
+              }
+              db.prepare('DELETE FROM script_story_bible WHERE id = ? AND user_id = ?').run(old.id, user.id);
+            }
+            db.prepare(
+              `UPDATE script_story_bible
+               SET status = 'confirmed', replaces_id = NULL, synced_asset_id = ?, last_synced_hash = ?, updated_at = ?
+               WHERE id = ? AND user_id = ?`,
+            ).run(inheritedAssetId, inheritedHash, now, rid, user.id);
+          }
+        }
+        rows = db
+          .prepare(
+            `SELECT * FROM script_story_bible
+             WHERE project_id = ? AND user_id = ? AND status = 'confirmed'
+               AND id IN (${requestedBibleIds.map(() => '?').join(',')})
+             ORDER BY updated_at ASC`,
+          )
+          .all(proj.id, user.id, ...requestedBibleIds) as Array<Record<string, unknown>>;
+      } else {
+        rows = db
+          .prepare(
+            `SELECT * FROM script_story_bible
+             WHERE project_id = ? AND user_id = ? AND status = 'confirmed'
+               AND category IN ('character', 'scene', 'key_item')
+             ORDER BY updated_at ASC`,
+          )
+          .all(proj.id, user.id) as Array<Record<string, unknown>>;
+      }
+
+      if (!rows.length) {
+        throw new AppError(400, '设定库中还没有已确认的人物、场景或道具，请先确认设定或手动添加');
+      }
+
       let characterCount = 0;
       let sceneCount = 0;
       let propCount = 0;
       let protectedCount = 0;
-      const now = Date.now();
 
       for (const item of rows) {
         const rawCat = String(item.category);
         const assetCat = catMap[rawCat];
         if (!assetCat) continue;
         const name = String(item.name).trim();
-        const desc = [String(item.summary), String(item.details || ''), `来源剧目：《${proj.name}》`]
+        const desc = [String(item.summary), String(item.details || ''), `来源剧目：《${cleanSourceProjName}》`]
           .filter(Boolean)
           .join('\n');
         const currentBibleHash = bibleAssetBaselineHash(name, assetCat, desc);
@@ -1509,19 +1804,60 @@ export async function handleScriptApi(
       ? {
           startChapter: typeof body.chapterWindow.startChapter === 'number' ? body.chapterWindow.startChapter : undefined,
           endChapter: typeof body.chapterWindow.endChapter === 'number' ? body.chapterWindow.endChapter : undefined,
+          ...(typeof body.chapterWindow.startOffset === 'number' &&
+          Number.isFinite(body.chapterWindow.startOffset) &&
+          body.chapterWindow.startOffset > 0
+            ? { startOffset: Math.trunc(body.chapterWindow.startOffset) }
+            : {}),
         }
       : null;
+    const scoringGenreTrack = sanitizeGenreTrack(body.scoringGenreTrack);
+    const sourceSignature = asStr(body.sourceSignature).slice(0, 80);
+    const preferredSaveTitle = asStr(body.preferredSaveTitle).slice(0, 80);
+    const preferredSaveKind: ScriptDocumentKind | undefined =
+      body.preferredSaveKind && VALID_DOC_KINDS.has(body.preferredSaveKind as ScriptDocumentKind)
+        ? (body.preferredSaveKind as ScriptDocumentKind)
+        : undefined;
+    const carryBibleIds = Array.isArray(body.carryBibleIds)
+      ? Array.from(
+          new Set(
+            (body.carryBibleIds as unknown[])
+              .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+              .map((x) => x.trim()),
+          ),
+        )
+      : null;
+    const customGlossary = isObj(body.translationConfig) ? sanitizeCustomGlossary(body.translationConfig.customGlossary) : [];
     const translationConfig: TranslationConfig | undefined = isObj(body.translationConfig)
       ? {
           targetMarket: asStr(body.translationConfig.targetMarket, '北美'),
           scriptLanguage: asStr(body.translationConfig.scriptLanguage, '简体中文'),
           dialogueLanguage: asStr(body.translationConfig.dialogueLanguage),
           promptLanguage: asStr(body.translationConfig.promptLanguage, asStr(body.translationConfig.dialogueLanguage, '英语')),
+          ...(customGlossary.length ? { customGlossary } : {}),
         }
       : undefined;
 
-    // B01：仅按客户端实际提交的规范化请求参数（含音画摘要、章节窗口与自动指令标志）计算稳定指纹，
-    // 在推导会随时间变化的默认稿件、默认模型或会话最新配置之前先行认领历史同键任务！
+    const rawPairedSubtitleText =
+      videoPayload && typeof videoPayload.pairedSubtitleText === 'string' ? videoPayload.pairedSubtitleText.trim() : '';
+    const rawVadSegments: SpeechVadSegment[] =
+      videoPayload && Array.isArray(videoPayload.vadSegments)
+        ? videoPayload.vadSegments
+            .filter(isObj)
+            .map((seg, i) => ({
+              segmentIndex: Number(seg.segmentIndex ?? i + 1),
+              startSec: Number(seg.startSec ?? 0),
+              endSec: Number(seg.endSec ?? 0),
+              durationSec: Math.max(0, Number(seg.endSec ?? 0) - Number(seg.startSec ?? 0)),
+              speakerTag: asStr(seg.speakerTag, '说话人 A'),
+              pitchHz: Number(seg.pitchHz ?? 0),
+              energyRms: Number(seg.energyRms ?? 0),
+            }))
+            .filter((seg) => Number.isFinite(seg.startSec) && Number.isFinite(seg.endSec) && seg.endSec > seg.startSec)
+        : [];
+
+    // B01 & B03：保持与 4082e2b 历史幂等指纹 100% 字节级向后兼容（新增可选字段缺席时绝不塞入 null 属性），
+    // 同时将声纹分段 vadSegments、配对字幕摘要与赛道参数完整纳入指纹！
     const clientTaskKey = (asStr(body.idempotencyKey) || randomUUID()).slice(0, 120);
     const videoDigest = videoPayload
       ? sha256Hex(
@@ -1530,6 +1866,8 @@ export async function handleScriptApi(
             wavHash: typeof videoPayload.wavBase64 === 'string' ? sha256Hex(videoPayload.wavBase64) : null,
             coverage: videoPayload.coverage ?? null,
             shots: Array.isArray(videoPayload.shots) ? videoPayload.shots : null,
+            ...(rawPairedSubtitleText ? { pairedSubHash: sha256Hex(rawPairedSubtitleText) } : {}),
+            ...(rawVadSegments.length > 0 ? { vadSegments: rawVadSegments } : {}),
           }),
         )
       : null;
@@ -1547,6 +1885,11 @@ export async function handleScriptApi(
         chapterWindow,
         translationConfig: translationConfig ?? null,
         videoDigest,
+        ...(body.scoringGenreTrack !== undefined ? { scoringGenreTrack } : {}),
+        ...(preferredSaveTitle || preferredSaveKind
+          ? { preferredSaveTitle: preferredSaveTitle || null, preferredSaveKind: preferredSaveKind ?? null }
+          : {}),
+        ...(carryBibleIds !== null ? { carryBibleIds } : {}),
       }),
     );
 
@@ -1632,55 +1975,7 @@ export async function handleScriptApi(
     const agentMeta = MAIN_AGENT_CATALOG.find((a) => a.id === mainAgent);
     const taskType = sanitizeTaskType(body.taskType, agentMeta?.defaultTaskType ?? 'chat');
 
-    // B04：严格校验视频镜头时间段与可用音画证据（空数组 shots:[] 或空对象 [{}] 一律判为无有效镜头并 400 拦截）
-    const hasUsableAudioPayload = Boolean(
-      videoPayload && typeof videoPayload.wavBase64 === 'string' && videoPayload.wavBase64.length > 64,
-    );
-    const rawVideoShots = videoPayload && Array.isArray(videoPayload.shots) ? videoPayload.shots.filter(isObj) : [];
-    const videoShots: VideoShotFrameInput[] = [];
-    for (let idx = 0; idx < Math.min(rawVideoShots.length, 24); idx++) {
-      const s = rawVideoShots[idx];
-      const shotNumber = Number(s.shotNumber ?? idx + 1);
-      const startSec = Number(s.startSec);
-      const endSec = Number(s.endSec);
-      const hasThumb = typeof s.thumbnailDataUrl === 'string' && s.thumbnailDataUrl.startsWith('data:image/');
-      const hasTranscript = typeof s.transcript === 'string' && s.transcript.trim().length > 0;
-      if (
-        !Number.isInteger(shotNumber) ||
-        shotNumber <= 0 ||
-        !Number.isFinite(startSec) ||
-        !Number.isFinite(endSec) ||
-        startSec < 0 ||
-        endSec <= startSec ||
-        (!hasThumb && !hasTranscript && !hasUsableAudioPayload)
-      ) {
-        continue;
-      }
-      videoShots.push({
-        shotNumber,
-        startSec,
-        endSec,
-        durationSec: Number.isFinite(Number(s.durationSec)) && Number(s.durationSec) > 0 ? Number(s.durationSec) : endSec - startSec,
-        ...(hasThumb ? { thumbnailDataUrl: String(s.thumbnailDataUrl) } : {}),
-        ...(hasTranscript ? { transcript: String(s.transcript).trim() } : {}),
-      });
-    }
-    const videoCoverage: VideoCoverageMeta | undefined =
-      videoPayload && isObj(videoPayload.coverage)
-        ? {
-            totalDurationSec: Number(videoPayload.coverage.totalDurationSec || videoPayload.durationSec || 0),
-            analyzedDurationSec: Number(videoPayload.coverage.analyzedDurationSec || videoPayload.durationSec || 0),
-            audioAnalyzedSec: Number(videoPayload.coverage.audioAnalyzedSec || 0),
-            audioStatus: ['audible', 'silent', 'skipped_oversize', 'decode_failed'].includes(
-              String(videoPayload.coverage.audioStatus),
-            )
-              ? (String(videoPayload.coverage.audioStatus) as VideoCoverageMeta['audioStatus'])
-              : 'silent',
-            samplingMode:
-              videoPayload.coverage.samplingMode === 'uniform_fallback' ? 'uniform_fallback' : 'scene_cut',
-          }
-        : undefined;
-
+    // 先加载所选原稿，以便在预扣前统一核验配对字幕与有效镜头的时间重叠证据（B04 & B11）
     let orderedMaterialRows: Array<Record<string, unknown>> = [];
     if (hasExplicitMaterialArray) {
       if (requestedMaterialIds.length > 0) {
@@ -1702,11 +1997,107 @@ export async function handleScriptApi(
         .all(proj.id, user.id) as Array<Record<string, unknown>>;
     }
 
+    const dedupSubtitleTexts = Array.from(
+      new Set(
+        [
+          ...orderedMaterialRows
+            .filter((r) => String(r.kind) === 'subtitle')
+            .map((r) => String(r.full_text ?? '').trim()),
+          rawPairedSubtitleText,
+        ].filter(Boolean),
+      ),
+    );
+    const rawParsedPairedCues = dedupSubtitleTexts.flatMap((t) => parseSubtitleText(t));
+    const seenCueKeys = new Set<string>();
+    const preParsedPairedCues = rawParsedPairedCues.filter((c) => {
+      const k = `${Math.round(c.startSec * 1000)}|${Math.round(c.endSec * 1000)}|${(c.speaker ?? '').trim()}|${c.text.trim()}`;
+      if (seenCueKeys.has(k)) return false;
+      seenCueKeys.add(k);
+      return true;
+    });
+
+    // B04：严格校验视频镜头时间段与真实可用音画/重叠字幕证据（无效字符串或全错轴字幕绝不能放行空镜头扣费）
+    const hasUsableAudioPayload = Boolean(
+      videoPayload && typeof videoPayload.wavBase64 === 'string' && videoPayload.wavBase64.length > 64,
+    );
+    const rawVideoShots = videoPayload && Array.isArray(videoPayload.shots) ? videoPayload.shots.filter(isObj) : [];
+    const videoShots: VideoShotFrameInput[] = [];
+    for (let idx = 0; idx < Math.min(rawVideoShots.length, 36); idx++) {
+      const s = rawVideoShots[idx];
+      const shotNumber = Number(s.shotNumber ?? idx + 1);
+      const startSec = Number(s.startSec);
+      const endSec = Number(s.endSec);
+      const hasThumb = typeof s.thumbnailDataUrl === 'string' && s.thumbnailDataUrl.startsWith('data:image/');
+      const hasTranscript = typeof s.transcript === 'string' && s.transcript.trim().length > 0;
+      const hasOverlappingSubtitle =
+        Number.isFinite(startSec) &&
+        Number.isFinite(endSec) &&
+        endSec > startSec &&
+        preParsedPairedCues.some(
+          (c) => c.text.trim().length > 0 && Math.min(endSec, c.endSec) > Math.max(startSec, c.startSec),
+        );
+      if (
+        !Number.isInteger(shotNumber) ||
+        shotNumber <= 0 ||
+        !Number.isFinite(startSec) ||
+        !Number.isFinite(endSec) ||
+        startSec < 0 ||
+        endSec <= startSec ||
+        (!hasThumb && !hasTranscript && !hasUsableAudioPayload && !hasOverlappingSubtitle)
+      ) {
+        continue;
+      }
+      const transKind: ShotTransitionKind | undefined =
+        s.transitionType === 'hard_cut' || s.transitionType === 'fade' || s.transitionType === 'uniform'
+          ? s.transitionType
+          : undefined;
+      const speakerHint = asStr(s.speakerHint);
+      const hsvScore = Number(s.hsvScore);
+      videoShots.push({
+        shotNumber,
+        startSec,
+        endSec,
+        durationSec: Number.isFinite(Number(s.durationSec)) && Number(s.durationSec) > 0 ? Number(s.durationSec) : endSec - startSec,
+        ...(hasThumb ? { thumbnailDataUrl: String(s.thumbnailDataUrl) } : {}),
+        ...(hasTranscript ? { transcript: String(s.transcript).trim() } : {}),
+        ...(transKind ? { transitionType: transKind } : {}),
+        ...(speakerHint ? { speakerHint } : {}),
+        ...(Number.isFinite(hsvScore) ? { hsvScore } : {}),
+      });
+    }
+    const videoCoverage: VideoCoverageMeta | undefined =
+      videoPayload && isObj(videoPayload.coverage)
+        ? {
+            totalDurationSec: Number(videoPayload.coverage.totalDurationSec || videoPayload.durationSec || 0),
+            analyzedDurationSec: Number(videoPayload.coverage.analyzedDurationSec || videoPayload.durationSec || 0),
+            audioAnalyzedSec: Number(videoPayload.coverage.audioAnalyzedSec || 0),
+            audioStatus: ['audible', 'silent', 'skipped_oversize', 'decode_failed'].includes(
+              String(videoPayload.coverage.audioStatus),
+            )
+              ? (String(videoPayload.coverage.audioStatus) as VideoCoverageMeta['audioStatus'])
+              : 'silent',
+            samplingMode:
+              videoPayload.coverage.samplingMode === 'uniform_fallback' ? 'uniform_fallback' : 'scene_cut',
+            ...(typeof videoPayload.coverage.hardCutCount === 'number'
+              ? { hardCutCount: Number(videoPayload.coverage.hardCutCount) }
+              : {}),
+            ...(typeof videoPayload.coverage.fadeCount === 'number'
+              ? { fadeCount: Number(videoPayload.coverage.fadeCount) }
+              : {}),
+            ...(typeof videoPayload.coverage.speakerCount === 'number'
+              ? { speakerCount: Number(videoPayload.coverage.speakerCount) }
+              : {}),
+          }
+        : undefined;
+
+    const isToolArchiveProj = proj.name.startsWith('【工具】');
     const usableMaterialTexts = orderedMaterialRows
-      .map((r) => ({ name: String(r.name), text: String(r.full_text ?? '').trim() }))
+      .filter((r) => !(videoShots.length > 0 && String(r.kind) === 'subtitle'))
+      .map((r) => ({ name: String(r.name), text: String(r.full_text ?? '').trim(), kind: String(r.kind) }))
       .filter((m) => m.text.length > 0);
 
-    // B10：当评分任务未显式指定 targetDocumentId 且明确传入了待评原稿 materialIds 时，不自动绑定旧剧本稿，保证评分与锚点绑定本次新原稿
+    // B10 & B05：内部归档工具项目（【工具】*）未显式指定 targetDocumentId 时绝不隐式挂载上一部作品的旧稿件；
+    // 评分任务明确传入待评原稿时亦不自动绑定旧剧本稿。
     let targetDocRow: Record<string, unknown> | undefined;
     if (targetDocId) {
       targetDocRow = db
@@ -1715,6 +2106,8 @@ export async function handleScriptApi(
       if (!targetDocRow) {
         throw new AppError(404, '所选目标稿件不存在或不属于当前项目（本次未扣积分）');
       }
+    } else if (isToolArchiveProj) {
+      targetDocRow = undefined;
     } else if (
       (mainAgent === 'scoring' || taskType === 'deep_scoring') &&
       hasExplicitMaterialArray &&
@@ -1790,13 +2183,27 @@ export async function handleScriptApi(
     }
     const creditCost = contractCheck.creditCost;
 
-    const userDisplayPrompt =
-      prompt ||
-      (taskType === 'video_teardown'
-        ? '请对上传的原片视频执行分镜、台词转写与钩子拉片分析。'
-        : taskType === 'deep_scoring'
-          ? `请对《${targetDoc?.title || usableMaterialTexts[0]?.name || proj.name}》执行五维深度评分与原文证据定位。`
-          : '请按已选择的原稿与稿件开始处理。');
+    // 由服务端统一组装专项任务核心指令，并在存在用户补充要求时叠加而非覆盖（既不改变 5500 字翻译计费阈值，又绝不丢失专项结构要求，B01）
+    const cleanProjLabel = proj.name.replace(/^【工具】\s*/, '').trim() || proj.name;
+    const specialistBaseInstruction =
+      taskType === 'video_teardown'
+        ? '请结合原片关键帧、转场类型与对齐台词，拆解开场前 3 秒钩子、逐镜台词、情绪变化曲线与集尾付费卡点。'
+        : taskType === 'text_teardown'
+          ? '请拆解已提供剧本或字幕的开场前 3 秒钩子、逐场情绪变化曲线、集尾付费卡点与可复用反转骨架。'
+          : taskType === 'deep_scoring'
+            ? `请按当前题材赛道标准与系统体检数据，对《${targetDoc?.title || usableMaterialTexts[0]?.name || cleanProjLabel}》执行五维深度评分，引用具体原句指出问题并给出可直接替换的改法。`
+            : mainAgent === 'translate' || taskType === 'single_translate' || taskType === 'multi_translate'
+              ? `请遵循「术语锁定 → 直译底稿 → 语境反思本土化重写」三步法，将待译文稿按${translationConfig?.targetMarket || '目标地区'}习惯译为地道${translationConfig?.dialogueLanguage || '目标语言'}，在 translationReport.lines 中完整保留直译底稿 literalDraft、本土化终稿 localizedText 与口型时长提示 lipSyncHint。`
+              : taskType === 'novel_breakdown'
+                ? '请拆解已提供的小说原文，在 visualAssets 中提取人物、场景与关键道具视觉设定，并输出结构清晰的分集短剧改编细纲。'
+                : mainAgent === 'novel-1-2' || (isToolArchiveProj && taskType === 'batch_episodes')
+                  ? '请将已提供的小说原文改编为符合短剧拍摄规范的标准分场剧本（含集场号、人物表、△动作画面与强潜台词对白），在 visualAssets 中提取人物、场景与关键道具视觉设定，并保存完整剧本正文。'
+                  : '请按已选择的原稿与稿件开始处理。';
+    const userDisplayPrompt = !prompt
+      ? specialistBaseInstruction
+      : isToolArchiveProj && !preferredSaveTitle
+        ? `${specialistBaseInstruction}\n\n【用户补充要求】\n${prompt}`
+        : prompt;
 
     // 在单一短事务内完成：幂等任务核查、同会话并行写轮互斥、预扣积分、任务建档、用户消息写入（B01 / B02 / B06）
     const reservation = runInTransaction(db, () => {
@@ -1966,11 +2373,35 @@ export async function handleScriptApi(
       });
 
       try {
-        // 处理原片视频拉片：区分带时间码分段、无时间码全文、空对白与未提取音轨（B16）
+        // 处理原片视频拉片：仅当配对字幕真实命中镜头时采信配对字幕，未命中或仅部分覆盖时结合音轨转写补齐（B04 & B11 & S01）
         let audioSourceNote = '';
         if (videoShots.length > 0) {
-          if (typeof videoPayload?.wavBase64 === 'string' && videoPayload.wavBase64.length > 64) {
-            sendSse(res, 'stage', { message: '正在转写台词并标注时间' });
+          const subAligned =
+            preParsedPairedCues.length > 0
+              ? alignSubtitlesAndVadToShots(videoShots, {
+                  subtitles: preParsedPairedCues,
+                  vadSegments: rawVadSegments,
+                })
+              : [];
+          const subMatchedByNum = new Map(
+            subAligned.filter((a) => a.source === 'subtitle' && a.transcript.trim()).map((a) => [a.shotNumber, a]),
+          );
+          const matchedSubShotCount = subMatchedByNum.size;
+
+          for (const shot of videoShots) {
+            const subHit = subMatchedByNum.get(shot.shotNumber);
+            if (subHit) {
+              shot.transcript = subHit.transcript;
+              if (subHit.speakerHint) shot.speakerHint = subHit.speakerHint;
+            }
+          }
+          if (videoCoverage && matchedSubShotCount > 0) {
+            videoCoverage.pairedSubtitleCount = matchedSubShotCount;
+          }
+
+          const needsAsrForRemaining = matchedSubShotCount < videoShots.length && hasUsableAudioPayload;
+          if (needsAsrForRemaining && typeof videoPayload?.wavBase64 === 'string') {
+            sendSse(res, 'stage', { message: '正在转写台词并对齐说话人时间轴' });
             const wavBytes = Buffer.from(videoPayload.wavBase64, 'base64');
             const asr = await transcribeAudioChannelUpstream(
               channel,
@@ -1979,15 +2410,23 @@ export async function handleScriptApi(
               upstreamFetch,
             );
             if (asr.hasTimestamps && asr.segments.length > 0) {
+              const asrAligned = alignSubtitlesAndVadToShots(videoShots, {
+                asrSegments: asr.segments,
+                vadSegments: rawVadSegments,
+              });
+              const asrByNum = new Map(asrAligned.map((a) => [a.shotNumber, a]));
               for (const shot of videoShots) {
-                const matchedText = asr.segments
-                  .filter((seg) => seg.endSec > shot.startSec + 0.15 && seg.startSec < shot.endSec - 0.1)
-                  .map((seg) => seg.text.trim())
-                  .filter(Boolean)
-                  .join(' ');
-                if (matchedText) shot.transcript = matchedText;
+                if (subMatchedByNum.has(shot.shotNumber)) continue;
+                const hit = asrByNum.get(shot.shotNumber);
+                if (hit?.transcript) shot.transcript = hit.transcript;
+                if (hit?.speakerHint) shot.speakerHint = hit.speakerHint;
               }
-              audioSourceNote = `已通过语音识别转写 ${asr.segments.length} 句带时间码台词，并按时间区间对齐到对应镜头。`;
+              audioSourceNote =
+                matchedSubShotCount > 0
+                  ? `已为 ${matchedSubShotCount} 个镜头精准对齐配对字幕，其余镜头通过语音识别转写 ${asr.segments.length} 句时间码台词补齐。`
+                  : `已通过语音识别转写 ${asr.segments.length} 句带时间码台词，并结合声纹特征对齐到对应镜头${rawVadSegments.length ? '与说话人' : ''}。`;
+            } else if (matchedSubShotCount > 0) {
+              audioSourceNote = `已为 ${matchedSubShotCount} 个镜头对齐配对字幕，其余未命中字幕的镜头未检出带时间码语音，未覆盖处严禁编造台词。`;
             } else if (!asr.hasTimestamps && asr.text.trim().length > 0) {
               audioSourceNote = `语音识别返回了无时间码的整段转写文本（未逐镜对齐，严禁将整段文字拆抄冒充单镜精确对白）：\n${asr.text.trim()}`;
             } else if (asr.source === 'whisper') {
@@ -1995,29 +2434,53 @@ export async function handleScriptApi(
             } else {
               audioSourceNote = '当前所选文本模型渠道未开放独立语音转写接口，仅依据关键帧画面与画面内字幕分析，未见字幕处严禁编造口播台词。';
             }
+          } else if (matchedSubShotCount > 0) {
+            audioSourceNote =
+              matchedSubShotCount === videoShots.length
+                ? `已将配对字幕精准对齐到全部 ${matchedSubShotCount} 个镜头，请以该对白与说话人为准。`
+                : `已将配对字幕对齐到其中 ${matchedSubShotCount} / ${videoShots.length} 个镜头，其余未命中字幕的镜头请标为（无对白），严禁编造台词。`;
           } else if (videoCoverage) {
             if (videoCoverage.audioStatus === 'skipped_oversize') {
-              audioSourceNote = '原视频体积超过 64 MB，已跳过音轨提取，本次仅依据关键帧画面分析，未见画面字幕处对白请标为「未提取音轨」。';
+              audioSourceNote = '原视频超过 96 MB，已跳过音轨提取，本次仅依据关键帧画面分析，未见画面字幕处对白请标为「未提取音轨」。';
             } else if (videoCoverage.audioStatus === 'silent') {
               audioSourceNote = '原视频未检出有效人声音轨（静音或极低音量），各镜台词请如实标为（无对白）。';
             } else if (videoCoverage.audioStatus === 'decode_failed') {
               audioSourceNote = '原视频音轨解码未成功，本次仅依据关键帧画面分析，未见画面字幕处不得编造口播台词。';
             }
           }
-          sendSse(res, 'stage', { message: '正在分析前 3 秒、情绪变化和付费点' });
+          sendSse(res, 'stage', { message: '正在分析前 3 秒钩子、转场节奏与付费点' });
         }
 
-        const bibleItems = listProjectBibleDtos(db, user.id, proj.id, 'ASC');
-        const reqItems = (
-          db
-            .prepare('SELECT * FROM script_requirements WHERE project_id = ? AND user_id = ? ORDER BY updated_at ASC')
-            .all(proj.id, user.id) as Array<Record<string, unknown>>
-        ).map(toRequirementDto);
+        const allProjectBible = listProjectBibleDtos(db, user.id, proj.id, 'ASC');
+        const bibleItems = isToolArchiveProj
+          ? carryBibleIds
+            ? allProjectBible.filter((b) => carryBibleIds.includes(b.id) && b.status === 'confirmed')
+            : []
+          : allProjectBible;
+        const reqItems = isToolArchiveProj
+          ? []
+          : (
+              db
+                .prepare('SELECT * FROM script_requirements WHERE project_id = ? AND user_id = ? ORDER BY updated_at ASC')
+                .all(proj.id, user.id) as Array<Record<string, unknown>>
+            ).map(toRequirementDto);
 
+        const lockedGlossary = translationConfig?.customGlossary ?? [];
+        const lockedSourceSet = new Set(lockedGlossary.map((g) => g.sourceTerm.trim()));
         const existingGlossary =
-          mainAgent === 'translate' && translationConfig
-            ? loadConfirmedProjectGlossary(db, user.id, proj.id, translationConfig)
+          !isToolArchiveProj && mainAgent === 'translate' && translationConfig
+            ? loadConfirmedProjectGlossary(db, user.id, proj.id, translationConfig).filter(
+                (g) => !lockedSourceSet.has(g.sourceTerm.trim()),
+              )
             : [];
+
+        // 若为评分任务，先对待评文稿执行确定性剧本体检（WritingBench + EQ-Bench）
+        const isScoringTurn = mainAgent === 'scoring' || taskType === 'deep_scoring';
+        const preEvaluatedSourceText = isScoringTurn
+          ? (targetDoc?.content.trim() || usableMaterialTexts.map((m) => m.text).join('\n\n').trim() || prompt.trim())
+          : '';
+        const preComputedHealthMetrics: DramaticHealthMetrics | null =
+          isScoringTurn && preEvaluatedSourceText ? analyzeDramaticHealth(preEvaluatedSourceText) : null;
 
         const capsule = buildCreativeCapsule({
           requirements: reqItems,
@@ -2028,6 +2491,7 @@ export async function handleScriptApi(
               }
             : {}),
           ...(videoShots.length ? { videoShots } : {}),
+          ...(lockedGlossary.length ? { lockedGlossary } : {}),
           ...(existingGlossary.length ? { existingGlossary } : {}),
         });
 
@@ -2036,21 +2500,29 @@ export async function handleScriptApi(
           skillOverlays,
           taskType,
           ...(translationConfig ? { translationConfig } : {}),
+          ...(isScoringTurn ? { scoringGenreTrack } : {}),
+          ...(preComputedHealthMetrics
+            ? { dramaticHealthSummary: formatDramaticHealthForPrompt(preComputedHealthMetrics) }
+            : {}),
         });
 
-        // B09：历史对话严格按关联任务已成功（status = 'succeeded'）且未退分筛选，同时排除 failed 与 refund_pending 失败轮次
-        const historyRows = db
-          .prepare(
-            `SELECT m.role, m.content
-             FROM script_messages m
-             WHERE m.session_id = ? AND m.user_id = ? AND m.id != ? AND m.refunded = 0
-               AND NOT EXISTS (
-                 SELECT 1 FROM script_tasks t
-                 WHERE t.user_message_id = m.id AND t.status != 'succeeded'
-               )
-             ORDER BY m.created_at DESC, m.rowid DESC LIMIT 10`,
-          )
-          .all(session.id, user.id, userMsgId) as Array<{ role: string; content: string }>;
+        // B09：历史对话严格按关联任务已成功且未退分筛选；独立工具归档桶各次运行相互隔离，不混入前次其他作品对话
+        const historyRows = isToolArchiveProj
+          ? []
+          : (
+              db
+                .prepare(
+                  `SELECT m.role, m.content
+                   FROM script_messages m
+                   WHERE m.session_id = ? AND m.user_id = ? AND m.id != ? AND m.refunded = 0
+                     AND NOT EXISTS (
+                       SELECT 1 FROM script_tasks t
+                       WHERE t.user_message_id = m.id AND t.status != 'succeeded'
+                     )
+                   ORDER BY m.created_at DESC, m.rowid DESC LIMIT 10`,
+                )
+                .all(session.id, user.id, userMsgId) as Array<{ role: string; content: string }>
+            );
         historyRows.reverse();
 
         const contextBlocks: string[] = [];
@@ -2058,23 +2530,53 @@ export async function handleScriptApi(
         if (capsule) contextBlocks.push(capsule);
         if (videoCoverage) {
           const partial = videoCoverage.totalDurationSec > videoCoverage.analyzedDurationSec + 0.5;
+          const cutSummary =
+            videoCoverage.samplingMode === 'uniform_fallback'
+              ? '未检出显著切镜，按均匀时间点抽样（不可冒称精确硬切点）'
+              : (videoCoverage.hardCutCount ?? 0) === 0 && (videoCoverage.fadeCount ?? 0) > 0
+                ? '检出黑场渐隐/渐显转场'
+                : '按画面特征检出切镜';
           contextBlocks.push(
             [
               `【原片采样与覆盖边界（严禁对未覆盖区间下结论）】`,
               `- 原片总时长：${videoCoverage.totalDurationSec.toFixed(1)} 秒；实际画面采样区间：0–${videoCoverage.analyzedDurationSec.toFixed(1)} 秒${partial ? '（超出区间未读取，报告须明确仅覆盖已分析片段）' : '（全片覆盖）'}`,
               `- 音轨分析时长：${videoCoverage.audioAnalyzedSec.toFixed(1)} 秒（状态：${videoCoverage.audioStatus}）`,
-              `- 切镜方式：${videoCoverage.samplingMode === 'uniform_fallback' ? '未检出显著硬切，按均匀时间点抽样（不可冒称精确硬切点）' : '按画面帧差检出硬切镜头'}`,
+              `- 切镜方式：${cutSummary}`,
             ].join('\n'),
           );
         }
         if (audioSourceNote) contextBlocks.push(`【音轨识别说明】${audioSourceNote}`);
 
-        const perMaterialBudget = Math.max(
-          10_000,
-          Math.floor(MAX_MATERIAL_PROMPT_CHARS / Math.max(1, usableMaterialTexts.length)),
-        );
-        for (const mat of usableMaterialTexts) {
-          contextBlocks.push(buildMaterialContextBlock(mat.name, mat.text, prompt, perMaterialBudget, chapterWindow));
+        let actualChapterCoverage:
+          | {
+              startChapter: number;
+              endChapter: number;
+              totalChapters: number;
+              isAutoSegmented: boolean;
+              nextChapter: number | null;
+              nextOffset: number;
+            }
+          | null = null;
+        if (chapterWindow?.startChapter && usableMaterialTexts.length > 0) {
+          const unified = buildUnifiedWindowedMaterialsContext(
+            usableMaterialTexts,
+            MAX_MATERIAL_PROMPT_CHARS,
+            {
+              startChapter: chapterWindow.startChapter,
+              ...(chapterWindow.endChapter ? { endChapter: chapterWindow.endChapter } : {}),
+              ...(chapterWindow.startOffset ? { startOffset: chapterWindow.startOffset } : {}),
+            },
+          );
+          contextBlocks.push(unified.block);
+          actualChapterCoverage = unified.coverage;
+        } else {
+          const perMaterialBudget = Math.max(
+            10_000,
+            Math.floor(MAX_MATERIAL_PROMPT_CHARS / Math.max(1, usableMaterialTexts.length)),
+          );
+          for (const mat of usableMaterialTexts) {
+            contextBlocks.push(buildMaterialContextBlock(mat.name, mat.text, prompt, perMaterialBudget, chapterWindow));
+          }
         }
 
         // 只要存在目标工作稿件（非纯视频拉片），始终附上所选稿件正文，确保有原稿时续写不丢所选稿件（B08）
@@ -2088,21 +2590,29 @@ export async function handleScriptApi(
 
         const finalUserText = [...contextBlocks, `【本轮创作者指令】\n${userDisplayPrompt}`].join('\n\n');
 
-        // 视频关键帧附图逐张绑定镜号与起止秒数（B16）
+        // 视频关键帧附图逐张绑定镜号与起止秒数（兼顾前3秒开场钩子、最大转场峰值与片尾卡点，最多精选 8 张）
         let userMessageContent: unknown = finalUserText;
         const framesWithImg = videoShots.filter((s) => s.thumbnailDataUrl && s.thumbnailDataUrl.startsWith('data:image/'));
         if (framesWithImg.length > 0) {
-          const picked: VideoShotFrameInput[] = [];
           const indices = new Set<number>([
             0,
             Math.min(1, framesWithImg.length - 1),
-            Math.floor(framesWithImg.length * 0.35),
-            Math.floor(framesWithImg.length * 0.65),
+            Math.floor(framesWithImg.length * 0.25),
+            Math.floor(framesWithImg.length * 0.5),
+            Math.floor(framesWithImg.length * 0.75),
             framesWithImg.length - 1,
           ]);
-          for (const idx of Array.from(indices).sort((a, b) => a - b)) {
-            if (framesWithImg[idx]) picked.push(framesWithImg[idx]);
+          const peakSorted = framesWithImg
+            .map((f, i) => ({ i, score: (f.transitionType === 'fade' ? 50 : 0) + (f.hsvScore ?? f.motionScore ?? 0) }))
+            .sort((a, b) => b.score - a.score);
+          for (const p of peakSorted) {
+            if (indices.size >= 8) break;
+            indices.add(p.i);
           }
+          const picked = Array.from(indices)
+            .sort((a, b) => a - b)
+            .map((idx) => framesWithImg[idx])
+            .filter(Boolean);
           const parts: Array<Record<string, unknown>> = [{ type: 'text', text: finalUserText }];
           for (const shot of picked) {
             parts.push({
@@ -2163,8 +2673,12 @@ export async function handleScriptApi(
             .filter((s) => inputShotByNum.has(s.shotNumber) && s.startSec < maxAnalyzedSec && s.endSec <= maxAnalyzedSec + 0.5)
             .map((s) => {
               const matchedInput = inputShotByNum.get(s.shotNumber)!;
+              const mergedSpeaker = s.speakerHint || matchedInput.speakerHint;
+              const mergedTrans = s.transitionType || matchedInput.transitionType;
               return {
                 ...s,
+                ...(mergedSpeaker ? { speakerHint: mergedSpeaker } : {}),
+                ...(mergedTrans ? { transitionType: mergedTrans } : {}),
                 ...(matchedInput.thumbnailDataUrl ? { thumbnailDataUrl: matchedInput.thumbnailDataUrl } : {}),
               };
             });
@@ -2202,8 +2716,112 @@ export async function handleScriptApi(
           }
         }
 
+        // B09 & B10：校验并强制锁定用户译名（冲突回执直接拦截退分，绝不污染术语表），并在译本中持久化原字幕真实时间轴
+        let validatedTranslationReport = parsed.translationReport ?? null;
+        if (validatedTranslationReport) {
+          if (translationConfig) {
+            validatedTranslationReport = {
+              ...validatedTranslationReport,
+              config: {
+                targetMarket: translationConfig.targetMarket || validatedTranslationReport.config.targetMarket,
+                scriptLanguage: translationConfig.scriptLanguage || validatedTranslationReport.config.scriptLanguage,
+                dialogueLanguage: translationConfig.dialogueLanguage || validatedTranslationReport.config.dialogueLanguage,
+                promptLanguage: translationConfig.promptLanguage || validatedTranslationReport.config.promptLanguage,
+              },
+            };
+          }
+          if (lockedGlossary.length > 0) {
+            const modelGlossaryBySrc = new Map(
+              validatedTranslationReport.glossary.map((g) => [g.sourceTerm.trim(), g]),
+            );
+            const combinedTranslateInputs = [
+              ...usableMaterialTexts.map((m) => m.text),
+              targetDoc?.content ?? '',
+              prompt,
+            ].join('\n');
+            for (const lock of lockedGlossary) {
+              const srcKey = lock.sourceTerm.trim();
+              const expectedTarget = lock.targetTerm.trim();
+              const expectedLower = expectedTarget.toLowerCase();
+              const modelEntry = modelGlossaryBySrc.get(srcKey);
+              if (
+                modelEntry &&
+                modelEntry.targetTerm.trim() &&
+                modelEntry.targetTerm.trim().toLowerCase() !== expectedLower
+              ) {
+                throw new AppError(
+                  502,
+                  `模型未遵守已锁定译名「${srcKey} → ${expectedTarget}」（返回了冲突译名「${modelEntry.targetTerm.trim()}」），已拦截并退回积分`,
+                );
+              }
+              // 独立校验每句明确点名的原句与对应译句（无论模型是否返回词表，只要原句明确出现锁定项而译句未包含锁定译名即拦截退分，B09）
+              for (const ln of validatedTranslationReport.lines) {
+                if (
+                  ln.sourceText.includes(srcKey) &&
+                  ln.localizedText.trim() &&
+                  !ln.localizedText.toLowerCase().includes(expectedLower)
+                ) {
+                  throw new AppError(
+                    502,
+                    `译文对白未采用已锁定译名「${srcKey} → ${expectedTarget}」，已拦截并退回积分`,
+                  );
+                }
+              }
+              const escapedSrc = srcKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              if (
+                validatedTranslationReport.lines.length > 0 &&
+                new RegExp(`(?:^|\\n)\\s*${escapedSrc}\\s*[：:]`, 'u').test(combinedTranslateInputs)
+              ) {
+                const speakerOrLinePreserved = validatedTranslationReport.lines.some((ln) => {
+                  const spk = (ln.speaker ?? '').trim();
+                  return (
+                    spk === srcKey ||
+                    spk.toLowerCase() === expectedLower ||
+                    ln.localizedText.toLowerCase().includes(expectedLower)
+                  );
+                });
+                if (!speakerOrLinePreserved) {
+                  throw new AppError(
+                    502,
+                    `说话人标签未遵守已锁定译名「${srcKey} → ${expectedTarget}」，已拦截并退回积分`,
+                  );
+                }
+              }
+              modelGlossaryBySrc.set(srcKey, {
+                sourceTerm: srcKey,
+                targetTerm: expectedTarget,
+                category: lock.category,
+                note: lock.note || modelEntry?.note || '用户锁定译名',
+              });
+            }
+            validatedTranslationReport = {
+              ...validatedTranslationReport,
+              glossary: Array.from(modelGlossaryBySrc.values()),
+            };
+          }
+
+          const turnSubSources = [
+            ...orderedMaterialRows
+              .filter((r) => String(r.kind) === 'subtitle' || String(r.full_text ?? '').includes('-->'))
+              .map((r) => String(r.full_text ?? '')),
+            ...(targetDoc?.content.includes('-->') ? [targetDoc.content] : []),
+            ...(prompt.includes('-->') ? [prompt] : []),
+          ];
+          const turnCues = turnSubSources.flatMap((s) => parseSubtitleText(s));
+          if (turnCues.length > 0 && validatedTranslationReport.lines.length > 0) {
+            const alignedLines = alignTranslationLinesWithCues(validatedTranslationReport.lines, turnCues);
+            if (alignedLines.matchedCount > 0) {
+              validatedTranslationReport = {
+                ...validatedTranslationReport,
+                lines: alignedLines.lines,
+                hasMatchedTimeline: alignedLines.hasMatchedTimeline,
+              };
+            }
+          }
+        }
+
         const hasStructuredDeliverable = Boolean(
-          validatedTeardownReport || parsed.scoringReport || parsed.translationReport || validSaveDoc,
+          validatedTeardownReport || parsed.scoringReport || validatedTranslationReport || validSaveDoc,
         );
         if (!cleanText && !hasStructuredDeliverable) {
           throw new AppError(502, '模型未产出有效正文或结构化成果');
@@ -2214,9 +2832,9 @@ export async function handleScriptApi(
             ? `已完成五维深度评分（总分 ${parsed.scoringReport.overallScore} / 100 · ${parsed.scoringReport.verdict}），请在中间审稿舞台查看原文证据与改写建议。`
             : validatedTeardownReport
               ? `已完成拉片拆解（共 ${validatedTeardownReport.shots.length} 镜），请在中间拉片舞台查看钩子诊断与情绪曲线。`
-              : parsed.translationReport
-                ? `已完成 ${parsed.translationReport.config.dialogueLanguage} 本土化译本，请在中间译本舞台核对或下载 Word。`
-                : `已生成《${validSaveDoc?.title || proj.name}》，请在稿件舞台查看。`);
+              : validatedTranslationReport
+                ? `已完成 ${validatedTranslationReport.config.dialogueLanguage} 本土化译本，请在中间译本舞台核对或下载 Word。`
+                : `已生成《${validSaveDoc?.title || cleanProjLabel}》，请在稿件舞台查看。`);
 
         if (
           cleanText &&
@@ -2245,7 +2863,7 @@ export async function handleScriptApi(
               if (rawEvaluatedSource) {
                 const sourceTitle = usableMaterialTexts[0]?.name
                   ? usableMaterialTexts[0].name.replace(/\.[^.\\/]+$/, '')
-                  : `${proj.name} · 待评原稿`;
+                  : `${cleanProjLabel} · 待评原稿`;
                 autoSavedSourceDoc = saveVersionedDocument(db, {
                   userId: user.id,
                   projectId: proj.id,
@@ -2253,85 +2871,37 @@ export async function handleScriptApi(
                   title: sourceTitle,
                   kind: 'script',
                   content: rawEvaluatedSource,
+                  structuredJson: JSON.stringify({ internalScoringSource: true }),
                 });
                 scoringSourceDoc = autoSavedSourceDoc;
               }
             }
             if (scoringSourceDoc) {
               const { blocks } = analyzeScriptManuscript(scoringSourceDoc.content);
+              const finalHealth = analyzeDramaticHealth(scoringSourceDoc.content);
               scoringReport = {
                 ...scoringReport,
+                genreTrack: scoringGenreTrack,
+                healthMetrics: finalHealth,
                 dimensions: scoringReport.dimensions.map((dim) => {
                   const hit = locateQuoteAnchorInBlocks(blocks, dim.quote, dim.episodeScene);
                   return { ...dim, matchedAnchorId: hit ? hit.anchorId : null };
                 }),
               };
+            } else if (preComputedHealthMetrics) {
+              scoringReport = {
+                ...scoringReport,
+                genreTrack: scoringGenreTrack,
+                healthMetrics: preComputedHealthMetrics,
+              };
             }
           }
 
-          // 2. 保存版本化交付物（译本完整保留非空明确交稿与双语行，B11）
-          if (validatedTeardownReport) {
-            createdDoc = saveVersionedDocument(db, {
-              userId: user.id,
-              projectId: proj.id,
-              sessionId: session.id,
-              title: validSaveDoc?.title || `${proj.name} · 拉片报告`,
-              kind: 'teardown',
-              content: formatTeardownMarkdown(validatedTeardownReport),
-              structuredJson: JSON.stringify(validatedTeardownReport),
-            });
-          } else if (scoringReport) {
-            createdDoc = saveVersionedDocument(db, {
-              userId: user.id,
-              projectId: proj.id,
-              sessionId: session.id,
-              title: validSaveDoc?.title || `${scoringSourceDoc?.title || proj.name} · 五维评分`,
-              kind: 'scoring',
-              content: formatScoringMarkdown(scoringReport),
-              structuredJson: JSON.stringify({ ...scoringReport, sourceDocumentId: scoringSourceDoc?.id ?? null }),
-            });
-          } else if (parsed.translationReport) {
-            createdDoc = saveVersionedDocument(db, {
-              userId: user.id,
-              projectId: proj.id,
-              sessionId: session.id,
-              title:
-                parsed.saveDocument?.title ||
-                `${targetDoc?.title || proj.name} · ${parsed.translationReport.config.dialogueLanguage || '多语'}译本`,
-              kind: 'translation',
-              content: formatTranslationMarkdown(
-                parsed.translationReport,
-                parsed.saveDocument?.content,
-              ),
-              structuredJson: JSON.stringify(parsed.translationReport),
-            });
-          } else if (validSaveDoc) {
-            createdDoc = saveVersionedDocument(db, {
-              userId: user.id,
-              projectId: proj.id,
-              sessionId: session.id,
-              title: validSaveDoc.title,
-              kind: validSaveDoc.kind,
-              content: validSaveDoc.content,
-            });
-          } else if (/^第\s*[0-9零一二三四五六七八九十百]+\s*集/mu.test(cleanReply) && /△/.test(cleanReply)) {
-            createdDoc = saveVersionedDocument(db, {
-              userId: user.id,
-              projectId: proj.id,
-              sessionId: session.id,
-              title: `${proj.name} · 剧本正文`,
-              kind: 'script',
-              content: cleanReply,
-            });
-          }
-
-          // 4. 仅在成功提交时提取创作者明确指令要求（B09）
-          if (prompt && !isAutoPrompt) {
-            extractExplicitRequirementsFromPrompt(db, user.id, proj.id, prompt);
-          }
-
-          // 5. 落库设定提案与视觉资产锁定（同名设定关联 replaces_id 供审批替换，视觉锁定不因同名丢失，B09）
+          // 2. 先落库本轮设定提案与视觉资产锁定，收集本轮关联的精确 bible ID 供文稿绑定（B08 & B09）
+          // 独立工具归档项目（【工具】*）中不同作品同名人物严格按本轮独立建行，仅在 carryBibleIds 显式沿用同一作品已确认设定时关联原行！
           const storedProposals: Array<StoryBibleItem> = [];
+          const touchedVisualBibleIds: string[] = [];
+          const carrySet = new Set(carryBibleIds ?? []);
           const upsertProposalOrConfirmed = (entry: {
             category: StoryBibleCategory;
             name: string;
@@ -2339,26 +2909,43 @@ export async function handleScriptApi(
             details: string;
             sourceEpisode?: string;
           }) => {
-            const existingConfirmed = db
-              .prepare(
-                `SELECT id, summary, details FROM script_story_bible
-                 WHERE project_id = ? AND user_id = ? AND category = ? AND name = ? AND status = 'confirmed'
-                 ORDER BY updated_at DESC LIMIT 1`,
-              )
-              .get(proj.id, user.id, entry.category, entry.name) as
-              | { id: string; summary: string; details: string }
-              | undefined;
+            const existingConfirmed = isToolArchiveProj
+              ? carrySet.size > 0
+                ? (db
+                    .prepare(
+                      `SELECT id, summary, details FROM script_story_bible
+                       WHERE project_id = ? AND user_id = ? AND category = ? AND name = ? AND status = 'confirmed'
+                         AND id IN (${Array.from(carrySet).map(() => '?').join(',')})
+                       ORDER BY updated_at DESC LIMIT 1`,
+                    )
+                    .get(proj.id, user.id, entry.category, entry.name, ...Array.from(carrySet)) as
+                    | { id: string; summary: string; details: string }
+                    | undefined)
+                : undefined
+              : (db
+                  .prepare(
+                    `SELECT id, summary, details FROM script_story_bible
+                     WHERE project_id = ? AND user_id = ? AND category = ? AND name = ? AND status = 'confirmed'
+                     ORDER BY updated_at DESC LIMIT 1`,
+                  )
+                  .get(proj.id, user.id, entry.category, entry.name) as
+                  | { id: string; summary: string; details: string }
+                  | undefined);
 
             if (
               existingConfirmed &&
               existingConfirmed.summary.trim() === entry.summary.trim() &&
               existingConfirmed.details.trim() === entry.details.trim()
             ) {
+              if (['character', 'scene', 'key_item'].includes(entry.category)) {
+                touchedVisualBibleIds.push(existingConfirmed.id);
+              }
               return;
             }
 
             const isCore = CORE_BIBLE_CATEGORIES.includes(entry.category);
             if (!isCore) {
+              let savedId = existingConfirmed?.id ?? '';
               if (existingConfirmed) {
                 db.prepare(
                   `UPDATE script_story_bible
@@ -2366,12 +2953,13 @@ export async function handleScriptApi(
                    WHERE id = ? AND user_id = ?`,
                 ).run(entry.summary, entry.details, entry.sourceEpisode ?? null, finishTime, existingConfirmed.id, user.id);
               } else {
+                savedId = randomUUID();
                 db.prepare(
                   `INSERT INTO script_story_bible
                     (id, project_id, user_id, category, name, summary, details, status, source_episode, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed', ?, ?)`,
                 ).run(
-                  randomUUID(),
+                  savedId,
                   proj.id,
                   user.id,
                   entry.category,
@@ -2382,17 +2970,22 @@ export async function handleScriptApi(
                   finishTime,
                 );
               }
+              if (savedId && ['character', 'scene', 'key_item'].includes(entry.category)) {
+                touchedVisualBibleIds.push(savedId);
+              }
               return;
             }
 
-            // 核心设定：若已有未决提案则更新该提案，否则插入新提案并指向 replaces_id
-            const existingPending = db
-              .prepare(
-                `SELECT id FROM script_story_bible
-                 WHERE project_id = ? AND user_id = ? AND category = ? AND name = ? AND status = 'proposed'
-                 ORDER BY updated_at DESC LIMIT 1`,
-              )
-              .get(proj.id, user.id, entry.category, entry.name) as { id: string } | undefined;
+            // 独立工具归档桶绝不覆写其他会话/作品遗留的同名待审行，每次提取生成独立不可变提案 ID（B08）
+            const existingPending = isToolArchiveProj
+              ? undefined
+              : (db
+                  .prepare(
+                    `SELECT id FROM script_story_bible
+                     WHERE project_id = ? AND user_id = ? AND category = ? AND name = ? AND status = 'proposed'
+                     ORDER BY updated_at DESC LIMIT 1`,
+                  )
+                  .get(proj.id, user.id, entry.category, entry.name) as { id: string } | undefined);
 
             const bid = existingPending?.id ?? randomUUID();
             if (existingPending) {
@@ -2426,6 +3019,9 @@ export async function handleScriptApi(
                 existingConfirmed?.id ?? null,
                 finishTime,
               );
+            }
+            if (['character', 'scene', 'key_item'].includes(entry.category)) {
+              touchedVisualBibleIds.push(bid);
             }
             const summaryMap = new Map<string, string>();
             if (existingConfirmed) {
@@ -2468,6 +3064,103 @@ export async function handleScriptApi(
               parsed.timelineUpdate.sourceEpisode ?? null,
               finishTime,
             );
+          }
+
+          const uniqueTouchedBibleIds = Array.from(new Set(touchedVisualBibleIds));
+          const manuscriptMetaObj: Record<string, unknown> = {
+            ...(actualChapterCoverage ? { chapterCoverage: actualChapterCoverage } : {}),
+            ...(uniqueTouchedBibleIds.length > 0 ? { extractedBibleIds: uniqueTouchedBibleIds } : {}),
+            ...(sourceSignature ? { sourceSignature } : {}),
+            ...(preferredSaveTitle ? { isOptimizedRewrite: true } : {}),
+          };
+          const manuscriptStructuredJson =
+            Object.keys(manuscriptMetaObj).length > 0 ? JSON.stringify(manuscriptMetaObj) : null;
+
+          // 3. 保存版本化交付物（优化稿、分章元数据、本轮提取设定 ID 与双语时间轴在同一事务原子持久化，B05 / B07 / B08 / B10 / B12）
+          if (validatedTeardownReport) {
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title: validSaveDoc?.title || `${cleanProjLabel} · 拉片报告`,
+              kind: 'teardown',
+              content: formatTeardownMarkdown(validatedTeardownReport),
+              structuredJson: JSON.stringify(validatedTeardownReport),
+            });
+          } else if (scoringReport) {
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title: validSaveDoc?.title || `${scoringSourceDoc?.title || cleanProjLabel} · 五维评分`,
+              kind: 'scoring',
+              content: formatScoringMarkdown(scoringReport),
+              structuredJson: JSON.stringify({ ...scoringReport, sourceDocumentId: scoringSourceDoc?.id ?? null }),
+            });
+          } else if (validatedTranslationReport) {
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title:
+                parsed.saveDocument?.title ||
+                `${targetDoc?.title || cleanProjLabel} · ${validatedTranslationReport.config.dialogueLanguage || '多语'}译本`,
+              kind: 'translation',
+              content: formatTranslationMarkdown(
+                validatedTranslationReport,
+                parsed.saveDocument?.content,
+              ),
+              structuredJson: JSON.stringify(validatedTranslationReport),
+            });
+          } else if (validSaveDoc) {
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title: preferredSaveTitle || validSaveDoc.title,
+              kind: preferredSaveKind || validSaveDoc.kind,
+              content: validSaveDoc.content,
+              structuredJson: manuscriptStructuredJson,
+            });
+          } else if (preferredSaveTitle && cleanReply.trim()) {
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title: preferredSaveTitle,
+              kind: preferredSaveKind || 'script',
+              content: cleanReply,
+              structuredJson: manuscriptStructuredJson,
+            });
+          } else if (
+            cleanReply.trim() &&
+            (isToolArchiveProj ||
+              mainAgent === 'novel-1-2' ||
+              taskType === 'novel_breakdown' ||
+              Boolean(actualChapterCoverage) ||
+              uniqueTouchedBibleIds.length > 0 ||
+              (/^第\s*[0-9零一二三四五六七八九十百]+\s*集/mu.test(cleanReply) && /△/.test(cleanReply)))
+          ) {
+            const autoKind: ScriptDocumentKind =
+              preferredSaveKind || (taskType === 'novel_breakdown' ? 'outline' : 'script');
+            const autoTitle =
+              taskType === 'novel_breakdown'
+                ? `${usableMaterialTexts[0]?.name.replace(/\.[^.\\/]+$/, '') || cleanProjLabel} · 分集细纲`
+                : `${usableMaterialTexts[0]?.name.replace(/\.[^.\\/]+$/, '') || cleanProjLabel} · 剧本正文`;
+            createdDoc = saveVersionedDocument(db, {
+              userId: user.id,
+              projectId: proj.id,
+              sessionId: session.id,
+              title: autoTitle,
+              kind: autoKind,
+              content: cleanReply,
+              structuredJson: manuscriptStructuredJson,
+            });
+          }
+
+          // 4. 仅在非内部工具桶且用户手输明确指令时提取长期创作要求（B09）
+          if (!isToolArchiveProj && prompt && !isAutoPrompt) {
+            extractExplicitRequirementsFromPrompt(db, user.id, proj.id, prompt);
           }
 
           // 6. 落库 assistant 消息并有条件推进任务状态 running -> succeeded
@@ -2529,6 +3222,7 @@ export async function handleScriptApi(
             assistantMessage: committedOutcome.assistantMessage,
             document: committedOutcome.document,
             ...(committedOutcome.sourceDocument ? { sourceDocument: committedOutcome.sourceDocument } : {}),
+            ...(actualChapterCoverage ? { chapterCoverage: actualChapterCoverage } : {}),
             bible: allBible,
             requirements: allReqs,
             project: latestProject,

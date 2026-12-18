@@ -114,6 +114,8 @@ export interface ScriptInitialLaunch {
     wavBase64?: string | null;
     durationSec?: number;
     coverage?: VideoCoverageMeta;
+    vadSegments?: import('../../shared/four-tools-types').SpeechVadSegment[];
+    pairedSubtitleText?: string;
   };
 }
 
@@ -182,6 +184,7 @@ interface StagedVideoReady {
   durationSec: number;
   shots: VideoShotFrameInput[];
   wavBase64: string | null;
+  vadSegments?: import('../../shared/four-tools-types').SpeechVadSegment[];
   coverage: VideoCoverageMeta;
 }
 
@@ -1399,6 +1402,7 @@ export function ScriptStudioWorkspace({
               wavBase64: stagedVideo.wavBase64,
               durationSec: stagedVideo.durationSec,
               coverage: stagedVideo.coverage,
+              ...(stagedVideo.vadSegments?.length ? { vadSegments: stagedVideo.vadSegments } : {}),
             }
           : undefined);
 
@@ -1408,8 +1412,13 @@ export function ScriptStudioWorkspace({
           (opts.overrideTaskType ? inferMainAgentForTask(opts.overrideTaskType, mainAgent) : mainAgent));
       const effectiveOverlays = opts.overrideOverlays ?? skillOverlays;
 
+      const pairedSelectedSubIds = usingStaged
+        ? materials
+            .filter((m) => selectedMaterialIds.includes(m.id) && m.kind === 'subtitle')
+            .map((m) => m.id)
+        : [];
       const effectiveMaterialIds =
-        opts.materialIds ?? (usingStaged ? [stagedVideo.materialId] : selectedMaterialIds);
+        opts.materialIds ?? (usingStaged ? [stagedVideo.materialId, ...pairedSelectedSubIds] : selectedMaterialIds);
 
       let latestTargetDocId = opts.targetDocId !== undefined ? opts.targetDocId : (latestWorkingDoc?.id ?? null);
       const activeDraftBeforeSend = editingDraftRef.current;
@@ -1489,6 +1498,7 @@ export function ScriptStudioWorkspace({
           latestTargetDocId,
           effectiveTranslationCfg ?? null,
           videoFingerprintPart,
+          effectiveVideo?.vadSegments ?? null,
           effectiveVideo?.wavBase64?.length ?? 0,
         ]);
         const key =
@@ -1697,6 +1707,10 @@ export function ScriptStudioWorkspace({
               await runStreamAttempt(upgradedTask, false);
               return;
             }
+            pendingRetryRef.current = null;
+            onToast('当前积分余额不足，请先查看账户积分');
+            onOpenCredits();
+            throw new ApiError('当前积分余额不足，请先查看账户积分', 402);
           }
           throw err;
         }
@@ -1960,6 +1974,7 @@ export function ScriptStudioWorkspace({
             durationSec: pre.durationSec,
             shots: pre.shots,
             wavBase64: pre.wavBase64,
+            vadSegments: pre.vadSegments,
             coverage: pre.coverage,
           });
           onToast(`已载入视频《${file.name}》（${pre.shots.length} 镜），按发送即可拉片`);
@@ -1987,13 +2002,8 @@ export function ScriptStudioWorkspace({
           const rawText = await file.text();
           upCtrl.signal.throwIfAborted();
           const isSub = lower.endsWith('.srt') || lower.endsWith('.vtt');
-          let finalContent = rawText;
-          if (isSub) {
-            const cues = parseSubtitleCues(rawText);
-            if (cues.length) {
-              finalContent = cues.map((c) => `[${c.startSec}s - ${c.endSec}s] ${c.text}`).join('\n');
-            }
-          }
+          // 保留原始 SRT/VTT 时间码与说话人标签供服务端精准逐镜对齐（仅在完全非时间轴文本时原样上传，B11）
+          const finalContent = isSub && parseSubtitleCues(rawText).length > 0 ? rawText : rawText;
           const matRes = await api.uploadScriptMaterial(project.id, {
             name: file.name,
             mimeType: file.type || 'text/plain',

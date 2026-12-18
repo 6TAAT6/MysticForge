@@ -6940,3 +6940,318 @@ main.is-script-main {
     padding: 16px;
   }
 }
+
+/* ==========================================================================
+   V1.9.0 四大专项工具深度升级样式（拉片声纹转场 / 评分体检改写 / 长篇分章资产 / 术语锁定与三步译稿）
+   ========================================================================== */
+
+.standalone-sub-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.standalone-sub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.standalone-sub-card-head strong {
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.standalone-chapter-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.standalone-chapter-range-row select {
+  flex: 1;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(13, 15, 21, 0.85);
+  color: #f1f5f9;
+  font-size: 12.5px;
+}
+
+.standalone-batch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.standalone-batch-chip {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(203, 213, 225, 0.88);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.standalone-batch-chip:hover,
+.standalone-batch-chip.is-active {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(124, 92, 246, 0.18);
+  color: #f8fafc;
+}
+
+.standalone-glossary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.standalone-glossary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.standalone-glossary-row input {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(13, 15, 21, 0.82);
+  color: #f1f5f9;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.standalone-glossary-arrow {
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.standalone-health-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(18, 22, 32, 0.82);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.standalone-health-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+
+.standalone-health-stat {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.standalone-health-stat small {
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.82);
+}
+
+.standalone-health-stat strong {
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.standalone-alert-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.standalone-alert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.09);
+  color: #fde68a;
+  cursor: pointer;
+}
+
+.standalone-alert-pill.is-slop {
+  border-color: rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+}
+
+.standalone-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 3px;
+}
+
+.standalone-view-tabs button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.82);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.standalone-view-tabs button.is-on {
+  background: rgba(124, 92, 246, 0.26);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.standalone-fit-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.standalone-fit-tag.is-fit {
+  background: rgba(52, 211, 153, 0.13);
+  color: #6ee7b7;
+}
+
+.standalone-fit-tag.is-slightly_long {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fcd34d;
+}
+
+.standalone-fit-tag.is-overlong {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+}
+
+.standalone-shot-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.standalone-shot-tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: rgba(103, 232, 249, 0.11);
+  color: #a5f3fc;
+}
+
+.standalone-shot-tag.is-speaker {
+  background: rgba(167, 139, 250, 0.16);
+  color: #ddd6fe;
+}
+
+.standalone-asset-lock-bar {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(19, 23, 34, 0.85);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.standalone-asset-lock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.standalone-asset-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.standalone-asset-card {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.standalone-asset-card strong {
+  color: #f8fafc;
+  font-size: 12.5px;
+}
+
+.standalone-asset-card span {
+  color: rgba(203, 213, 225, 0.86);
+  line-height: 1.45;
+}
+
+.standalone-cultural-notes {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(103, 232, 249, 0.06);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.standalone-cultural-notes h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: #a5f3fc;
+}
+
+.standalone-cultural-notes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.standalone-literal-draft {
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.9);
+}

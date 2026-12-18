@@ -487,6 +487,8 @@ export const api = {
     errorMessage?: string | null;
     assistantMessage?: ScriptMessageRecord | null;
     document?: ScriptDocumentRecord | null;
+    sourceDocument?: ScriptDocumentRecord | null;
+    bible?: StoryBibleItem[];
     project?: ProjectRecord | null;
     credits: number;
   }> {
@@ -529,6 +531,13 @@ export const api = {
     messages: ScriptMessageRecord[];
   }> {
     return requestJson(`/api/script/sessions/${encodeURIComponent(sessionId)}/messages`, { method: 'GET' });
+  },
+
+  parseScriptDocx(docxBase64: string): Promise<{ textContent: string; charCount: number }> {
+    return requestJson('/api/script/parse-docx', {
+      method: 'POST',
+      body: JSON.stringify({ docxBase64 }),
+    });
   },
 
   uploadScriptMaterial(
@@ -600,7 +609,12 @@ export const api = {
 
   syncScriptAssets(
     projectId: string,
-    options?: { forceOverwrite?: boolean },
+    options?: {
+      forceOverwrite?: boolean;
+      bibleIds?: string[];
+      confirmProposed?: boolean;
+      expectedUpdatedAtById?: Record<string, number>;
+    },
   ): Promise<{
     total: number;
     protectedCount?: number;
@@ -658,13 +672,20 @@ export interface StreamScriptTurnPayload {
   modelKey?: string;
   materialIds?: string[];
   targetDocumentId?: string;
-  chapterWindow?: { startChapter?: number; endChapter?: number };
+  chapterWindow?: { startChapter?: number; endChapter?: number; startOffset?: number };
+  scoringGenreTrack?: import('../../shared/four-tools-types').ScoringGenreTrack;
+  preferredSaveTitle?: string;
+  preferredSaveKind?: ScriptDocumentKind;
+  carryBibleIds?: string[];
+  sourceSignature?: string;
   translationConfig?: TranslationConfig;
   videoPayload?: {
     shots: VideoShotFrameInput[];
     wavBase64?: string | null;
     durationSec?: number;
     coverage?: VideoCoverageMeta;
+    vadSegments?: import('../../shared/four-tools-types').SpeechVadSegment[];
+    pairedSubtitleText?: string;
   };
   idempotencyKey: string;
 }
@@ -686,11 +707,19 @@ export interface StreamScriptCallbacks {
     assistantMessage: ScriptMessageRecord | null;
     document: ScriptDocumentRecord | null;
     sourceDocument?: ScriptDocumentRecord | null;
+    chapterCoverage?: {
+      startChapter: number;
+      endChapter: number;
+      totalChapters: number;
+      isAutoSegmented: boolean;
+      nextChapter?: number | null;
+      nextOffset?: number;
+    };
     bible: StoryBibleItem[];
     requirements: RequirementItem[];
     project?: ProjectRecord;
     credits: number;
-  }) => void;
+  }) => void | Promise<void>;
   onError?: (data: {
     error: string;
     refundedCredits?: number;
@@ -834,7 +863,7 @@ export async function streamScriptSessionTurn(
       );
     }
     if (pendingDone) {
-      callbacks.onDone?.(pendingDone);
+      await callbacks.onDone?.(pendingDone);
     } else if (pendingError) {
       callbacks.onError?.(pendingError);
     }

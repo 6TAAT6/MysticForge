@@ -1,3 +1,5 @@
+import { resolveGenreRubricPrompt } from '../shared/four-tools-intelligence.ts';
+import type { GlossaryLockEntry, ScoringGenreTrack, ShotTransitionKind } from '../shared/four-tools-types.ts';
 import {
   CORE_BIBLE_CATEGORIES, resolveScriptTaskCreditCost,
   type MainAgentId, type NextActionSuggestion, type RequirementItem, type ScoringReport, type ScriptDocumentKind,
@@ -100,15 +102,26 @@ ${Object.entries(taskNames).map(([id, label]) => id + '＝' + label).join('、')
 saveDocument 含 title、kind 和可选 content。kind 从 script、outline、analysis、teardown、scoring、translation 选择。仅交付完整文稿才保存，正文即全文时省略 content。
 bibleProposals 为提案数组，每项含 category（world_rule、character、relationship、key_item、scene）、name、summary、details、可选 sourceEpisode。timelineUpdate 为单个末态对象，字段与提案相同但不带 category。
 visualAssets 为数组，每项含 name、assetCategory（人设、场景、道具）、visualAppearance、consistencyAnchor、sourceRef。
-teardownReport 含 hookType、goldenThreeSecReview、avgShotDurationSec、payoffCliffhanger、reusableSkeleton、shots。shots 各含 shotNumber、timeRange、startSec、endSec、shotScale、visualAction、dialogue、hookOrBeat、emotionScore。秒数、序号与分数用数值。
-scoringReport 含 overallScore、verdict（推荐推进、修改后可用、建议重构）、logline、summary、dimensions。dimensions 每项含 dimension、score、maxScore（5）、anchorSummary、episodeScene、quote、issue、fixSuggestion。quote 逐字取自原文。
-translationReport 含 config（targetMarket、scriptLanguage、dialogueLanguage、promptLanguage）、glossary 数组（sourceTerm、targetTerm、category 取人名、称谓、专有名词或口头禅、note）、lines 数组（anchorId、sourceText、localizedText，可选 speaker、literalDraft、lipSyncHint）及 culturalNotes 字符串数组。`;
+teardownReport 含 hookType、goldenThreeSecReview、avgShotDurationSec、payoffCliffhanger、reusableSkeleton、shots。shots 各含 shotNumber、timeRange、startSec、endSec、shotScale、visualAction、dialogue、hookOrBeat、emotionScore，以及可选 speakerHint（说话人或角色名）与 transitionType（hard_cut、fade、uniform）。秒数、序号与分数用数值。
+scoringReport 含 overallScore、verdict（推荐推进、修改后可用、建议重构）、可选 detectedGenre（识别出的短剧细分题材）、logline、summary、dimensions。dimensions 每项含 dimension、score、maxScore（5）、anchorSummary、episodeScene、quote、issue、fixSuggestion。quote 逐字取自原文。
+translationReport 含 config（targetMarket、scriptLanguage、dialogueLanguage、promptLanguage）、glossary 数组（sourceTerm、targetTerm、category 取人名、称谓、专有名词或口头禅、note）、lines 数组（anchorId、sourceText、literalDraft 直译底稿、localizedText 本土化终稿，可选 speaker、lipSyncHint 口型与时长建议）及 culturalNotes 字符串数组。`;
 
 export function buildSystemPrompt(options: {
-  mainAgent: MainAgentId; skillOverlays: SkillOverlayId[]; taskType: ScriptTaskType; translationConfig?: TranslationConfig;
+  mainAgent: MainAgentId;
+  skillOverlays: SkillOverlayId[];
+  taskType: ScriptTaskType;
+  translationConfig?: TranslationConfig;
+  scoringGenreTrack?: ScoringGenreTrack;
+  dramaticHealthSummary?: string;
 }): string {
   const config = options.translationConfig;
   const parts = [agentRules[options.mainAgent], '本轮任务：' + taskNames[options.taskType]];
+  if (options.mainAgent === 'scoring' || options.taskType === 'deep_scoring') {
+    parts.push(resolveGenreRubricPrompt(options.scoringGenreTrack ?? 'auto'));
+    if (options.dramaticHealthSummary) {
+      parts.push('【客观文本体检数据（已由系统逐行统计，请结合核查）】\n' + options.dramaticHealthSummary);
+    }
+  }
   if (config) {
     parts.push(`目标市场为${config.targetMarket}，剧本工作语言为${config.scriptLanguage}，角色对白使用${config.dialogueLanguage}，下游画面生图提示词使用${config.promptLanguage}。`);
   }
@@ -124,6 +137,7 @@ export function buildCreativeCapsule(input: {
   requirements: RequirementItem[]; bibleItems: StoryBibleItem[];
   latestManuscriptSummary?: string; videoShots?: VideoShotFrameInput[];
   existingGlossary?: TranslationGlossaryItem[];
+  lockedGlossary?: GlossaryLockEntry[];
 }): string {
   const sections: string[] = [];
   function section(title: string, lines: string[]) {
@@ -156,12 +170,26 @@ export function buildCreativeCapsule(input: {
   if (latest) section('最新时间线末态', [describe(latest)]);
   section('已拒绝设定，禁止换名或变相重现', rejected);
   section(
+    '用户强制锁定译名与术语（最高优先级，全剧必须一字不差采用）',
+    (input.lockedGlossary ?? [])
+      .filter(g => g.sourceTerm.trim() && g.targetTerm.trim())
+      .map(g => `${g.sourceTerm.trim()} → ${g.targetTerm.trim()}（${g.category}${g.note ? '：' + g.note : ''}）`),
+  );
+  section(
     '已锁定翻译术语表（跨集须严格沿用）',
     (input.existingGlossary ?? []).map(g => `${g.sourceTerm} → ${g.targetTerm}（${g.category}${g.note ? '：' + g.note : ''}）`),
   );
   if (input.latestManuscriptSummary) section('最近稿件摘要', [input.latestManuscriptSummary]);
+  const transitionLabel = (t?: ShotTransitionKind) =>
+    t === 'fade' ? '渐隐转场' : t === 'hard_cut' ? '硬切' : '抽样';
   section('原片镜头与转写草稿，仅作素材', (input.videoShots ?? []).map(shot =>
-    `镜${shot.shotNumber}｜${shot.startSec}–${shot.endSec}秒｜${shot.transcript || '暂无转写'}`));
+    [
+      `镜${shot.shotNumber}`,
+      `${shot.startSec}–${shot.endSec}秒`,
+      shot.transitionType ? transitionLabel(shot.transitionType) : '',
+      shot.speakerHint || '',
+      shot.transcript || '暂无转写',
+    ].filter(Boolean).join('｜')));
   return sections.join('\n\n');
 }
 
@@ -258,7 +286,9 @@ function parseTeardown(value: unknown): TeardownReport | null {
     shots.push({
       shotNumber, startSec, endSec, emotionScore, timeRange: string(shot.timeRange) || `${startSec}–${endSec}秒`,
       shotScale: string(shot.shotScale), visualAction: string(shot.visualAction), dialogue: string(shot.dialogue),
-      hookOrBeat: string(shot.hookOrBeat), ...optionalText(shot, 'thumbnailDataUrl'),
+      hookOrBeat: string(shot.hookOrBeat),
+      ...(oneOf(shot.transitionType, ['hard_cut', 'fade', 'uniform']) ? { transitionType: shot.transitionType } : {}),
+      ...optionalText(shot, 'speakerHint', 'thumbnailDataUrl'),
     });
   }
   return {
@@ -290,8 +320,10 @@ function parseScoring(value: unknown): ScoringReport | null {
   // 必须完整具备 5 个唯一维度才采信结构化五维评分，总分确定性按五项之和乘 4 计算
   if (dimensions.length !== 5) return null;
   const computedOverall = dimensions.reduce((sum, d) => sum + d.score, 0) * 4;
+  const detectedGenre = string(value.detectedGenre).trim();
   return {
     overallScore: computedOverall, verdict: value.verdict, logline: string(value.logline), summary: string(value.summary), dimensions,
+    ...(detectedGenre ? { detectedGenre } : {}),
   };
 }
 

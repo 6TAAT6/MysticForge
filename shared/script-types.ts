@@ -155,7 +155,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
     return {
       ok: false,
       status: 400,
-      error: '携带原片视频切镜素材时，必须搭配拉片智能体并使用「视频拉片（15 积分）」档位',
+      error: '携带原片视频切镜素材时，必须搭配拉片智能体并使用视频拉片模式（未扣积分）',
       mainAgent: 'teardown',
       taskType: 'video_teardown',
       creditCost: 15,
@@ -185,7 +185,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
     return {
       ok: false,
       status: 400,
-      error: '拉片模式仅支持文本拉片（5 积分）或视频拉片（15 积分）',
+      error: '拉片模式仅支持文本拉片或视频拉片',
       mainAgent,
       taskType: hasVideoShots ? 'video_teardown' : 'text_teardown',
       creditCost: hasVideoShots ? 15 : 5,
@@ -195,7 +195,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
     return {
       ok: false,
       status: 400,
-      error: '剧本深度评分固定为 15 积分档位；如需 5 积分局部改写请切换为编剧润色',
+      error: '剧本深度评分任务类型不匹配；如需局部改写请切换为编剧润色',
       mainAgent,
       taskType: 'deep_scoring',
       creditCost: 15,
@@ -216,7 +216,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
       return {
         ok: false,
         status: 400,
-        error: '剧本翻译仅支持单集翻译（5 积分）或多集术语翻译（15 积分）',
+        error: '剧本翻译仅支持单集翻译或多集术语翻译',
         mainAgent,
         taskType: 'single_translate',
         creditCost: 5,
@@ -226,7 +226,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
       return {
         ok: false,
         status: 400,
-        error: '请选择译入的目标对白语言（未扣积分）',
+        error: '请选择译入的目标对白语言',
         mainAgent,
         taskType,
         creditCost,
@@ -236,7 +236,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
       return {
         ok: false,
         status: 409,
-        error: '检测到待译全部来源包含多集或超长篇幅，请切换为「多集术语翻译（15 积分）」后再确认提交',
+        error: '检测到待译内容包含多集或较长篇幅，已切换为多集术语翻译模式，请确认后继续',
         mainAgent,
         taskType: 'multi_translate',
         creditCost: 15,
@@ -287,7 +287,7 @@ export function validateScriptTurnContract(input: TurnContractValidationInput): 
     return {
       ok: false,
       status: 409,
-      error: `本次任务实际需消耗 ${creditCost} 积分（界面旧报价为 ${expectedCreditCost} 积分），请确认最新积分后重试（未扣积分）`,
+      error: '任务处理规格已更新，请重新提交',
       mainAgent,
       taskType,
       creditCost,
@@ -385,6 +385,9 @@ export interface VideoShotFrameInput {
   durationSec: number;
   thumbnailDataUrl?: string;
   motionScore?: number;
+  hsvScore?: number;
+  transitionType?: import('./four-tools-types.ts').ShotTransitionKind;
+  speakerHint?: string;
   transcript?: string;
 }
 
@@ -398,6 +401,8 @@ export interface TeardownShotAnalysis {
   dialogue: string;
   hookOrBeat: string;
   emotionScore: number;
+  transitionType?: import('./four-tools-types.ts').ShotTransitionKind;
+  speakerHint?: string;
   thumbnailDataUrl?: string;
 }
 
@@ -410,6 +415,10 @@ export interface VideoCoverageMeta {
   audioAnalyzedSec: number;
   audioStatus: VideoAudioCoverageStatus;
   samplingMode: VideoSamplingMode;
+  hardCutCount?: number;
+  fadeCount?: number;
+  speakerCount?: number;
+  pairedSubtitleCount?: number;
 }
 
 export interface TeardownReport {
@@ -440,6 +449,9 @@ export interface ScoringReport {
   logline: string;
   summary: string;
   dimensions: ScoringDimensionItem[];
+  genreTrack?: import('./four-tools-types.ts').ScoringGenreTrack;
+  detectedGenre?: string;
+  healthMetrics?: import('./four-tools-types.ts').DramaticHealthMetrics;
 }
 
 export interface VisualAssetLockItem {
@@ -455,6 +467,7 @@ export interface TranslationConfig {
   scriptLanguage: string;
   dialogueLanguage: string;
   promptLanguage: string;
+  customGlossary?: import('./four-tools-types.ts').GlossaryLockEntry[];
 }
 
 export interface TranslationGlossaryItem {
@@ -471,6 +484,8 @@ export interface TranslationLinePair {
   literalDraft?: string;
   localizedText: string;
   lipSyncHint?: string;
+  startSec?: number;
+  endSec?: number;
 }
 
 export interface TranslationReport {
@@ -478,6 +493,7 @@ export interface TranslationReport {
   glossary: TranslationGlossaryItem[];
   lines: TranslationLinePair[];
   culturalNotes: string[];
+  hasMatchedTimeline?: boolean;
 }
 
 export interface ScriptMaterialItem {

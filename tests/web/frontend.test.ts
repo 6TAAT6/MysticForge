@@ -336,6 +336,14 @@ test('守卫检查：顶栏进入剧本工具卡片页（剧本智能体 + 四�
     /不扣积分|不扣分|开始前预扣|共 \d+ 积分/,
     '独立专项工具页事前不得显示积分标价或冗余解释',
   );
+  assert.match(toolWsSrc, /handleDownloadTeardownSrt/, '剧本拉片须支持一键导出 SRT 时间轴字幕');
+  assert.match(toolWsSrc, /scoringGenreTrack/, '剧本评分须支持题材赛道自适应量表');
+  assert.match(toolWsSrc, /handleGenerateOptimizedScriptFromScore/, '剧本评分须支持一键按修改建议生成优化剧本稿');
+  assert.match(toolWsSrc, /planNovelAdaptationBatches/, '小说转剧本须支持长篇分章与无章号自动分段批次改编');
+  assert.match(toolWsSrc, /handleSyncNovelAssetsToLibrary/, '小说转剧本须支持将提取的人物场景设定一键保存到我的资产');
+  assert.match(toolWsSrc, /extractCandidateGlossaryTerms/, '剧本翻译须支持译前一键预提取并锁定人名术语');
+  assert.match(toolWsSrc, /evaluateTranslationLineFit/, '剧本翻译须支持按目标语种实时校验口型时长适配度');
+  assert.match(toolWsSrc, /handleDownloadTranslatedSrt/, '剧本翻译须支持导出单语或双语 SRT 字幕');
   assert.doesNotMatch(cfgSrc, /priceHint:\s*['"]/, '工具卡配置不得携带事前积分价格标签');
 });
 
@@ -733,4 +741,122 @@ test('防回归守卫：剧本智能体沉浸工作台按 studio 类型分流、
   assert.equal(srtCues[0].text, '别开门！');
   assert.equal(vttCues.length, 1);
   assert.equal(vttCues[0].text, '监控画面闪烁');
+});
+
+test('V1.9.0 四大专项工具防回归守卫：事前零报价、统一断流核账、语种术语隔离、真实时间轴绑定与平替新剧重试防重', async () => {
+  const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+  const standaloneSrc = fs.readFileSync(path.join(repoRoot, 'src/components/ScriptStandaloneToolWorkspace.tsx'), 'utf8');
+  const studioSrc = fs.readFileSync(path.join(repoRoot, 'src/components/ScriptStudioWorkspace.tsx'), 'utf8');
+  const apiSrc = fs.readFileSync(path.join(repoRoot, 'src/lib/api.ts'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
+
+  // B01：事前校验与余额不足提示绝不泄露具体积分数字（含翻译升档与视频错档所有分支）
+  const { validateScriptTurnContract } = await import('../../shared/script-types.ts');
+  const upgradeErr = validateScriptTurnContract({
+    mainAgent: 'translate',
+    taskType: 'single_translate',
+    hasVideoShots: false,
+    hasTranslationLanguage: true,
+    isMultiEpisodeContent: true,
+  });
+  assert.equal(upgradeErr.ok, false);
+  assert.doesNotMatch(upgradeErr.error ?? '', /\d+\s*积分/, '事前档位提示不得暴露具体积分数字');
+
+  const videoMismatchErr = validateScriptTurnContract({
+    mainAgent: 'gm3-1',
+    taskType: 'chat',
+    hasVideoPayload: true,
+    hasVideoShots: true,
+    hasTranslationLanguage: false,
+  });
+  assert.equal(videoMismatchErr.ok, false);
+  assert.doesNotMatch(videoMismatchErr.error ?? '', /\d+\s*积分/, '视频错档提示同样不得暴露事前积分数字');
+
+  assert.doesNotMatch(standaloneSrc, /多集术语翻译（15 积分）|（5 积分）|（15 积分）/, '独立工具端不得残留事前积分标价');
+  assert.doesNotMatch(studioSrc, /（5 积分）|（15 积分）/, '三栏工作台不得残留事前积分标价');
+
+  // B02 & B05：首次异步前同步加锁、优先查账恢复、复用粘贴原文 materialId、等待异步存稿并保留补存失败正文
+  assert.match(apiSrc, /await callbacks\.onDone\?\.\(pendingDone\)/, 'SSE 终态必须等待异步补存完成后再收尾');
+  assert.match(standaloneSrc, /runningLockRef\.current = true/, '首次异步操作前必须同步锁定运行态防止慢上传连点双扣');
+  assert.match(standaloneSrc, /reconcileUnresolvedSnapshot\(unresolvedTaskRef\.current/, '重按同一操作必须优先于上传和余额校验先查原任务');
+  assert.match(standaloneSrc, /pastedMaterialCacheRef\.current/, '纯粘贴原文重发必须复用已上传素材 ID 防指纹漂移');
+  assert.match(standaloneSrc, /const executeLockedToolStream = async/, '独立工具主运行与评分优化稿必须共用幂等结算内核');
+  assert.match(standaloneSrc, /unsavedRecoveryText/, '补存失败时必须在界面保留可复制与可重试的生成正文');
+  assert.match(standaloneSrc, /materialIds:\s*\[\]/, '评分一键生成优化稿必须显式传空 materialIds 隔离归档桶其他原稿');
+  assert.match(standaloneSrc, /!meta\?\.internalScoringSource/, '结果筛选必须按结构化标记保留优化稿并隐藏内部源稿');
+  assert.match(standaloneSrc, /inflightDocLoadIdsRef\.current/, '历史稿件懒加载失败必须按 ID 记录并停止自动重试循环');
+
+  // B06 / B07 / B08 / B09 / B10 / B11 / B12
+  assert.match(standaloneSrc, /combineNormalizedNovelMaterials/, '前后端多文件清洗拼接与分段必须使用同一同构函数');
+  assert.match(standaloneSrc, /computeFullTextSignature/, '原稿身份签名必须扫描完整规范化全文而非跳步抽样');
+  assert.match(standaloneSrc, /lastInitializedPlanKeyRef/, '回填上传素材 ID 时严禁将用户所选批次重置回第 1 批');
+  assert.match(standaloneSrc, /confirmedBibleIdsBySource/, '历史稿确认设定必须按该稿所属作品隔离，严禁污染当前新书续写');
+  assert.match(standaloneSrc, /api\.parseScriptDocx\(/, 'DOCX 上传必须先经服务端解析纯文本参与统一分章规划');
+  assert.match(standaloneSrc, /completedNovelProgress/, '小说下一批必须绑定已成功覆盖进度与输出模式，禁止盲目跳章');
+  assert.match(standaloneSrc, /expectedUpdatedAtById/, '同步提取资产必须携带条目版本乐观校验单事务入库');
+  assert.match(standaloneSrc, /glossaryScopeKey = `\$\{currentSourceSig\}::\$\{targetMarket\}::\$\{targetLang\}`/, '术语锁定必须按作品+地区+语种严格隔离');
+  assert.match(standaloneSrc, /估算 · \$\{fit\.hint\}/, '无匹配字幕时间码时口型校验必须明确提示为估算时间');
+  assert.match(studioSrc, /pairedSelectedSubIds/, '三栏工作台视频拉片必须显式携带已勾选的配对字幕素材');
+  assert.match(mainSrc, /pendingSkeletonProjectRef/, '套用骨架建新剧在附件上传失败重试时必须复用已建项目防重复建项');
+  assert.match(mainSrc, /window\.location\.hash === startHash/, '用户已切走路由时迟到的建项请求不得强制跳转');
+
+  // 行为校验：字幕说话人提取、无关字幕拒配、子串不抢占后序精确锚点、合法重叠时间码原样导出、全文签名全下标敏感
+  const {
+    extractCandidateGlossaryTerms,
+    alignTranslationLinesWithCues,
+    buildTranslatedSrt,
+    computeFullTextSignature,
+    combineNormalizedNovelMaterials,
+    planNovelAdaptationBatches,
+  } = await import('../../shared/four-tools-intelligence.ts');
+  const subTerms = extractCandidateGlossaryTerms(
+    `1\n00:00:01,000 --> 00:00:03,000\n林默：别开门！\n\n2\n00:00:04,000 --> 00:00:06,000\n林默：听我说，沈清还在里面。`,
+  );
+  assert.ok(subTerms.some((t) => t.sourceTerm === '林默'), 'SRT 字幕带时间码时必须能预提取出高频说话人');
+
+  const unrelatedAligned = alignTranslationLinesWithCues(
+    [{ sourceText: '别开门！', localizedText: "Don't open the door!" }],
+    [{ index: 1, startSec: 45, endSec: 47, text: '今天天气真不错' }],
+  );
+  assert.equal(unrelatedAligned.hasMatchedTimeline, false, '条数相同但正文无关的字幕严禁错配时间轴');
+
+  // B10：1–2 秒「别开门」、12–16 秒「开门」，只译「开门」必须命中 12–16 秒而非被前一条否定子串抢占
+  const exactOverSub = alignTranslationLinesWithCues(
+    [{ sourceText: '开门', localizedText: 'Open the door!' }],
+    [
+      { index: 1, startSec: 1, endSec: 2, text: '别开门' },
+      { index: 2, startSec: 12, endSec: 16, text: '开门' },
+    ],
+  );
+  assert.equal(exactOverSub.hasMatchedTimeline, true);
+  assert.equal(exactOverSub.lines[0].startSec, 12);
+  assert.equal(exactOverSub.lines[0].endSec, 16);
+
+  // B10：两条合法重叠字幕 5.025–9.025 秒、7–8 秒，导出 SRT 必须原样保留真实起止时间码
+  const overlapSrt = buildTranslatedSrt([
+    { sourceText: '第一句', localizedText: 'Line one', startSec: 5.025, endSec: 9.025 },
+    { sourceText: '第二句', localizedText: 'Line two', startSec: 7.0, endSec: 8.0 },
+  ]);
+  assert.match(overlapSrt, /00:00:05,025 --> 00:00:09,025/);
+  assert.match(overlapSrt, /00:00:07,000 --> 00:00:08,000/, '已有真实时间码的重叠字幕严禁被顺延篡改');
+
+  // B07：14209 字长文改动下标 7 的单字符必须生成不同签名
+  const baseLong = '甲乙丙丁戊己庚辛壬癸' + '山川风月'.repeat(3550);
+  const mutatedAt7 = baseLong.slice(0, 7) + '改' + baseLong.slice(8);
+  assert.notEqual(computeFullTextSignature(baseLong), computeFullTextSignature(mutatedAt7));
+
+  // B06：含前导空白的多文件无章号长文经 combineNormalizedNovelMaterials 清洗后分批完全确定
+  const f1 = '  ' + '甲'.repeat(2500) + '\n\n' + '乙'.repeat(2500) + '\n\n' + '丙'.repeat(4200);
+  const f2 = '丁'.repeat(3000) + '\n\n' + '戊'.repeat(3000);
+  const combinedNorm = combineNormalizedNovelMaterials([f1, f2]);
+  const clientPlan = planNovelAdaptationBatches(combinedNorm, '上篇.txt', 12000);
+  const serverPlan = planNovelAdaptationBatches(
+    combineNormalizedNovelMaterials([f1.trim(), f2.trim()]),
+    '上篇.txt',
+    12000,
+  );
+  assert.deepEqual(
+    clientPlan.chapters.map((c) => [c.chapter, c.length, c.content.slice(0, 8)]),
+    serverPlan.chapters.map((c) => [c.chapter, c.length, c.content.slice(0, 8)]),
+  );
 });

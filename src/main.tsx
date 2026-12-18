@@ -401,6 +401,7 @@ export function AppShell() {
   const displayedRouteRef = useRef(route);
   const routeChangeVersionRef = useRef(0);
   const pendingActionRef = useRef<((freshProjects: ProjectRecord[], status: WorkspaceStatus) => void) | null>(null);
+  const pendingSkeletonProjectRef = useRef<{ key: string; project: ProjectRecord } | null>(null);
   const initialRouteRestoreConsumedRef = useRef(false);
 
   const registerEmergencyDraftSaver = useCallback(
@@ -461,6 +462,7 @@ export function AppShell() {
     setCanvasWorkspaceMounted(false);
     setPendingCanvasRefreshByProject({});
     pendingActionRef.current = null;
+    pendingSkeletonProjectRef.current = null;
     clearRestorePosition();
     clearCanvasBrowserState(options);
     setModal((prev) => (prev && (prev.type === 'auth' || prev.type === 'help') ? prev : null));
@@ -507,6 +509,7 @@ export function AppShell() {
           setCanvasWorkspaceMounted(false);
           setPendingCanvasRefreshByProject({});
           pendingActionRef.current = null;
+          pendingSkeletonProjectRef.current = null;
           clearRestorePosition();
           clearCanvasBrowserState({ preserveDraftForUserId: res.user.id });
           setModal((prev) => (prev && prev.type === 'help' ? prev : null));
@@ -2022,6 +2025,64 @@ export function AppShell() {
                 onProjectCreated={(created) => setProjects((prev) => [created, ...prev])}
                 onProjectUpdated={updateProjectRecord}
                 onOpenCanvasForProject={(pid) => navigate(`/canvas/${pid}`)}
+                onOpenAssets={() => {
+                  setCategory('全部');
+                  setAssetSubTab('items');
+                  navigate('/assets');
+                }}
+                onAssetsUpdated={(nextAssets) => setAssets(nextAssets)}
+                onStartNewDramaFromSkeleton={async (skeletonText, sourceTitle) => {
+                  const reqEpoch = getApiAuthEpoch();
+                  const startHash = window.location.hash;
+                  const sanitizedSource = sourceTitle
+                    .replace(/^【工具】[^\s·]*\s*(?:·\s*)?/u, '')
+                    .replace(/\s*·\s*拉片报告$/u, '')
+                    .trim();
+                  const newDramaName = `${sanitizedSource || '参考拉片'} · 平替新剧`.slice(0, 60);
+                  const skeletonKey = `${newDramaName}::${skeletonText}`;
+                  try {
+                    const cachedPending = pendingSkeletonProjectRef.current;
+                    let targetProject =
+                      cachedPending &&
+                      cachedPending.key === skeletonKey &&
+                      projects.some((p) => p.id === cachedPending.project.id && p.deletedAt === null)
+                        ? cachedPending.project
+                        : null;
+                    if (!targetProject) {
+                      const created = await api.createProject({
+                        name: newDramaName,
+                        kind: 'studio',
+                        style: '真人',
+                        description: '',
+                      });
+                      if (reqEpoch !== getApiAuthEpoch()) return;
+                      targetProject = created.project;
+                      pendingSkeletonProjectRef.current = { key: skeletonKey, project: targetProject };
+                      setProjects((prev) => [targetProject!, ...prev.filter((p) => p.id !== targetProject!.id)]);
+                    }
+                    try {
+                      await api.uploadScriptMaterial(targetProject.id, {
+                        name: `${sanitizedSource || '参考拉片'} · 拉片骨架.txt`,
+                        mimeType: 'text/plain',
+                        kind: 'document',
+                        textContent: skeletonText,
+                      });
+                    } catch {
+                      if (reqEpoch !== getApiAuthEpoch()) return;
+                      setToast('新剧项目已创建，但拉片骨架写入未成功，请再次点击「套用骨架写新剧」重试');
+                      return;
+                    }
+                    pendingSkeletonProjectRef.current = null;
+                    if (reqEpoch !== getApiAuthEpoch()) return;
+                    setToast('已创建平替新剧项目并载入拉片骨架');
+                    if (window.location.hash === startHash) {
+                      navigate(`/projects/${targetProject.id}`);
+                    }
+                  } catch (err) {
+                    if (reqEpoch !== getApiAuthEpoch()) return;
+                    setToast(err instanceof ApiError ? err.message : '创建平替新剧失败');
+                  }
+                }}
                 onOpenCredits={() => setModal({ type: 'credits' })}
                 onOpenModelSettings={() => setModal({ type: 'model-settings' })}
                 onCreditsChanged={(nextCredits) =>
