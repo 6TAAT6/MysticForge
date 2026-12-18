@@ -32,6 +32,7 @@ import { isValidConnectionType } from './utils/validation'
 import { normalizeWorkflowEdgeMeta, normalizeWorkflowNodeMeta } from './workflowMeta'
 import { normalizeProductionNodeMeta, normalizeProductionNodeMetaRecord } from './productionMeta'
 import { sanitizeFlowValueForPersistence } from './utils/persistenceSanitizer'
+import { computeFlowAutoLayout } from './utils/flowAutoLayout'
 import { useUIStore } from '../ui/uiStore'
 import { extractCanvasGraph, type CanvasImportData, type SerializedCanvas } from './utils/serialization'
 import { normalizeStoryboardNodeData } from './nodes/taskNode/storyboardEditor'
@@ -140,6 +141,7 @@ type RFState = {
   arrangeGroupChildrenByLastDirection: (groupId: string, nodeIds?: string[]) => void
   formatTree: () => void
   autoLayoutAllDagVertical: () => void
+  autoLayoutByFlow: () => void
   autoLayoutForParent: (parentId: string|null) => void
   // 一键整理：未打组的根节点 + 组容器，按语义类别分列
   // （文本→角色→场景→道具→技能→其它图片→视频，从左到右）排布
@@ -3947,6 +3949,29 @@ export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
       return { nodes: updated, historyPast: past, historyFuture: [] }
     })
   },
+  // 按节点连线拓扑从左到右横向自动排版（支持撤销）
+  autoLayoutByFlow: () => set((s) => {
+    const positions = computeFlowAutoLayout(s.nodes, s.edges)
+    if (!positions.size) return {}
+    const movedIds: string[] = []
+    const updated = s.nodes.map((node) => {
+      const pos = positions.get(node.id)
+      if (!pos) return node
+      movedIds.push(node.id)
+      const { positionAbsolute: _pa, dragging: _dragging, ...rest } = node as any
+      return {
+        ...rest,
+        position: { x: pos.x, y: pos.y },
+      }
+    })
+    const past = [...s.historyPast, snapshotGraph(s.nodes, s.edges)].slice(-50)
+    return {
+      nodes: updated,
+      historyPast: past,
+      historyFuture: [],
+      userMovedNodeIds: new Set([...s.userMovedNodeIds, ...movedIds]),
+    }
+  }),
   // DAG auto layout (top-down tree style) for the whole graph
   autoLayoutAllDagVertical: () => set((s) => {
 	    const byParent = new Map<string, Node[]>()

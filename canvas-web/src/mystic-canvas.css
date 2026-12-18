@@ -519,7 +519,7 @@ body,
   margin: 4px 2px !important;
 }
 
-/* 优雅连线、冰青流光脉冲与中点剪刀断开圆钮（复刻 LibTV） */
+/* 优雅连线、高亮冰青流光脉冲与中点剪刀断开圆钮（精准复刻 LibTV 明度与流速） */
 @keyframes mc-edge-flow {
   from {
     stroke-dashoffset: 160;
@@ -530,36 +530,36 @@ body,
 }
 
 .tc-canvas .react-flow__edge .react-flow__edge-path {
-  stroke: rgba(203, 213, 225, 0.44);
-  stroke-width: 1.7;
-  transition: stroke 160ms ease, stroke-width 160ms ease;
+  stroke: rgba(226, 232, 240, 0.56) !important;
+  stroke-width: 2.1 !important;
+  transition: stroke 150ms ease, stroke-width 150ms ease;
 }
 
 .tc-canvas .react-flow__edge:hover .react-flow__edge-path,
 .tc-canvas .mc-edge-group--hovered .react-flow__edge-path {
-  stroke: rgba(226, 232, 240, 0.78);
-  stroke-width: 2;
+  stroke: rgba(241, 245, 249, 0.86) !important;
+  stroke-width: 2.4 !important;
 }
 
 .react-flow__edge.selected .react-flow__edge-path {
-  stroke: rgba(226, 232, 240, 0.88) !important;
-  stroke-width: 2.1 !important;
+  stroke: rgba(248, 250, 252, 0.94) !important;
+  stroke-width: 2.5 !important;
 }
 
 .mc-edge-pulse {
-  stroke: rgba(96, 185, 255, 0.76);
-  stroke-width: 2.1;
+  stroke: #5db7ff;
+  stroke-width: 2.6;
   stroke-linecap: round;
-  stroke-dasharray: 26 134;
-  animation: mc-edge-flow 2.8s linear infinite;
-  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.55));
-  opacity: 0.72;
-  transition: opacity 160ms ease;
+  stroke-dasharray: 34 126;
+  animation: mc-edge-flow 1.65s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+  opacity: 0.95;
+  transition: opacity 150ms ease;
 }
 
 .mc-edge-pulse--active {
   stroke: #7dd3fc;
-  stroke-width: 2.4;
+  stroke-width: 2.9;
   opacity: 1;
 }
 
@@ -1470,6 +1470,14 @@ body,
   background: rgba(255, 255, 255, 0.96);
   border-color: rgba(15, 23, 42, 0.18);
   color: #0f172a;
+}
+
+:root[data-mantine-color-scheme="light"] .tc-canvas .react-flow__edge .react-flow__edge-path {
+  stroke: rgba(71, 85, 105, 0.56) !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-edge-pulse {
+  stroke: #0ea5e9;
 }
 
 :root[data-mantine-color-scheme="light"] .mc-project-trigger,

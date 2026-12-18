@@ -301,7 +301,7 @@ function executeCanvasAgentActions(actions: CanvasAgentAction[]): AppliedSummary
   }
 
   if (actions.some((a) => a.type === 'tidy')) {
-    useRFStore.getState().tidyByCategory({ arrangeWorkflowGroups: true })
+    useRFStore.getState().autoLayoutByFlow()
     tidied = true
   }
 

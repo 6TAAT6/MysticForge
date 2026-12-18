@@ -430,3 +430,26 @@ test('第 2 轮复审防回归守卫：会话代次隔离、严格布尔回执�
   assert.doesNotMatch(moveBlock, /deleteMaterialAsset/, '素材移动不得删除原媒体破坏画布引用');
   assert.match(cameraContract, /ICON_BASE \? `\$\{ICON_BASE\}\$\{path\}` : ''/, '空图床基址下不得拼接 /camera/ 等 404 根路径图标');
 });
+
+test('画布一键整理按连线拓扑从左到右排布，串联同类节点不堆叠、多分支互不重叠', async () => {
+  const { computeFlowAutoLayout } = await import('../../canvas-web/src/canvas/utils/flowAutoLayout.ts');
+  const nodes = [
+    { id: 'img-1', type: 'taskNode', position: { x: 800, y: 300 }, data: { kind: 'image' }, measured: { width: 360, height: 240 } },
+    { id: 'img-2', type: 'taskNode', position: { x: 100, y: 120 }, data: { kind: 'image' }, measured: { width: 360, height: 240 } },
+    { id: 'img-3', type: 'taskNode', position: { x: 200, y: 150 }, data: { kind: 'image' }, measured: { width: 360, height: 240 } },
+    { id: 'vid-1', type: 'taskNode', position: { x: 150, y: 500 }, data: { kind: 'video' }, measured: { width: 360, height: 240 } },
+    { id: 'solo', type: 'taskNode', position: { x: 400, y: 400 }, data: { kind: 'text' }, measured: { width: 360, height: 280 } },
+  ] as any[];
+  const edges = [
+    { id: 'e1', source: 'img-1', target: 'img-2' },
+    { id: 'e2', source: 'img-2', target: 'img-3' },
+    { id: 'e3', source: 'img-2', target: 'vid-1' },
+  ] as any[];
+
+  const pos = computeFlowAutoLayout(nodes, edges);
+  assert.ok(pos.get('img-1')!.x < pos.get('img-2')!.x, '上游 img-1 必须排在 img-2 左侧');
+  assert.ok(pos.get('img-2')!.x < pos.get('img-3')!.x, '上游 img-2 必须排在 img-3 左侧');
+  assert.equal(pos.get('img-3')!.x, pos.get('vid-1')!.x, '同层下游分支 img-3 与 vid-1 应对齐同一列');
+  assert.ok(Math.abs(pos.get('img-3')!.y - pos.get('vid-1')!.y) >= 240 + 64, '同列分支垂直方向不得重叠');
+  assert.ok(pos.get('solo')!.y > Math.max(pos.get('img-3')!.y, pos.get('vid-1')!.y), '孤立节点应整齐排在工作流下方');
+});

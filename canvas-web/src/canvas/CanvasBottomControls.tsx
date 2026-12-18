@@ -137,12 +137,18 @@ export function CanvasBottomControls({
 
           {!viewOnly && (
             <>
-              <Tooltip label="一键整理节点连线排版" withArrow position="top">
+              <Tooltip label="按连线关系自动整理排版" withArrow position="top">
                 <button
                   type="button"
                   className="mc-bottom-pill__btn"
                   aria-label="整理画布排版"
-                  onClick={() => useRFStore.getState().tidyByCategory({ arrangeWorkflowGroups: true })}
+                  onClick={() => {
+                    useRFStore.getState().autoLayoutByFlow()
+                    useUIStore.getState().setDirty(true)
+                    window.requestAnimationFrame(() => {
+                      rf.fitView({ padding: 0.28, maxZoom: 0.72, duration: 280 })
+                    })
+                  }}
                 >
                   <IconShare size={16} stroke={1.65} />
                 </button>

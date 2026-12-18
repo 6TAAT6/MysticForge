@@ -2191,12 +2191,15 @@ function CanvasApp({
           </div>
 
           <div className="mc-topbar-pill mc-topbar-actions" data-ux-floating>
-            <Tooltip label="按节点类型自动整理排版" withArrow>
+            <Tooltip label="按连线关系从左到右自动整理排版" withArrow>
               <Button
                 className="app-tidy-button"
                 size="xs"
                 variant="default"
-                onClick={() => useRFStore.getState().tidyByCategory({ arrangeWorkflowGroups: true })}
+                onClick={() => {
+                  useRFStore.getState().autoLayoutByFlow()
+                  useUIStore.getState().setDirty(true)
+                }}
                 disabled={!hasCanvasNodes}
               >
                 {$('一键整理')}
