@@ -1175,9 +1175,8 @@ function CanvasInner({
   }, [authToken, hasPendingManualMediaNodes, viewOnly])
 
   useEffect(() => {
-    // initial: no local restore, rely on explicit load from server via UI
-    setTimeout(() => rf.fitView?.({ padding: 0.2 }), 50)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 初始视口定位统一交由 onInit 与节点载入后的受限 fitView + applyDefaultZoom 负责，
+    // 避免 50ms 后无 maxZoom 的二次 fitView 把单节点暴力放大铺满屏幕。
   }, [])
 
   useEffect(() => {
@@ -1249,7 +1248,7 @@ function CanvasInner({
         rf.fitView?.({
           ...(ids.length ? { nodes: ids.map((id) => ({ id })) } : {}),
           padding: 0.3,
-          maxZoom: 1,
+          maxZoom: 0.92,
           duration: 250,
         })
       } catch {
@@ -1267,8 +1266,14 @@ function CanvasInner({
   }, [rf])
 
   const applyDefaultZoom = useCallback(() => {
+    const nodeCount = useRFStore.getState().nodes.length
     const afterFit = rf.getViewport?.().zoom ?? 1
-    const targetZoom = Math.max(Math.min(afterFit * DEFAULT_ZOOM_MULTIPLIER, MAX_ZOOM), CANVAS_MIN_ZOOM)
+    // 单节点/少量节点稳稳锁在精致可读区间，绝不暴力放大撑满屏，也不缩得过小
+    const rawTarget =
+      nodeCount <= 4
+        ? Math.min(Math.max(afterFit, 0.72), DEFAULT_FIT_MAX_ZOOM)
+        : Math.min(afterFit * DEFAULT_ZOOM_MULTIPLIER, DEFAULT_FIT_MAX_ZOOM)
+    const targetZoom = Math.max(Math.min(rawTarget, MAX_ZOOM), CANVAS_MIN_ZOOM)
     rf.zoomTo?.(targetZoom, { duration: 0 })
     requestAnimationFrame(() => {
       const vp = rf.getViewport?.()
@@ -1303,7 +1308,7 @@ function CanvasInner({
       })
       return
     }
-    rf.fitView?.({ padding: 0.2 })
+    rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
     requestAnimationFrame(() => {
       applyDefaultZoom()
       initialFitAppliedRef.current = true
@@ -1322,7 +1327,7 @@ function CanvasInner({
       try {
         const count = useRFStore.getState().nodes.length
         if (!count) { applyDefaultZoom(); return }
-        rf.fitView?.({ padding: 0.2 })
+        rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
         requestAnimationFrame(() => { applyDefaultZoom() })
       } catch { /* ignore */ }
     }
@@ -1603,7 +1608,8 @@ function CanvasInner({
   const SNAP_DISTANCE = 96
   const NODE_SNAP_DISTANCE = 200
   const MAX_ZOOM = 1.8 // 放大上限保持克制，避免轻易进入“单节点占满屏幕”的状态
-  const DEFAULT_ZOOM_MULTIPLIER = 0.32 // 首屏默认在 fitView 基础上再退一档，优先保证整体结构先可见
+  const DEFAULT_FIT_MAX_ZOOM = 0.88 // 首屏与自动居中时的最大缩放比例，保证单节点精致留白、字号清晰
+  const DEFAULT_ZOOM_MULTIPLIER = 0.86 // 多节点场景在 fitView 基础上温和留白，避免过小或撑满屏
 
   const onConnectEnd = useCallback<OnConnectEnd>((evt) => {
     const from = connectFromRef.current
@@ -3801,7 +3807,7 @@ function CanvasInner({
     useRFStore.getState().autoLayoutAllDagVertical()
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        rf.fitView?.({ padding: 0.2, duration: 250 })
+        rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM, duration: 250 })
       })
     })
   }, [nodes.length, rf, viewOnly])
@@ -3820,7 +3826,7 @@ function CanvasInner({
     if (viewOnly) return
     if (initialFitAppliedRef.current) return
     if (!nodes.length) return
-    rf.fitView?.({ padding: 0.2 })
+    rf.fitView?.({ padding: 0.28, maxZoom: DEFAULT_FIT_MAX_ZOOM })
     requestAnimationFrame(() => {
       applyDefaultZoom()
       initialFitAppliedRef.current = true
@@ -4044,10 +4050,10 @@ function CanvasInner({
           if (node.type === 'groupNode') return
           void rf.fitView({
             nodes: [node],
-            padding: 0.18,
+            padding: 0.26,
             duration: 220,
             minZoom: 0.1,
-            maxZoom: 1.15,
+            maxZoom: 0.96,
           })
         }}
         onMoveStart={onCanvasMoveStart}

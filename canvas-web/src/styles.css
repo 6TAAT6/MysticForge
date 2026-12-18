@@ -368,26 +368,26 @@ body {
 .tc-canvas .react-flow__node-taskNode::after {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -2px;
   z-index: 6;
   border: 1px solid transparent;
-  border-radius: 13px;
+  border-radius: 14px;
   box-shadow: none;
   opacity: 0;
   pointer-events: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 }
 
 .tc-canvas .react-flow__node-taskNode:hover::after {
-  border-color: var(--tc-color-border-default, rgba(238, 240, 244, 0.2));
+  border-color: rgba(148, 163, 184, 0.28);
   opacity: 1;
 }
 
 .tc-canvas .react-flow__node-taskNode.selected::after,
 .tc-canvas .react-flow__node-taskNode:focus-visible::after,
 .tc-canvas .react-flow__node-taskNode:focus-within::after {
-  border-color: var(--tc-color-border-strong, rgba(238, 240, 244, 0.72));
-  box-shadow: 0 0 0 2px rgba(238, 240, 244, 0.08);
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
   opacity: 1;
 }
 
@@ -7657,26 +7657,37 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(238, 240, 244, 0.92);
-  background: var(--tc-node-shell-bg, #262626);
+  color: rgba(241, 245, 249, 0.92);
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 0%, rgba(56, 189, 248, 0.07), transparent 68%),
+    linear-gradient(160deg, rgba(22, 26, 36, 0.96), rgba(13, 16, 23, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .tc-media-empty__hero {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 44%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 90px;
-  height: 90px;
+  width: 54px;
+  height: 54px;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
   transform: translate(-50%, -50%);
-  color: rgba(169, 175, 185, 0.42);
+  color: rgba(148, 163, 184, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .tc-media-empty--video .tc-media-empty__hero {
-  width: 64px;
-  height: 64px;
+  width: 50px;
+  height: 50px;
+  padding: 14px;
 }
 
 .tc-media-empty__hero-icon {
@@ -7686,51 +7697,57 @@ body {
 
 .tc-media-empty__attempts {
   position: absolute;
-  left: 36px;
-  bottom: 30px;
+  left: 18px;
+  bottom: 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tc-media-empty__attempts-label {
-  color: rgba(169, 175, 185, 0.72);
-  font-size: 13px;
+  color: rgba(148, 163, 184, 0.68);
+  font-size: 11px;
   font-weight: 500;
-  line-height: 18px;
+  letter-spacing: 0.02em;
+  line-height: 15px;
 }
 
 .tc-media-empty__attempt-list {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .tc-media-empty__attempt {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: rgba(238, 240, 244, 0.94);
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.9);
   font: inherit;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
   text-align: left;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .tc-media-empty__attempt:hover:not(:disabled) {
-  color: #ffffff;
+  color: #f8fafc;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.36);
 }
 
 .tc-media-empty__attempt:focus-visible {
-  outline: 2px solid rgba(238, 240, 244, 0.56);
-  outline-offset: 4px;
+  outline: 2px solid rgba(56, 189, 248, 0.65);
+  outline-offset: 2px;
 }
 
 .tc-media-empty__attempt:disabled {
@@ -7740,6 +7757,9 @@ body {
 
 .tc-media-empty__attempt-icon {
   flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
 }
 
 .tc-media-empty--overview .tc-media-empty__hero {
@@ -7749,16 +7769,31 @@ body {
 
 :root[data-mantine-color-scheme="light"] .tc-media-empty {
   color: rgba(27, 31, 36, 0.9);
-  background: rgba(247, 248, 249, 0.98);
+  background: linear-gradient(160deg, rgba(250, 251, 253, 0.98), rgba(241, 244, 248, 0.98));
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-:root[data-mantine-color-scheme="light"] .tc-media-empty__hero,
+:root[data-mantine-color-scheme="light"] .tc-media-empty__hero {
+  color: rgba(75, 81, 89, 0.56);
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
 :root[data-mantine-color-scheme="light"] .tc-media-empty__attempts-label {
-  color: rgba(75, 81, 89, 0.52);
+  color: rgba(75, 81, 89, 0.65);
 }
 
 :root[data-mantine-color-scheme="light"] .tc-media-empty__attempt {
   color: rgba(27, 31, 36, 0.9);
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+:root[data-mantine-color-scheme="light"] .tc-media-empty__attempt:hover:not(:disabled) {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.1);
+  border-color: rgba(14, 165, 233, 0.35);
 }
 
 .tc-task-node__toolbar-frame--media {
