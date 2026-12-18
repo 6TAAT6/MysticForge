@@ -454,3 +454,33 @@ test('画布一键整理按连线拓扑从左到右排布，串联同类节点�
   assert.ok(Math.abs(pos.get('img-3')!.y - pos.get('vid-1')!.y) >= 240 + 64, '同列分支垂直方向不得重叠');
   assert.ok(pos.get('solo')!.y > Math.max(pos.get('img-3')!.y, pos.get('vid-1')!.y), '孤立节点应整齐排在工作流下方');
 });
+
+test('防回归守卫：全站独立弹窗必须使用原生 dialog.showModal() 顶层渲染，禁止引用未定义的 modal-backdrop 导致点击后被挡不可见', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const modalDir = path.join(root, 'src/components');
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  const modalFiles = fs.readdirSync(modalDir).filter((name) => name.endsWith('Modal.tsx'));
+  assert.ok(modalFiles.includes('AdminModelSettingsModal.tsx'), '应包含主管理员后台弹窗组件');
+  for (const file of modalFiles) {
+    const src = fs.readFileSync(path.join(modalDir, file), 'utf8');
+    assert.match(
+      src,
+      /<dialog\b/,
+      `${file} 必须使用原生 <dialog> 渲染到浏览器顶层（参照 CreditsModal.tsx），否则全屏画布下会被遮挡不可见`,
+    );
+    assert.match(
+      src,
+      /\.showModal\s*\(/,
+      `${file} 必须在挂载时调用 showModal() 打开顶层对话框，避免被全屏工作区遮挡`,
+    );
+    for (const forbidden of ['modal-backdrop', 'modal-card', 'modal-head']) {
+      if (new RegExp(`className=[^\\n]*\\b${forbidden}\\b`).test(src)) {
+        assert.match(
+          css,
+          new RegExp(`\\.${forbidden}(?![a-zA-Z0-9_-])`),
+          `${file} 使用了未在 src/styles.css 中定义的 .${forbidden}，请改用原生 <dialog className="dialog"> 与 .dialog-head`,
+        );
+      }
+    }
+  }
+});

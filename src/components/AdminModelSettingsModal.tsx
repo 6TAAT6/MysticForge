@@ -187,10 +187,19 @@ export function AdminModelSettingsModal({
   onModelsChanged?: () => void;
   onOwnCreditsChanged?: (credits: number) => void;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<AdminConsoleTab>(initialTab);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el && !el.open) el.showModal();
+    return () => {
+      if (el?.open) el.close();
+    };
+  }, []);
 
   // 员工与积分状态
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
@@ -245,24 +254,38 @@ export function AdminModelSettingsModal({
     setLoading(true);
     setError('');
     try {
-      const [usersRes, providerRes] = await Promise.all([
+      const [usersResult, providerResult] = await Promise.allSettled([
         api.getAdminUsers(),
         api.listAdminAiProviders(),
       ]);
-      const nextUsers = usersRes.users || [];
-      setUsers(nextUsers);
-      if (currentUserId) {
-        const self = nextUsers.find((u) => u.id === currentUserId);
-        if (self) onOwnCreditsChanged?.(self.credits);
-      }
-      setTargetPhone((prev) => prev || nextUsers[0]?.phone || '');
+      const errors: string[] = [];
 
-      const nextProviders = providerRes.providers || [];
-      setProviders(nextProviders);
-      setModels(providerRes.models || []);
-      setModelProviderId((prev) =>
-        nextProviders.some((p) => p.id === prev) ? prev : (nextProviders[0]?.id || ''),
-      );
+      if (usersResult.status === 'fulfilled') {
+        const nextUsers = usersResult.value.users || [];
+        setUsers(nextUsers);
+        if (currentUserId) {
+          const self = nextUsers.find((u) => u.id === currentUserId);
+          if (self) onOwnCreditsChanged?.(self.credits);
+        }
+        setTargetPhone((prev) => prev || nextUsers[0]?.phone || '');
+      } else {
+        const err = usersResult.reason;
+        errors.push(err instanceof ApiError ? err.message : '加载员工列表失败');
+      }
+
+      if (providerResult.status === 'fulfilled') {
+        const nextProviders = providerResult.value.providers || [];
+        setProviders(nextProviders);
+        setModels(providerResult.value.models || []);
+        setModelProviderId((prev) =>
+          nextProviders.some((p) => p.id === prev) ? prev : (nextProviders[0]?.id || ''),
+        );
+      } else {
+        const err = providerResult.reason;
+        errors.push(err instanceof ApiError ? err.message : '加载模型渠道失败');
+      }
+
+      if (errors.length > 0) setError(errors.join('；'));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : '加载管理后台数据失败');
     } finally {
@@ -604,19 +627,34 @@ export function AdminModelSettingsModal({
   const modelPreset = selectedModelProvider ? findPreset(selectedModelProvider.protocol) : activePreset;
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="主管理员后台" onClick={onClose}>
-      <div className="modal-card admin-model-modal admin-console-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <div className="admin-model-title-wrap">
-            <ShieldCheck size={19} />
-            <div>
-              <h2>主管理员后台</h2>
-            </div>
+    <dialog
+      ref={dialogRef}
+      className="dialog admin-model-modal admin-console-modal"
+      aria-labelledby="admin-console-heading"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && (e.clientX !== 0 || e.clientY !== 0)) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+            onClose();
+          }
+        }
+      }}
+    >
+      <div className="dialog-head">
+        <div className="admin-model-title-wrap">
+          <ShieldCheck size={19} />
+          <div>
+            <h2 id="admin-console-heading">主管理员后台</h2>
           </div>
-          <button type="button" className="icon-button" aria-label="关闭管理后台" onClick={onClose}>
-            <X size={18} />
-          </button>
         </div>
+        <button type="button" className="icon-button" aria-label="关闭管理后台" onClick={onClose}>
+          <X size={18} />
+        </button>
+      </div>
 
         <div className="admin-model-tabs" role="tablist">
           <button
@@ -1264,7 +1302,6 @@ export function AdminModelSettingsModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </dialog>
   );
 }
