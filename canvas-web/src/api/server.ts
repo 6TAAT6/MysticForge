@@ -2206,7 +2206,6 @@ export async function agentsChatStream(
 }
 
 export async function agentsChat(payload: AgentsChatRequestDto): Promise<AgentsChatResponseDto> {
-  const personalKey = readStoredPersonalApiKey()
   const requestEpoch = getAuthSessionEpoch()
   const requestUserSub = useAuth.getState().user?.sub ?? null
   const idempotencyKey =
@@ -2218,7 +2217,6 @@ export async function agentsChat(payload: AgentsChatRequestDto): Promise<AgentsC
       headers: {
         'Content-Type': 'application/json',
         'X-Idempotency-Key': idempotencyKey,
-        ...(personalKey ? { 'x-public-api-key': personalKey } : {}),
         ...getClientPageTraceHeaders(),
       },
       body: JSON.stringify({ ...payload, stream: false, idempotencyKey }),
@@ -2237,7 +2235,6 @@ export async function llmChat(opts: {
   temperature?: number
   maxTokens?: number
 }): Promise<string> {
-  const personalKey = readStoredPersonalApiKey()
   const requestEpoch = getAuthSessionEpoch()
   const requestUserSub = useAuth.getState().user?.sub ?? null
   const idempotencyKey = createClientTaskIdempotencyKey()
@@ -2247,7 +2244,6 @@ export async function llmChat(opts: {
       headers: {
         'Content-Type': 'application/json',
         'X-Idempotency-Key': idempotencyKey,
-        ...(personalKey ? { 'x-public-api-key': personalKey } : {}),
       },
       body: JSON.stringify({
         model: opts.model,
@@ -10339,13 +10335,12 @@ export async function runPublicTask(apiKey: string, payload: PublicRunTaskReques
   return runPublicTaskWithAuth(payload, trimmedKey)
 }
 
-// 统一认证生成入口：始终携带主站 HttpOnly Cookie，附带稳定操作号防 504 重复扣分，并在启用自备密钥时发送 x-public-api-key
+// 统一认证生成入口：始终携带主站 HttpOnly Cookie 与稳定操作号，全员统一走主管理员配置的平台渠道与积分账本
 export async function runPublicTaskWithAuth(
   payload: PublicRunTaskRequestDto,
-  personalApiKeyOverride?: string,
+  _personalApiKeyOverride?: string,
 ): Promise<PublicRunTaskResponseDto> {
   const sanitizedPayload = sanitizePublicTaskPayload(payload)
-  const personalKey = String(personalApiKeyOverride ?? '').trim() || readStoredPersonalApiKey()
   const idempotencyKey = createClientTaskIdempotencyKey()
   const requestEpoch = getAuthSessionEpoch()
   const requestUserSub = useAuth.getState().user?.sub ?? null
@@ -10355,7 +10350,6 @@ export async function runPublicTaskWithAuth(
       headers: {
         'Content-Type': 'application/json',
         'X-Idempotency-Key': idempotencyKey,
-        ...(personalKey ? { 'x-public-api-key': personalKey } : {}),
         ...getClientPageTraceHeaders(),
       },
       body: JSON.stringify({ ...sanitizedPayload, idempotencyKey }),

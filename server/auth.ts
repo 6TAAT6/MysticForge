@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt, randomUUID, scryptSync, timingSafeE
 import type { IncomingMessage } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
 import { WELCOME_CREDITS } from '../shared/types.ts';
-import { applyCreditChange } from './credits.ts';
+import { applyCreditChange, MAX_CREDIT_DELTA } from './credits.ts';
 import { AppError, getUser, profileQuery, runInTransaction, toProfile } from './db.ts';
 
 const sessionSeconds = 30 * 24 * 60 * 60;
@@ -201,4 +201,111 @@ export function handleAuth(db: DatabaseSync, req: IncomingMessage, route: string
     default:
       throw new AppError(404, '接口不存在');
   }
+}
+
+/** 仅主管理员可调用：直接开通员工或管理员账号，并可自定义初始赠送积分 */
+export function adminCreateUser(
+  db: DatabaseSync,
+  body: Record<string, unknown>,
+) {
+  const phone = requirePhone(body.phone);
+  const password = requirePassword(body.password);
+  const nickname = typeof body.nickname === 'string' && body.nickname.trim()
+    ? body.nickname.trim().slice(0, 32)
+    : `成员${phone.slice(-4)}`;
+  const role = body.role === 'admin' ? 'admin' : 'member';
+  if (body.role !== undefined && body.role !== 'admin' && body.role !== 'member') {
+    throw new AppError(400, '账号角色无效');
+  }
+  let initialCredits = WELCOME_CREDITS;
+  if (body.initialCredits !== undefined) {
+    if (
+      typeof body.initialCredits !== 'number' ||
+      !Number.isSafeInteger(body.initialCredits) ||
+      body.initialCredits < 0 ||
+      body.initialCredits > MAX_CREDIT_DELTA
+    ) {
+      throw new AppError(400, '初始积分须为允许范围内的非负整数');
+    }
+    initialCredits = body.initialCredits;
+  }
+  const passwordSalt = salt();
+  const passwordHash = derive(password, passwordSalt).toString('hex');
+  return runInTransaction(db, () => {
+    if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) {
+      throw new AppError(409, '该手机号已存在，请直接在员工列表中调整积分或权限');
+    }
+    const userId = randomUUID();
+    const now = new Date().toISOString();
+    db.prepare(`INSERT INTO users (id, phone, nickname, role, password_hash, password_salt, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(userId, phone, nickname, role, passwordHash, passwordSalt, now);
+    db.prepare('INSERT INTO credit_accounts (user_id, updated_at) VALUES (?, ?)').run(userId, now);
+    if (initialCredits > 0) {
+      applyCreditChange(db, {
+        userId,
+        delta: initialCredits,
+        bizType: 'admin_grant',
+        idempotencyKey: `admin_create:${userId}`,
+        note: '管理员开通账号初始积分',
+      });
+    }
+    return { user: getUser(db, userId) };
+  });
+}
+
+/** 仅主管理员可调用：调整员工角色、修改昵称或重置登录密码（重置密码后立即清退该账号旧会话） */
+export function adminUpdateUser(
+  db: DatabaseSync,
+  actorUserId: string,
+  targetUserId: string,
+  body: Record<string, unknown>,
+) {
+  return runInTransaction(db, () => {
+    const existing = db.prepare('SELECT id, nickname, role FROM users WHERE id = ?').get(targetUserId) as
+      | { id: string; nickname: string; role: 'admin' | 'member' }
+      | undefined;
+    if (!existing) throw new AppError(404, '目标员工账号不存在');
+
+    let nextNickname = existing.nickname;
+    if (body.nickname !== undefined) {
+      if (typeof body.nickname !== 'string' || !body.nickname.trim()) {
+        throw new AppError(400, '昵称不能为空');
+      }
+      nextNickname = body.nickname.trim().slice(0, 32);
+    }
+
+    let nextRole: 'admin' | 'member' = existing.role;
+    if (body.role !== undefined) {
+      if (body.role !== 'admin' && body.role !== 'member') {
+        throw new AppError(400, '账号角色无效');
+      }
+      nextRole = body.role;
+      if (existing.role === 'admin' && nextRole === 'member') {
+        const adminCount = Number(
+          (db.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin'").get() as { cnt: number }).cnt,
+        );
+        if (adminCount <= 1) {
+          throw new AppError(400, '系统必须至少保留一名主管理员，无法降级最后一位管理员');
+        }
+        if (actorUserId === targetUserId) {
+          throw new AppError(400, '不能降级当前正在操作的自己，请由其他管理员操作');
+        }
+      }
+    }
+
+    if (body.password !== undefined && body.password !== '') {
+      const nextPassword = requirePassword(body.password);
+      const nextSalt = salt();
+      const nextHash = derive(nextPassword, nextSalt).toString('hex');
+      db.prepare('UPDATE users SET nickname = ?, role = ?, password_hash = ?, password_salt = ? WHERE id = ?')
+        .run(nextNickname, nextRole, nextHash, nextSalt, targetUserId);
+      // 重置密码后失效该账号历史登录态，强制使用新密码登录
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(targetUserId);
+    } else {
+      db.prepare('UPDATE users SET nickname = ?, role = ? WHERE id = ?')
+        .run(nextNickname, nextRole, targetUserId);
+    }
+
+    return { user: getUser(db, targetUserId) };
+  });
 }

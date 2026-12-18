@@ -1,7 +1,6 @@
 import React from 'react'
 import { Tooltip } from '@mantine/core'
 import {
-  IconAdjustmentsHorizontal,
   IconClock,
   IconFolderPlus,
   IconHistory,
@@ -87,7 +86,7 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
   const setAiChatOpen = useUIStore((state) => state.setAiChatOpen)
 
   const togglePanel = React.useCallback(
-    (panel: 'add' | 'template' | 'history' | 'generation-history' | 'models', y: number) => {
+    (panel: 'add' | 'template' | 'history' | 'generation-history', y: number) => {
       setPanelAnchorY(y)
       setActivePanel(activePanel === panel ? null : panel)
     },
@@ -161,14 +160,6 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
 
           <div className="mc-dock-divider" />
 
-          <FloatingNavItem
-            label="模型配置"
-            shortLabel="模型配置"
-            tooltipLabel="配置个人自备密钥与渠道偏好"
-            icon={<IconAdjustmentsHorizontal size={19} stroke={1.65} />}
-            active={activePanel === 'models'}
-            onClick={(y) => togglePanel('models', y)}
-          />
           <KeyboardShortcutsButton />
         </div>
       </PanelCard>

@@ -124,6 +124,16 @@ export function listAdminUsers(db: DatabaseSync): AdminUserSummary[] {
   return db.prepare(`${profileQuery} ORDER BY u.created_at DESC, u.rowid DESC`).all().map(toProfile);
 }
 
+/** 仅主管理员可调用：查询指定员工最近的积分收支与模型消耗流水 */
+export function getAdminUserLedger(db: DatabaseSync, targetUserId: string) {
+  const user = getUser(db, targetUserId);
+  const rows = db.prepare(`
+    SELECT ${ledgerFields} FROM credit_ledger
+    WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50
+  `).all(targetUserId) as unknown as CreditLedgerItem[];
+  return { user, ledger: rows };
+}
+
 interface Adjustment {
   targetPhone: string;
   delta: number;

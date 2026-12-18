@@ -433,3 +433,64 @@ test('多渠道协议全通路（火山视频、Gemini 文本+生图、Claude、
     await h.cleanup();
   }
 });
+
+test('主管理员后台权限隔离：员工全量管理接口 403，主管理员可开号、调积分、查流水、改角色、重置密码并强制下线旧会话', async (t) => {
+  const h = await createTestHarness(t);
+  // 1. 主管理员开通员工账号（设定 250 初始积分）
+  const created = await h.request(
+    'POST',
+    '/api/admin/users',
+    { phone: '13900139001', nickname: '分镜师-小陈', password: 'EmpPassword1', role: 'member', initialCredits: 250 },
+    h.adminCookie,
+  );
+  assert.equal(created.status, 201);
+  assert.equal(created.data.user.role, 'member');
+  assert.equal(created.data.user.credits, 250);
+  const empId = created.data.user.id;
+
+  // 2. 员工登录，尝试越权访问后台员工管理、积分调账和模型配置接口全部 403 拦截
+  const empLogin = await h.request('POST', '/api/auth/login', { phone: '13900139001', password: 'EmpPassword1' });
+  assert.equal(empLogin.status, 200);
+  const empCookie = empLogin.cookie;
+  assert.equal((await h.request('GET', '/api/admin/users', undefined, empCookie)).status, 403);
+  assert.equal((await h.request('POST', '/api/admin/users', { phone: '13900139002', password: 'Password2' }, empCookie)).status, 403);
+  assert.equal((await h.request('PATCH', `/api/admin/users/${empId}`, { role: 'admin' }, empCookie)).status, 403);
+  assert.equal((await h.request('GET', `/api/admin/users/${empId}/ledger`, undefined, empCookie)).status, 403);
+  assert.equal((await h.request('GET', '/api/tapcanvas/admin/providers', undefined, empCookie)).status, 403);
+
+  // 3. 主管理员禁止降级系统唯一一位管理员
+  const listRes = await h.request('GET', '/api/admin/users', undefined, h.adminCookie);
+  assert.equal(listRes.status, 200);
+  const adminRow = listRes.data.users.find((u: { role: string }) => u.role === 'admin');
+  assert.equal((await h.request('PATCH', `/api/admin/users/${adminRow.id}`, { role: 'member' }, h.adminCookie)).status, 400);
+
+  // 4. 主管理员给员工发放积分并查询员工收支流水
+  const adj = await h.request(
+    'POST',
+    '/api/credits/admin-adjust',
+    { targetPhone: '13900139001', delta: 300, note: '项目加餐积分', idempotencyKey: 'emp-bonus-1' },
+    h.adminCookie,
+  );
+  assert.equal(adj.status, 200);
+  assert.equal(adj.data.targetUser.credits, 550);
+
+  const ledger = await h.request('GET', `/api/admin/users/${empId}/ledger`, undefined, h.adminCookie);
+  assert.equal(ledger.status, 200);
+  assert.equal(ledger.data.ledger.length, 2);
+  assert.equal(ledger.data.ledger[0].delta, 300);
+
+  // 5. 主管理员重置员工密码后，员工旧 Cookie 立即失效（401），使用新密码正常登录
+  const reset = await h.request('PATCH', `/api/admin/users/${empId}`, { password: 'NewEmpPassword2' }, h.adminCookie);
+  assert.equal(reset.status, 200);
+  assert.equal((await h.request('GET', '/api/credits', undefined, empCookie)).status, 401);
+  const relogin = await h.request('POST', '/api/auth/login', { phone: '13900139001', password: 'NewEmpPassword2' });
+  assert.equal(relogin.status, 200);
+
+  // 6. 主管理员可提权与降权其他成员
+  const promoted = await h.request('PATCH', `/api/admin/users/${empId}`, { role: 'admin' }, h.adminCookie);
+  assert.equal(promoted.status, 200);
+  assert.equal(promoted.data.user.role, 'admin');
+  const demoted = await h.request('PATCH', `/api/admin/users/${empId}`, { role: 'member' }, h.adminCookie);
+  assert.equal(demoted.status, 200);
+  assert.equal(demoted.data.user.role, 'member');
+});

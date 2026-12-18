@@ -5,8 +5,8 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import type { DatabaseSync } from 'node:sqlite';
 import type { AppVersionInfo, HealthStatus } from '../shared/types.ts';
-import { checkOrigin, getSessionUser, handleAuth, requirePhone } from './auth.ts';
-import { adminAdjustCredits, getCreditsOverview, listAdminUsers, performDailyCheckin } from './credits.ts';
+import { adminCreateUser, adminUpdateUser, checkOrigin, getSessionUser, handleAuth, requirePhone } from './auth.ts';
+import { adminAdjustCredits, getAdminUserLedger, getCreditsOverview, listAdminUsers, performDailyCheckin } from './credits.ts';
 import { AppError, openDatabase, type DatabaseOptions } from './db.ts';
 import { Drain } from './drain.ts';
 import { createTapCanvas } from './tapcanvas.ts';
@@ -94,9 +94,19 @@ async function api(
   }
   const body = await readBody(req);
   if (pathname.startsWith('/api/auth/')) return handleAuth(db, req, route, body);
-  if (!/^\/api\/(credits|projects|assets)(\/|$)/.test(pathname)) throw new AppError(404, '接口不存在');
+  if (!/^\/api\/(credits|projects|assets|admin)(\/|$)/.test(pathname)) throw new AppError(404, '接口不存在');
   const user = getSessionUser(db, req);
   if (!user) throw new AppError(401, '请先登录');
+  if (pathname.startsWith('/api/admin')) {
+    if (user.role !== 'admin') throw new AppError(403, '仅主管理员可访问管理后台');
+    if (route === 'GET /api/admin/users') return { body: { users: listAdminUsers(db) } };
+    if (route === 'POST /api/admin/users') return { status: 201, body: adminCreateUser(db, body) };
+    const ledgerMatch = /^GET \/api\/admin\/users\/([^/]+)\/ledger$/.exec(route);
+    if (ledgerMatch) return { body: getAdminUserLedger(db, ledgerMatch[1]) };
+    const patchMatch = /^PATCH \/api\/admin\/users\/([^/]+)$/.exec(route);
+    if (patchMatch) return { body: adminUpdateUser(db, user.id, patchMatch[1], body) };
+    throw new AppError(404, '接口不存在');
+  }
   if (!pathname.startsWith('/api/credits')) return handleWorkspace(db, user.id, method, pathname, body, searchParams);
   if (route === 'GET /api/credits') return { body: getCreditsOverview(db, user.id) };
   if (route === 'POST /api/credits/checkin') return { body: performDailyCheckin(db, user.id) };

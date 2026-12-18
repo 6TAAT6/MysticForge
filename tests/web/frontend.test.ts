@@ -419,8 +419,9 @@ test('第 2 轮复审防回归守卫：会话代次隔离、严格布尔回执�
   // B16 & B08 & B10 & B11 & B14 & B18
   assert.match(modelOpts, /const value = modelKey \|\| alias/, '模型选项必须按唯一 requestModelKey 去重');
   assert.match(modelOpts, /requestGeneration === catalogGeneration/, '模型目录缓存写入必须过滤过期响应');
-  assert.match(tapApi, /export async function agentsChat[\s\S]*x-public-api-key[\s\S]*emitTaskCreditsUpdate/, 'agentsChat 必须透传自备密钥并同步余额');
-  assert.match(tapApi, /export async function llmChat[\s\S]*x-public-api-key[\s\S]*emitTaskCreditsUpdate/, 'llmChat 必须透传自备密钥并同步余额');
+  assert.match(tapApi, /export async function agentsChat[\s\S]*emitTaskCreditsUpdate/, 'agentsChat 必须同步扣分后余额');
+  assert.match(tapApi, /export async function llmChat[\s\S]*emitTaskCreditsUpdate/, 'llmChat 必须同步扣分后余额');
+  assert.doesNotMatch(tapApp, /<ModelPanel\s*\/>/, '画布内不得向员工暴露自备 API 密钥配置弹窗');
   assert.match(nodeRefs, /api\\\/tapcanvas\\\/media\\\/|\/api\/tapcanvas\/media\//, '前端参考图提取必须识别本站相对媒体地址');
   const moveStart = matPanel.indexOf('const handleMove =');
   const moveEnd = matPanel.indexOf('const handleCopy =', moveStart);

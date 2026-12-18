@@ -38,13 +38,11 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
   UserRound,
   Video,
-  Workflow,
   X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -1155,34 +1153,20 @@ export function AppShell() {
           </nav>
 
           <div className="topbar-right">
+            {user?.role === 'admin' && (
+              <button
+                type="button"
+                className={`admin-console-pill ${modal?.type === 'model-settings' ? 'active' : ''}`}
+                title="主管理员后台（员工积分、权限与模型渠道配置）"
+                aria-label="主管理员后台"
+                onClick={() => setModal({ type: 'model-settings' })}
+              >
+                <ShieldCheck size={14} />
+                <span>管理后台</span>
+              </button>
+            )}
             {canRenderEmbeddedStudio && (
               <>
-                {user?.role === 'admin' && (
-                  <>
-                    <button
-                      type="button"
-                      className={`header-button compact ${modal?.type === 'model-settings' ? 'active' : ''}`}
-                      title="模型与 API 接口设置（管理员）"
-                      aria-label="模型与 API 接口设置"
-                      onClick={() => setModal({ type: 'model-settings' })}
-                    >
-                      <SlidersHorizontal size={15} />
-                    </button>
-                    {activeEmbeddedView !== 'canvas' && (
-                      <button
-                        type="button"
-                        className={`header-button compact ${canvasSettingsMatch?.[1] === 'comfyui' ? 'active' : ''}`}
-                        title="ComfyUI 节点设置（管理员）"
-                        aria-label="ComfyUI 节点设置"
-                        onClick={() =>
-                          navigate(canvasSettingsMatch?.[1] === 'comfyui' ? '/canvas' : '/canvas-settings/comfyui')
-                        }
-                      >
-                        <Workflow size={15} />
-                      </button>
-                    )}
-                  </>
-                )}
                 <button
                   type="button"
                   className="header-button compact"
@@ -1265,7 +1249,7 @@ export function AppShell() {
                   <div className="profile-menu">
                     <strong>{user.nickname}</strong>
                     <small>
-                      {user.maskedPhone} · {user.role === 'admin' ? '管理员' : '创作者'}
+                      {user.maskedPhone} · {user.role === 'admin' ? '主管理员' : '员工'}
                     </small>
                     <button
                       type="button"
@@ -1289,28 +1273,16 @@ export function AppShell() {
                       <span>回收站</span>
                     </button>
                     {user.role === 'admin' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileOpen(false);
-                            setModal({ type: 'model-settings' });
-                          }}
-                        >
-                          <SlidersHorizontal size={15} />
-                          <span>模型接口设置</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileOpen(false);
-                            navigate('/canvas-settings/comfyui');
-                          }}
-                        >
-                          <Workflow size={15} />
-                          <span>ComfyUI 设置</span>
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          setModal({ type: 'model-settings' });
+                        }}
+                      >
+                        <ShieldCheck size={15} />
+                        <span>主管理员后台</span>
+                      </button>
                     )}
                     <button type="button" onClick={() => void handleManualVersionCheck()}>
                       <RefreshCw size={15} className={checkingVersion ? 'spin' : ''} />
@@ -2335,9 +2307,11 @@ export function AppShell() {
       )}
       {modal?.type === 'model-settings' && user?.role === 'admin' && (
         <AdminModelSettingsModal
+          currentUserId={user.id}
           onClose={() => setModal(null)}
           onToast={setToast}
           onModelsChanged={() => setModelsVersion((v) => v + 1)}
+          onOwnCreditsChanged={handleCreditsUpdated}
         />
       )}
       {modal?.type === 'new' && user && (

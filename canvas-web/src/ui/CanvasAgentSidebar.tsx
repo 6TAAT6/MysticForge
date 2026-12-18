@@ -345,7 +345,6 @@ export default function CanvasAgentSidebar(): JSX.Element {
   const aiChatOpen = useUIStore((s) => s.aiChatOpen)
   const setAiChatOpen = useUIStore((s) => s.setAiChatOpen)
   const currentProject = useUIStore((s) => s.currentProject)
-  const publicApiKey = useUIStore((s) => s.publicApiKey)
   const authUser = useAuth((s) => s.user)
   const selectedNodesCount = useRFStore((s) => s.nodes.filter((n) => n.selected && n.type === 'taskNode').length)
   const selectedFirstLabel = useRFStore((s) => {
@@ -436,9 +435,6 @@ export default function CanvasAgentSidebar(): JSX.Element {
     try {
       const { summaryText } = summarizeCanvasContext()
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (publicApiKey?.trim()) {
-        headers['x-public-api-key'] = publicApiKey.trim()
-      }
       const res = await apiFetch(
         `${API_BASE}/public/agents/chat`,
         withAuth({
@@ -505,7 +501,7 @@ export default function CanvasAgentSidebar(): JSX.Element {
     } finally {
       setSending(false)
     }
-  }, [autoApply, currentProject?.id, draft, messages, publicApiKey, selectedModelKey, sending])
+  }, [autoApply, currentProject?.id, draft, messages, selectedModelKey, sending])
 
   const applyMessageActions = React.useCallback((messageId: string, actions: CanvasAgentAction[]) => {
     const summary = executeCanvasAgentActions(actions)

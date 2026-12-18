@@ -61,7 +61,6 @@ import CanvasStyleLibraryPanel from './ui/styleLibrary/CanvasStyleLibraryPanel'
 import CanvasCharacterLibraryPanel from './ui/assets/CanvasCharacterLibraryPanel'
 import TapshowPanel from './ui/TapshowPanel'
 import PendingUploadsBar from './ui/PendingUploadsBar'
-import ModelPanel from './ui/ModelPanel'
 import HistoryPanel from './ui/HistoryPanel'
 import GenerationHistoryPanel from './ui/GenerationHistoryPanel'
 import TaskInboxPanel from './ui/TaskInboxPanel'
@@ -2234,7 +2233,6 @@ function CanvasApp({
         <TemplatePanel className="app-template-panel" />
         <AssetManagerDrawer />
         <PendingUploadsBar />
-        <ModelPanel />
         <HistoryPanel
           onOpenLog={(id) => {
             setExecId(id)

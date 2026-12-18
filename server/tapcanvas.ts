@@ -1194,34 +1194,24 @@ function deleteAsset(db: DatabaseSync, dir: string, userId: string, id: string) 
 const missingProvider = () =>
   new AppError(
     400,
-    '尚未配置可用模型渠道，请联系管理员在右上角「模型接口设置」添加渠道并配置密钥（或配合自备密钥使用）',
+    '尚未配置可用模型渠道，请联系主管理员在右上角「管理后台」接入渠道并配置模型',
     { code: 'model_provider_not_configured' },
   );
 
-// 仅允许匹配管理员已启用的可信渠道，禁止将用户自备密钥静默发往未配置的外部默认地址或未指定的默认模型。
-function resolveChannel(db: DatabaseSync, kind: Kind, key: string, personalKey: string) {
-  if (personalKey && !key) {
-    throw new AppError(400, '使用自备密钥时请先明确选择目标模型');
-  }
+// 所有用户（含员工）统一走主管理员配置并启用的平台渠道与积分扣费体系，禁止通过自备密钥绕过平台积分。
+function resolveChannel(db: DatabaseSync, kind: Kind, key: string) {
   const channel = db
     .prepare(
       'SELECT ' +
         modelFields +
         ',p.name AS providerName,p.protocol,p.base_url AS baseUrl,p.api_key AS apiKey' +
         enabledChannels +
-        " AND m.kind=? AND (?='' OR m.request_model_key=? OR m.model_name=?) AND (p.protocol='comfyui' OR p.api_key<>'' OR ?<>'')" +
+        " AND m.kind=? AND (?='' OR m.request_model_key=? OR m.model_name=?) AND (p.protocol='comfyui' OR p.api_key<>'')" +
         ' ORDER BY m.request_model_key=? DESC,m.id LIMIT 1',
     )
-    .get(kind, key, key, key, personalKey, key) as Channel | undefined;
+    .get(kind, key, key, key, key) as Channel | undefined;
   if (!channel) throw missingProvider();
-  const usingPersonalKey = Boolean(personalKey);
-  return {
-    ...channel,
-    apiKey: usingPersonalKey ? personalKey : channel.apiKey,
-    // 用户使用自备密钥直连已配置渠道时不重复扣平台积分
-    creditCost: usingPersonalKey ? 0 : channel.creditCost,
-    usingPersonalKey,
-  };
+  return channel;
 }
 type ResolvedChannel = ReturnType<typeof resolveChannel>;
 
@@ -1797,8 +1787,7 @@ function createTasks(db: DatabaseSync, dir: string, upstreamFetch?: typeof fetch
     const category = taskKinds.get(kind);
     if (!category) throw new AppError(400, '不支持该生成任务类型');
     const key = string(extras.modelKey) || string(extras.modelAlias ?? request.modelAlias ?? request.modelKey ?? request.model);
-    const personalKey = string(req.headers['x-public-api-key']);
-    const channel = resolveChannel(db, category, key, personalKey);
+    const channel = resolveChannel(db, category, key);
     if (isProxy && (!Array.isArray(request.messages) || !request.messages.length)) {
       throw new AppError(400, '请提供对话消息');
     }

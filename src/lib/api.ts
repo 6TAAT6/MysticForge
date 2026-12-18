@@ -186,7 +186,38 @@ export const api = {
   },
 
   getAdminUsers(): Promise<{ users: AdminUserSummary[] }> {
-    return requestJson('/api/credits/admin-users', { method: 'GET' });
+    return requestJson('/api/admin/users', { method: 'GET' });
+  },
+
+  adminCreateUser(payload: {
+    phone: string;
+    password: string;
+    nickname?: string;
+    role?: 'admin' | 'member';
+    initialCredits?: number;
+  }): Promise<{ user: AdminUserSummary }> {
+    return requestJson('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminUpdateUser(
+    id: string,
+    payload: {
+      nickname?: string;
+      role?: 'admin' | 'member';
+      password?: string;
+    },
+  ): Promise<{ user: AdminUserSummary }> {
+    return requestJson(`/api/admin/users/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getAdminUserLedger(id: string): Promise<{ user: AdminUserSummary; ledger: CreditLedgerItem[] }> {
+    return requestJson(`/api/admin/users/${encodeURIComponent(id)}/ledger`, { method: 'GET' });
   },
 
   adminAdjustCredits(payload: {

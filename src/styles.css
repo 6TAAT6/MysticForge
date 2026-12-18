@@ -2590,7 +2590,226 @@ main { min-height: calc(100vh - 58px); }
   border-color: rgba(56, 189, 248, 0.56);
 }
 
+/* 顶部仅主管理员可见的「管理后台」入口胶囊 */
+.admin-console-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(56, 189, 248, 0.14);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.admin-console-pill:hover,
+.admin-console-pill.active {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(56, 189, 248, 0.68);
+  color: #ffffff;
+}
+
+.admin-console-modal {
+  width: min(980px, calc(100vw - 32px)) !important;
+  max-height: min(86vh, 820px);
+  overflow-y: auto;
+}
+
+.admin-members-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-kpi-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-kpi-card span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.admin-kpi-card strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-subtab-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.admin-subtab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.admin-subtab.active {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.admin-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.admin-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.admin-list-head h3 {
+  margin: 0;
+}
+
+.admin-search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--secondary);
+}
+
+.admin-search-box input {
+  width: 150px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.admin-role-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--secondary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-role-pill.is-admin {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+}
+
+.admin-inline-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.admin-inline-reset input {
+  flex: 1;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.admin-member-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.admin-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+}
+
+.admin-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.admin-ledger-row span {
+  display: block;
+  font-size: 12px;
+  color: #f1f5f9;
+}
+
+.admin-ledger-row small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.admin-ledger-row strong {
+  text-align: right;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-ledger-row strong.plus {
+  color: #34d399;
+}
+
+.admin-ledger-row strong.minus {
+  color: #f87171;
+}
+
+.admin-ledger-row strong small {
+  display: block;
+  font-weight: 400;
+}
+
 @media (max-width: 760px) {
+  .admin-kpi-row {
+    grid-template-columns: 1fr;
+  }
   .admin-model-grid {
     grid-template-columns: 1fr;
   }

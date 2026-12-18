@@ -17,7 +17,6 @@ import ProjectPanel from '../ui/ProjectPanel'
 import AssetManagerDrawer from '../ui/AssetManagerDrawer'
 import CanvasStyleLibraryPanel from '../ui/styleLibrary/CanvasStyleLibraryPanel'
 import CanvasCharacterLibraryPanel from '../ui/assets/CanvasCharacterLibraryPanel'
-import ModelPanel from '../ui/ModelPanel'
 import HistoryPanel from '../ui/HistoryPanel'
 import GenerationHistoryPanel from '../ui/GenerationHistoryPanel'
 import TaskInboxPanel from '../ui/TaskInboxPanel'
@@ -346,7 +345,6 @@ export default function ChapterCanvasFullPage({
         <CanvasCharacterLibraryPanel />
         <ProjectPanel />
         <AssetManagerDrawer />
-        <ModelPanel />
         <HistoryPanel
           onOpenLog={setExecutionLogId}
           onFocusNode={(nodeId) => {

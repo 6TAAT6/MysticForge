@@ -511,40 +511,36 @@ test('模型 URL 转视频时不转发令牌，参考图按用户读取，阻止
   assert.deepEqual(readdirSync(mediaDir), before);
 });
 
-test('自备密钥仅用于管理员已启用渠道且免扣积分，文本结果同步写入 raw.text，对话代理复用计费和超时退分', async t => {
+test('全员统一走主管理员平台渠道与积分账本，忽略用户自备密钥头防止绕过扣分，对话代理复用计费和超时退分', async t => {
   const calls: { url: string; init?: RequestInit }[] = [];
-  const { member, admin, db } = await fixture(t, async (url, init) => {
+  const { member, admin } = await fixture(t, async (url, init) => {
     calls.push({ url: String(url), init });
-    if (calls.length === 4) throw new DOMException('超时', 'TimeoutError');
+    if (calls.length === 3) throw new DOMException('超时', 'TimeoutError');
     return Response.json({ choices: [{ message: { content: '已生成' } }] });
   });
   const key = 'personal-test-token';
   const chat = { request: { kind: 'chat', prompt: '灵感', extras: { modelAlias: 'demo-text', baseUrl: 'http://127.0.0.1' } } };
-  // 未配置任何渠道时，即使用户提供自备密钥也绝不静默发往未配置的外部默认地址
+  // 管理员尚未配置带密钥的云端渠道时，即便员工在请求头携带自备密钥也绝不允许调用
   const rejected = await member.json('/public/tasks', 'POST', chat, 400, { 'x-public-api-key': key });
   assert.equal(rejected.code, 'model_provider_not_configured');
   assert.equal(calls.length, 0);
-  // 管理员配置可信渠道（即便不填平台密钥）后，用户可携自备密钥走该渠道且不重复扣积分
   const { id } = await admin.post('/admin/providers', { ...provider, baseUrl: 'https://example.test', apiKey: '' });
   await admin.post('/admin/models', { kind: 'text', providerId: id, modelName: 'demo-text', displayLabel: '文本', creditCost: 10 });
-  const personalResult = await member.json('/public/tasks', 'POST', chat, 200, { 'x-public-api-key': key });
-  assert.equal(personalResult.result.status, 'succeeded');
-  assert.equal(personalResult.result.raw.text, '已生成');
-  assert.equal(personalResult.creditsBalance, 100);
-  assert.equal(calls[0].url, 'https://example.test/v1/chat/completions');
-  assert.equal(new Headers(calls[0].init?.headers).get('authorization'), 'Bearer ' + key);
-  assert.ok(!JSON.stringify(db.prepare('SELECT * FROM canvas_tasks').all()).includes(key));
-  // 管理员补上平台密钥后，走平台通道按模型定价扣费
+  const stillRejected = await member.json('/public/tasks', 'POST', chat, 400, { 'x-public-api-key': key });
+  assert.equal(stillRejected.code, 'model_provider_not_configured');
+  assert.equal(calls.length, 0);
+  // 管理员补上平台密钥后，即便员工伪造 x-public-api-key 头，依然使用平台密钥并严格扣除平台积分
   await admin.post('/admin/providers', { id, ...provider, baseUrl: 'https://example.test' });
-  const text = await member.post('/public/tasks', chat);
+  const text = await member.json('/public/tasks', 'POST', chat, 200, { 'x-public-api-key': key });
   assert.equal(text.result.status, 'succeeded');
   assert.equal(text.result.raw.text, '已生成');
   assert.equal(text.creditsBalance, 90);
+  assert.equal(new Headers(calls[0].init?.headers).get('authorization'), 'Bearer ' + apiKey);
   const input = { model: 'demo-text', messages: [{ role: 'user', content: '测试对话' }], temperature: 0.1, max_tokens: 20 };
   const reply = await member.post('/agents/llm/v1/chat/completions', input);
   assert.equal(reply.choices[0].message.content, '已生成');
-  assert.equal(calls[2].url, 'https://example.test/v1/chat/completions');
-  assert.deepEqual(JSON.parse(String(calls[2].init?.body)).messages, input.messages);
+  assert.equal(calls[1].url, 'https://example.test/v1/chat/completions');
+  assert.deepEqual(JSON.parse(String(calls[1].init?.body)).messages, input.messages);
   assert.equal((await member.json('/teams/me')).team.credits, 80);
   const timedOut = await member.post('/public/tasks', chat, 502);
   assert.match(timedOut.error, /超时|未返回可用结果|稍后重试/);
@@ -923,7 +919,7 @@ test('任务幂等键防重扣、文本代理同步传 systemPrompt、输入前�
   assert.ok(!(await member.json('/materials/assets')).some((item: any) => item.id === mat.id));
 });
 
-test('第 2 轮复审回归：旧表升级幂等、流式对话前置拦截、自备密钥必填模型、绝对地址归属、参数/损坏媒体校验、原地素材更新与实时节点计数', async t => {
+test('第 2 轮复审回归：旧表升级幂等、流式对话前置拦截、防自备密钥绕过扣分、绝对地址归属、参数/损坏媒体校验、原地素材更新与实时节点计数', async t => {
   // 1. B09：无 client_task_key 列的旧版 canvas_tasks 表升级幂等且保留存量行
   const legacyDir = mkdtempSync(path.join(tmpdir(), 'mf-legacy-db-'));
   t.after(() => rmSync(legacyDir, { recursive: true, force: true }));
@@ -991,16 +987,15 @@ test('第 2 轮复审回归：旧表升级幂等、流式对话前置拦截、�
   assert.equal(chat2.result.id, chat1.result.id);
   assert.equal((await member.json('/teams/me')).team.credits, 95);
 
-  // B08：自备密钥必须显式指定模型；对话与代理带自备密钥均免扣积分，llm-proxy 返回 creditsBalance
-  await member.json('/public/tasks', 'POST', { request: { kind: 'prompt_refine', prompt: '未选模型' } }, 400, { 'x-public-api-key': 'user-key-1' });
-  const chatPersonal = await member.json('/public/agents/chat', 'POST', { prompt: '自备密钥对话', modelKey: 'txt-key' }, 200, { 'x-public-api-key': 'user-key-1' });
-  assert.equal(chatPersonal.creditsBalance, 95);
-  const llmPersonal = await member.json('/agents/llm/v1/chat/completions', 'POST', {
+  // B08：禁止员工通过自备密钥绕过平台扣费，对话与代理均走平台密钥扣分并返回最新 creditsBalance
+  const chatWithForgedKey = await member.json('/public/agents/chat', 'POST', { prompt: '尝试绕过扣分', modelKey: 'txt-key' }, 200, { 'x-public-api-key': 'user-key-1' });
+  assert.equal(chatWithForgedKey.creditsBalance, 90);
+  const llmWithForgedKey = await member.json('/agents/llm/v1/chat/completions', 'POST', {
     model: 'txt-key',
     messages: [{ role: 'user', content: 'hi' }],
   }, 200, { 'x-public-api-key': 'user-key-1' });
-  assert.equal(llmPersonal.creditsBalance, 95);
-  assert.equal(upstreamCalls[upstreamCalls.length - 1].auth, 'Bearer user-key-1');
+  assert.equal(llmWithForgedKey.creditsBalance, 85);
+  assert.equal(upstreamCalls[upstreamCalls.length - 1].auth, 'Bearer ' + apiKey);
 
   // B11：完整绝对地址指向他人私有媒体必须 404 拦在扣费前；非法视频时长/画幅/分辨率 400；图片 imageSize/imageResolution 与视频 size+resolution 透传
   const adminUpload = await admin.send('/assets/upload', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: png });
@@ -1018,7 +1013,7 @@ test('第 2 轮复审回归：旧表升级幂等、流式对话前置拦截、�
   await member.post('/public/tasks', {
     request: { kind: 'text_to_video', prompt: '坏分辨率', extras: { modelKey: 'vid-key', resolution: '9999z' } },
   }, 400);
-  assert.equal((await member.json('/teams/me')).team.credits, 95);
+  assert.equal((await member.json('/teams/me')).team.credits, 85);
 
   const imgSpecTask = await member.post('/public/tasks', {
     request: { kind: 'text_to_image', prompt: '规格图', extras: { modelKey: model.requestModelKey, imageSize: '2K', imageResolution: '1080p', aspectRatio: '16:9' } },
