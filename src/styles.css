@@ -1977,18 +1977,30 @@ main { min-height: calc(100vh - 58px); }
 .node-body-input:focus { box-shadow: none; background: transparent; }
 
 /* =====================================================================
-   热更新轻提示条（用户自主选择更新，暗玻璃冰青质感）
+   热更新轻提示条（统一左下角静默浮出，不遮挡顶栏与主画面）
    ===================================================================== */
 .update-float {
   position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 18px;
+  bottom: 18px;
   z-index: 90;
-  width: min(468px, calc(100% - 24px));
+  width: min(392px, calc(100vw - 36px));
   animation: modalPopIn 220ms var(--ease-snap) both;
 }
-.update-float.workspace-offset { top: 66px; }
+.update-float.workspace-offset {
+  bottom: 64px;
+}
+@media (max-width: 640px) {
+  .update-float {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    width: auto;
+  }
+  .update-float.workspace-offset {
+    bottom: 62px;
+  }
+}
 .update-must-bar {
   position: sticky;
   top: 0;
