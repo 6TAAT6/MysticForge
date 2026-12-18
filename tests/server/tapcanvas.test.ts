@@ -806,8 +806,8 @@ test('任务幂等键防重扣、文本代理同步传 systemPrompt、输入前�
     throw new Error('意外上游地址: ' + url);
   });
 
-  // 1. 协议与模型类型严格限制：拒绝未实现的 anthropic 协议与 audio 模型类型
-  await admin.post('/admin/providers', { ...provider, protocol: 'anthropic' }, 400);
+  // 1. 协议与模型类型严格限制：拒绝未知协议与 audio 模型类型
+  await admin.post('/admin/providers', { ...provider, protocol: 'unsupported_proto' }, 400);
   const { channel } = await (async () => {
     const c = await admin.post('/admin/providers', provider);
     await admin.post('/admin/models', { kind: 'audio', providerId: c.id, modelName: 'tts-1', displayLabel: '音频' }, 400);

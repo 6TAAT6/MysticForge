@@ -2462,8 +2462,128 @@ main { min-height: calc(100vh - 58px); }
   flex-shrink: 0;
 }
 
+.admin-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.admin-preset-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.admin-preset-chip:hover {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #e2e8f0;
+}
+
+.admin-preset-chip.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+
+.admin-model-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.admin-model-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-test-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.admin-probe-result {
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-probe-result.ok {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(52, 211, 153, 0.26);
+  color: #6ee7b7;
+}
+
+.admin-probe-result.fail {
+  background: rgba(239, 68, 68, 0.09);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  color: #fca5a5;
+}
+
+.admin-probe-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.admin-probe-meta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.admin-probe-models {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-probe-models-label {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.admin-probe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.admin-probe-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.admin-probe-chip:hover {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(56, 189, 248, 0.56);
+}
+
 @media (max-width: 760px) {
   .admin-model-grid {
     grid-template-columns: 1fr;
+  }
+  .admin-model-row-main {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

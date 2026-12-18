@@ -317,7 +317,7 @@ export const api = {
     providers: Array<{
       id: string;
       name: string;
-      protocol: 'openai';
+      protocol: 'openai' | 'comfyui' | 'volcengine' | 'gemini' | 'anthropic' | 'modelscope' | 'runninghub';
       baseUrl: string;
       hasApiKey: boolean;
       maskedApiKey: string;
@@ -342,14 +342,14 @@ export const api = {
   upsertAdminAiProvider(payload: {
     id?: string;
     name: string;
-    protocol: 'openai';
+    protocol: 'openai' | 'comfyui' | 'volcengine' | 'gemini' | 'anthropic' | 'modelscope' | 'runninghub';
     baseUrl: string;
     apiKey?: string;
     enabled?: boolean;
   }): Promise<{
     id: string;
     name: string;
-    protocol: 'openai';
+    protocol: 'openai' | 'comfyui' | 'volcengine' | 'gemini' | 'anthropic' | 'modelscope' | 'runninghub';
     baseUrl: string;
     hasApiKey: boolean;
     maskedApiKey: string;
@@ -359,6 +359,19 @@ export const api = {
     return requestJson('/api/tapcanvas/admin/providers', {
       method: 'POST',
       body: JSON.stringify(payload),
+    });
+  },
+
+  testAdminAiProvider(id: string): Promise<{
+    ok: boolean;
+    latencyMs: number;
+    message: string;
+    models?: string[];
+    systemInfo?: string;
+  }> {
+    return requestJson(`/api/tapcanvas/admin/providers/${encodeURIComponent(id)}/test`, {
+      method: 'POST',
+      body: JSON.stringify({}),
     });
   },
 

@@ -90,7 +90,7 @@ export function openDatabase({
       CREATE INDEX IF NOT EXISTS canvas_media_user ON canvas_media(user_id, updated_at DESC);
       CREATE TABLE IF NOT EXISTS ai_providers (
         id TEXT PRIMARY KEY, name TEXT NOT NULL,
-        protocol TEXT NOT NULL CHECK(protocol IN ('openai')),
+        protocol TEXT NOT NULL CHECK(protocol IN ('openai','comfyui','volcengine','gemini','anthropic','modelscope','runninghub')),
         base_url TEXT NOT NULL, api_key TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1,
         updated_at TEXT NOT NULL
       );
@@ -119,6 +119,35 @@ export function openDatabase({
       }
       db.exec('CREATE UNIQUE INDEX IF NOT EXISTS canvas_tasks_user_client_key ON canvas_tasks(user_id, client_task_key) WHERE client_task_key IS NOT NULL');
     });
+    // 兼容已存在旧版 ai_providers 仅允许 openai 的 CHECK 约束：无损重建表扩展多渠道协议，重复启动幂等
+    const providerTableDef = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='ai_providers'")
+      .get() as { sql?: string } | undefined;
+    if (providerTableDef?.sql && !providerTableDef.sql.includes("'comfyui'")) {
+      db.exec('PRAGMA foreign_keys = OFF');
+      try {
+        runInTransaction(db, () => {
+          db.exec(`
+            CREATE TABLE ai_providers_migrated (
+              id TEXT PRIMARY KEY, name TEXT NOT NULL,
+              protocol TEXT NOT NULL CHECK(protocol IN ('openai','comfyui','volcengine','gemini','anthropic','modelscope','runninghub')),
+              base_url TEXT NOT NULL, api_key TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1,
+              updated_at TEXT NOT NULL
+            );
+            INSERT INTO ai_providers_migrated(id, name, protocol, base_url, api_key, enabled, updated_at)
+            SELECT id, name, protocol, base_url, api_key, enabled, updated_at FROM ai_providers;
+            DROP TABLE ai_providers;
+            ALTER TABLE ai_providers_migrated RENAME TO ai_providers;
+          `);
+        });
+      } finally {
+        db.exec('PRAGMA foreign_keys = ON');
+      }
+      const fkViolations = db.prepare('PRAGMA foreign_key_check').all();
+      if (fkViolations.length > 0) {
+        throw new Error('数据库 ai_providers 迁移后存在外键完整性异常');
+      }
+    }
     return db;
   } catch (error) {
     db.close();

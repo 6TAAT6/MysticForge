@@ -87,13 +87,33 @@ const TypedEdge = React.memo(function TypedEdge(props: EdgeProps<TypedCanvasEdge
         curvature: 0.4,
       })
 
+  const [hovered, setHovered] = React.useState(false)
+  const leaveTimerRef = React.useRef<number | null>(null)
+  const enterEdge = React.useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+    setHovered(true)
+  }, [])
+  const leaveEdge = React.useCallback(() => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current)
+    leaveTimerRef.current = window.setTimeout(() => {
+      setHovered(false)
+      leaveTimerRef.current = null
+    }, 140)
+  }, [])
+  React.useEffect(() => () => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current)
+  }, [])
+
   const hasActiveStroke = typeof props.style?.stroke === 'string' && props.style.stroke.length > 0
   const strokeWidth = isWorkflowEdge
     ? renderedEdgeStyle.strokeWidth
-    : (props.selected || hasActiveStroke ? 2 : renderedEdgeStyle.strokeWidth)
+    : (props.selected || hovered || hasActiveStroke ? 2.1 : renderedEdgeStyle.strokeWidth)
 
   return (
-    <>
+    <g className={`mc-edge-group${hovered ? ' mc-edge-group--hovered' : ''}`} onMouseEnter={enterEdge} onMouseLeave={leaveEdge}>
       {workflowMarkerId ? (
         <WorkflowEdgeDirectionMarker markerId={workflowMarkerId} color={markerColor} />
       ) : null}
@@ -104,9 +124,17 @@ const TypedEdge = React.memo(function TypedEdge(props: EdgeProps<TypedCanvasEdge
         style={{ ...renderedEdgeStyle, ...(props.style || {}), strokeWidth }}
         markerEnd={props.markerEnd ?? (workflowMarkerId ? `url(#${workflowMarkerId})` : undefined)}
         markerStart={props.markerStart}
-        interactionWidth={props.interactionWidth}
+        interactionWidth={Math.max(18, props.interactionWidth ?? 18)}
       />
-      {Boolean(props.selected) && !degraded ? (
+      {!degraded ? (
+        <path
+          d={edgePath}
+          fill="none"
+          className={`mc-edge-pulse${props.selected || hovered ? ' mc-edge-pulse--active' : ''}`}
+          pointerEvents="none"
+        />
+      ) : null}
+      {(Boolean(props.selected) || hovered) && !degraded ? (
         <SelectedEdgeDeleteAction
           edgeId={props.id}
           labelX={labelX}
@@ -114,9 +142,12 @@ const TypedEdge = React.memo(function TypedEdge(props: EdgeProps<TypedCanvasEdge
           labelClassName="typed-edge-label"
           buttonClassName="typed-edge-delete"
           iconClassName="typed-edge-delete-icon"
+          forceVisible={hovered}
+          onMouseEnter={enterEdge}
+          onMouseLeave={leaveEdge}
         />
       ) : null}
-    </>
+    </g>
   )
 })
 

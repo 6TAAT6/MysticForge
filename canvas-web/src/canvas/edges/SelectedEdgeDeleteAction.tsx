@@ -1,6 +1,5 @@
 import React from 'react'
-import { ActionIcon } from '@mantine/core'
-import { IconTrash } from '@tabler/icons-react'
+import { IconScissors } from '@tabler/icons-react'
 import { EdgeLabelRenderer } from '@xyflow/react'
 import { useRFStore } from '../store'
 import { useUIStore } from '../../ui/uiStore'
@@ -14,6 +13,9 @@ type SelectedEdgeDeleteActionProps = Readonly<{
   labelClassName: string
   buttonClassName: string
   iconClassName: string
+  forceVisible?: boolean
+  onMouseEnter?: () => void
+  onMouseLeave?: () => void
 }>
 
 export const SelectedEdgeDeleteAction = React.memo(function SelectedEdgeDeleteAction(
@@ -22,32 +24,34 @@ export const SelectedEdgeDeleteAction = React.memo(function SelectedEdgeDeleteAc
   const deleteEdge = useRFStore((s) => s.deleteEdge)
   const viewOnly = useUIStore((s) => s.viewOnly)
   const { isBoxSelecting, selectedEdgeCount, selectedNodeCount } = useEdgeInteractionContext()
-  const showDelete = shouldShowEdgeDeleteAction({
-    edgeSelected: true,
-    selectedNodeCount,
-    selectedEdgeCount,
-    isBoxSelecting,
-  })
+  const showDelete =
+    Boolean(props.forceVisible) ||
+    shouldShowEdgeDeleteAction({
+      edgeSelected: true,
+      selectedNodeCount,
+      selectedEdgeCount,
+      isBoxSelecting,
+    })
 
   if (viewOnly || !showDelete) return null
 
   return (
     <EdgeLabelRenderer>
       <div
-        className={props.labelClassName}
+        className={`${props.labelClassName} mc-edge-scissor-wrap`}
         style={{
           position: 'absolute',
           transform: `translate(-50%, -50%) translate(${props.labelX}px, ${props.labelY}px)`,
           pointerEvents: 'auto',
         }}
+        onMouseEnter={props.onMouseEnter}
+        onMouseLeave={props.onMouseLeave}
       >
-        <ActionIcon
-          className={props.buttonClassName}
-          size="sm"
-          radius="md"
-          variant="light"
-          color="red"
-          aria-label="删除连线"
+        <button
+          type="button"
+          className={`${props.buttonClassName} mc-edge-scissor-btn`}
+          aria-label="剪断连线"
+          title="剪断连线"
           onPointerDown={(e) => {
             e.preventDefault()
             e.stopPropagation()
@@ -58,8 +62,8 @@ export const SelectedEdgeDeleteAction = React.memo(function SelectedEdgeDeleteAc
             deleteEdge(props.edgeId)
           }}
         >
-          <IconTrash className={props.iconClassName} size={14} />
-        </ActionIcon>
+          <IconScissors className={props.iconClassName} size={14} stroke={1.8} />
+        </button>
       </div>
     </EdgeLabelRenderer>
   )

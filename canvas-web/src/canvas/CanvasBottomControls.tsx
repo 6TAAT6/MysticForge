@@ -1,19 +1,19 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Panel, MiniMap, useReactFlow, useStore } from '@xyflow/react'
 import {
-  IconMap,
+  IconCheck,
+  IconChevronDown,
+  IconChevronUp,
+  IconHandStop,
   IconLayoutGrid,
-  IconScan,
-  IconLayoutSidebarLeftExpand,
-  IconMinus,
-  IconPlus,
+  IconPointer,
+  IconRoute,
+  IconShare,
 } from '@tabler/icons-react'
-import { Popover, Slider, Tooltip } from '@mantine/core'
+import { Popover, Tooltip } from '@mantine/core'
 import { useUIStore } from '../ui/uiStore'
+import { useRFStore } from './store'
 import { CanvasGraphStats } from './CanvasGraphStats'
-
-
-
 
 type MiniMapClick = NonNullable<React.ComponentProps<typeof MiniMap>['onClick']>
 type MiniMapNodeClick = NonNullable<React.ComponentProps<typeof MiniMap>['onNodeClick']>
@@ -21,77 +21,27 @@ type MiniMapNodeClick = NonNullable<React.ComponentProps<typeof MiniMap>['onNode
 interface CanvasBottomControlsProps {
   showMinimap: boolean
   showGrid: boolean
+  snapToGrid: boolean
+  toolMode: 'select' | 'hand'
   onToggleMinimap: () => void
   onToggleGrid: () => void
+  onToggleSnapToGrid: () => void
+  onToggleToolMode: () => void
   onMiniMapClick: MiniMapClick
   onMiniMapNodeClick: MiniMapNodeClick
   isDarkCanvas: boolean
 }
 
-const ICON_BTN_BASE: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 36,
-  height: 36,
-  border: 'none',
-  background: 'transparent',
-  borderRadius: 6,
-  cursor: 'pointer',
-  padding: 0,
-  flexShrink: 0,
-  transition: 'background 0.12s, color 0.12s',
-}
-
-function PillIconBtn({
-  active,
-  label,
-  onClick,
-  children,
-  iconColor,
-  iconActiveColor,
-  isDarkCanvas,
-}: {
-  active?: boolean
-  label: string
-  onClick: () => void
-  children: React.ReactNode
-  iconColor: string
-  iconActiveColor: string
-  isDarkCanvas: boolean
-}) {
-  const activeBg = isDarkCanvas ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)'
-  const hoverBg = isDarkCanvas ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.06)'
-
-  return (
-    <Tooltip label={label} withArrow position="top" openDelay={400}>
-      <button
-        onClick={onClick}
-        style={{
-          ...ICON_BTN_BASE,
-          color: active ? iconActiveColor : iconColor,
-          background: active ? activeBg : 'transparent',
-        }}
-        onMouseEnter={(e) => {
-          if (!active) {
-            ;(e.currentTarget as HTMLButtonElement).style.background = hoverBg
-          }
-        }}
-        onMouseLeave={(e) => {
-          ;(e.currentTarget as HTMLButtonElement).style.background = active ? activeBg : 'transparent'
-        }}
-      >
-        {children}
-      </button>
-    </Tooltip>
-  )
-}
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform)
+const MOD_SYMBOL = IS_MAC ? '⌘' : 'Ctrl'
 
 export function CanvasBottomControls({
   showMinimap,
-  showGrid,
+  snapToGrid,
+  toolMode,
   onToggleMinimap,
-  onToggleGrid,
+  onToggleSnapToGrid,
+  onToggleToolMode,
   onMiniMapClick,
   onMiniMapNodeClick,
   isDarkCanvas,
@@ -99,45 +49,47 @@ export function CanvasBottomControls({
   const rf = useReactFlow()
   const zoom = useStore((s) => s.transform[2])
   const [zoomOpen, setZoomOpen] = useState(false)
+  const zoomPercent = Math.round(zoom * 100)
+  const [zoomInput, setZoomInput] = useState(String(zoomPercent))
   const assetManagerOpen = useUIStore((s) => s.assetManagerOpen)
   const toggleAssetManager = useUIStore((s) => s.toggleAssetManager)
+  const edgeRoute = useUIStore((s) => s.edgeRoute)
+  const toggleEdgeRoute = useUIStore((s) => s.toggleEdgeRoute)
   const viewOnly = useUIStore((s) => s.viewOnly)
 
+  useEffect(() => {
+    setZoomInput(String(zoomPercent))
+  }, [zoomPercent])
+
   const handleFitView = useCallback(() => {
-    // 对标 Figma：有选中 fit 选中，无选中 fit 全部内容。
-    // minZoom 必须下放（实例 minZoom=0.3 会钳制 fitView——内容铺得开时缩不下去，
-    // 视图停在包围盒中心的空白地带，看起来像"没聚焦到内容区"）。
     const selected = rf.getNodes().filter((n) => n.selected)
     rf.fitView({
-      padding: 0.15,
-      duration: 300,
-      minZoom: 0.05,
-      maxZoom: 1,
+      padding: 0.16,
+      duration: 280,
+      minZoom: 0.08,
+      maxZoom: 0.92,
       ...(selected.length > 0 ? { nodes: selected } : {}),
     })
   }, [rf])
 
-  const handleZoom = useCallback(
-    (value: number) => {
-      rf.zoomTo(value, { duration: 0 })
+  const handleZoomTo = useCallback(
+    (target: number) => {
+      const clamped = Math.max(0.1, Math.min(2, target))
+      rf.zoomTo(clamped, { duration: 180 })
     },
     [rf],
   )
 
-  const pillBg = isDarkCanvas
-    ? 'rgba(22,22,26,0.95)'
-    : 'rgba(255,255,255,0.92)'
-  const pillBorder = isDarkCanvas
-    ? '1px solid rgba(255,255,255,0.06)'
-    : '1px solid rgba(0,0,0,0.08)'
-  const pillShadow = '0 4px 20px rgba(0,0,0,0.40)'
-  const iconColor = isDarkCanvas ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.48)'
-  const iconActiveColor = isDarkCanvas
-    ? 'rgba(255,255,255,1)'
-    : 'rgba(0,0,0,0.88)'
+  const commitZoomInput = useCallback(() => {
+    const num = Number(zoomInput.replace(/[^\d.]/g, ''))
+    if (Number.isFinite(num) && num >= 10 && num <= 200) {
+      handleZoomTo(num / 100)
+    } else {
+      setZoomInput(String(zoomPercent))
+    }
+  }, [handleZoomTo, zoomInput, zoomPercent])
 
-  // minimap 宽度（缩小为原 300 的 1/2）
-  const CONTROLS_WIDTH = 150
+  const CONTROLS_WIDTH = 160
 
   return (
     <>
@@ -147,14 +99,17 @@ export function CanvasBottomControls({
           position="bottom-left"
           style={{
             width: CONTROLS_WIDTH,
-            height: Math.round(CONTROLS_WIDTH * 0.55),
-            border: isDarkCanvas ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(0,0,0,0.08)',
+            height: Math.round(CONTROLS_WIDTH * 0.56),
+            bottom: 58,
+            left: 14,
+            borderRadius: 12,
+            border: isDarkCanvas ? '1px solid rgba(255,255,255,0.09)' : '1px solid rgba(15,23,42,0.1)',
           }}
-          bgColor={isDarkCanvas ? '#222327' : '#f1f2f4'}
-          maskColor={isDarkCanvas ? 'rgba(13, 13, 15, 0.78)' : 'rgba(15, 17, 20, 0.08)'}
-          nodeColor={isDarkCanvas ? 'rgba(255, 255, 255, 0.3)' : 'rgba(15, 17, 20, 0.18)'}
+          bgColor={isDarkCanvas ? 'rgba(15, 18, 26, 0.92)' : '#f4f6fa'}
+          maskColor={isDarkCanvas ? 'rgba(9, 11, 16, 0.72)' : 'rgba(15, 23, 42, 0.08)'}
+          nodeColor={isDarkCanvas ? 'rgba(148, 163, 184, 0.36)' : 'rgba(15, 23, 42, 0.2)'}
           nodeStrokeColor="transparent"
-          maskStrokeColor={isDarkCanvas ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 17, 20, 0.2)'}
+          maskStrokeColor={isDarkCanvas ? 'rgba(56, 189, 248, 0.42)' : 'rgba(14, 165, 233, 0.4)'}
           maskStrokeWidth={1}
           nodeBorderRadius={4}
           pannable
@@ -164,42 +119,62 @@ export function CanvasBottomControls({
         />
       )}
 
-      {/* Bottom-left: 资产管理入口 + 缩放%（小地图/网格/适应折进缩放菜单） */}
-      <Panel
-        position="bottom-left"
-        style={{ margin: 0, bottom: 12, left: 12 }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* 资产管理 */}
-          {!viewOnly ? (
+      {/* 左下角：LibTV 同款极简磨砂药丸控制条 + 精致缩放菜单 */}
+      <Panel position="bottom-left" style={{ margin: 0, bottom: 14, left: 14 }}>
+        <div className="mc-bottom-pill tc-canvas-bottom-controls" data-ux-floating>
+          <Tooltip label={toolMode === 'select' ? '当前：框选指针（点击切换抓手拖动画布）' : '当前：抓手拖动（点击切回框选指针）'} withArrow position="top">
             <button
-              onClick={toggleAssetManager}
-              aria-label="资产管理"
-              aria-pressed={assetManagerOpen}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 7,
-                height: 36,
-                padding: '0 12px',
-                background: assetManagerOpen
-                  ? (isDarkCanvas ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)')
-                  : pillBg,
-                border: pillBorder,
-                borderRadius: 8,
-                boxShadow: pillShadow,
-                color: assetManagerOpen ? iconActiveColor : (isDarkCanvas ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.7)'),
-                cursor: 'pointer',
-                fontSize: 13,
-                fontWeight: 500,
-              }}
+              type="button"
+              className={`mc-bottom-pill__btn${toolMode === 'hand' ? ' is-active' : ''}`}
+              aria-label={toolMode === 'select' ? '选择模式' : '抓手模式'}
+              onClick={onToggleToolMode}
             >
-              <IconLayoutSidebarLeftExpand size={18} stroke={1.8} />
-              资产管理
+              {toolMode === 'hand' ? <IconHandStop size={16} stroke={1.7} /> : <IconPointer size={16} stroke={1.7} />}
             </button>
-          ) : null}
+          </Tooltip>
 
-          {/* 缩放% + 菜单 */}
+          <span className="mc-bottom-pill__sep" />
+
+          {!viewOnly && (
+            <>
+              <Tooltip label="一键整理节点连线排版" withArrow position="top">
+                <button
+                  type="button"
+                  className="mc-bottom-pill__btn"
+                  aria-label="整理画布排版"
+                  onClick={() => useRFStore.getState().tidyByCategory({ arrangeWorkflowGroups: true })}
+                >
+                  <IconShare size={16} stroke={1.65} />
+                </button>
+              </Tooltip>
+
+              <Tooltip label="展开 / 收起资产管理抽屉" withArrow position="top">
+                <button
+                  type="button"
+                  className={`mc-bottom-pill__btn${assetManagerOpen ? ' is-active' : ''}`}
+                  aria-label="资产管理"
+                  aria-pressed={assetManagerOpen}
+                  onClick={toggleAssetManager}
+                >
+                  <IconLayoutGrid size={16} stroke={1.65} />
+                </button>
+              </Tooltip>
+            </>
+          )}
+
+          <Tooltip label={edgeRoute === 'orth' ? '当前：正交折线（点击切换流畅曲线）' : '当前：流畅贝塞尔曲线（点击切换正交折线）'} withArrow position="top">
+            <button
+              type="button"
+              className={`mc-bottom-pill__btn${edgeRoute === 'orth' ? ' is-active' : ''}`}
+              aria-label="切换连线风格"
+              onClick={toggleEdgeRoute}
+            >
+              <IconRoute size={16} stroke={1.65} />
+            </button>
+          </Tooltip>
+
+          <span className="mc-bottom-pill__sep" />
+
           <Popover
             opened={zoomOpen}
             onChange={setZoomOpen}
@@ -207,90 +182,104 @@ export function CanvasBottomControls({
             offset={10}
             withinPortal
             shadow="md"
-            radius={12}
+            radius={14}
           >
             <Popover.Target>
               <button
-                onClick={() => setZoomOpen((p) => !p)}
-                aria-label="缩放与视图"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minWidth: 56,
-                  height: 36,
-                  padding: '0 10px',
-                  background: pillBg,
-                  border: pillBorder,
-                  borderRadius: 8,
-                  boxShadow: pillShadow,
-                  color: isDarkCanvas ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.7)',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
+                type="button"
+                className={`mc-bottom-pill__zoom${zoomOpen ? ' is-open' : ''}`}
+                aria-label="缩放与视图选项"
+                onClick={() => setZoomOpen((prev) => !prev)}
               >
-                {Math.round(zoom * 100)}%
+                <span>{zoomPercent}%</span>
+                {zoomOpen ? <IconChevronUp size={13} stroke={1.8} /> : <IconChevronDown size={13} stroke={1.8} />}
               </button>
             </Popover.Target>
-            <Popover.Dropdown
-              style={{
-                width: 220,
-                padding: 10,
-                background: isDarkCanvas ? '#141519' : 'rgba(255,255,255,0.98)',
-                border: isDarkCanvas ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.1)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <PillIconBtn label="缩小" onClick={() => handleZoom(Math.max(0.1, zoom - 0.1))} iconColor={iconColor} iconActiveColor={iconActiveColor} isDarkCanvas={isDarkCanvas}>
-                  <IconMinus size={16} stroke={2} />
-                </PillIconBtn>
-                <div style={{ flex: 1 }}>
-                  <Slider
-                    value={zoom}
-                    min={0.1}
-                    max={2}
-                    step={0.01}
-                    onChange={handleZoom}
-                    size="xs"
-                    styles={{
-                      root: { padding: 0 },
-                      track: { background: isDarkCanvas ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)', height: 3 },
-                      bar: { background: 'transparent' },
-                      thumb: { background: isDarkCanvas ? '#ffffff' : '#1a1a1f', border: 'none', width: 16, height: 16, boxShadow: '0 1px 6px rgba(0,0,0,0.45)' },
-                    }}
-                  />
-                </div>
-                <PillIconBtn label="放大" onClick={() => handleZoom(Math.min(2, zoom + 0.1))} iconColor={iconColor} iconActiveColor={iconActiveColor} isDarkCanvas={isDarkCanvas}>
-                  <IconPlus size={16} stroke={2} />
-                </PillIconBtn>
+            <Popover.Dropdown className="mc-zoom-menu" p={0}>
+              <div className="mc-zoom-menu__input-wrap">
+                <input
+                  className="mc-zoom-menu__input"
+                  value={zoomInput}
+                  aria-label="输入缩放百分比"
+                  onChange={(e) => setZoomInput(e.target.value)}
+                  onBlur={commitZoomInput}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      commitZoomInput()
+                      setZoomOpen(false)
+                    }
+                  }}
+                />
+                <span className="mc-zoom-menu__pct">%</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <PillIconBtn label="适应画布" onClick={() => { handleFitView(); setZoomOpen(false) }} iconColor={iconColor} iconActiveColor={iconActiveColor} isDarkCanvas={isDarkCanvas}>
-                  <IconScan size={18} stroke={1.8} />
-                </PillIconBtn>
-                <PillIconBtn label="小地图" active={showMinimap} onClick={onToggleMinimap} iconColor={iconColor} iconActiveColor={iconActiveColor} isDarkCanvas={isDarkCanvas}>
-                  <IconMap size={18} stroke={1.8} />
-                </PillIconBtn>
-                <PillIconBtn label="网格" active={showGrid} onClick={onToggleGrid} iconColor={iconColor} iconActiveColor={iconActiveColor} isDarkCanvas={isDarkCanvas}>
-                  <IconLayoutGrid size={18} stroke={1.8} />
-                </PillIconBtn>
+
+              <div className="mc-zoom-menu__group">
                 <button
-                  onClick={() => { rf.zoomTo(1, { duration: 200 }); setZoomOpen(false) }}
-                  style={{
-                    marginLeft: 'auto',
-                    height: 30,
-                    padding: '0 10px',
-                    borderRadius: 8,
-                    border: 'none',
-                    background: 'transparent',
-                    color: iconColor,
-                    cursor: 'pointer',
-                    fontSize: 12,
+                  type="button"
+                  className="mc-zoom-menu__item"
+                  onClick={() => handleZoomTo(zoom + 0.15)}
+                >
+                  <span>放大</span>
+                  <span className="mc-zoom-menu__kbd">{MOD_SYMBOL} +</span>
+                </button>
+                <button
+                  type="button"
+                  className="mc-zoom-menu__item"
+                  onClick={() => handleZoomTo(zoom - 0.15)}
+                >
+                  <span>缩小</span>
+                  <span className="mc-zoom-menu__kbd">{MOD_SYMBOL} -</span>
+                </button>
+                <button
+                  type="button"
+                  className="mc-zoom-menu__item"
+                  onClick={() => {
+                    handleFitView()
+                    setZoomOpen(false)
                   }}
                 >
-                  100%
+                  <span>适合屏幕</span>
+                  <span className="mc-zoom-menu__kbd">{MOD_SYMBOL} 0</span>
+                </button>
+              </div>
+
+              <div className="mc-zoom-menu__divider" />
+
+              <div className="mc-zoom-menu__group">
+                {[0.5, 1, 2].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className="mc-zoom-menu__item"
+                    onClick={() => {
+                      handleZoomTo(preset)
+                      setZoomOpen(false)
+                    }}
+                  >
+                    <span>缩放至{Math.round(preset * 100)}%</span>
+                    {Math.abs(zoom - preset) < 0.03 ? <IconCheck size={14} stroke={2} /> : null}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mc-zoom-menu__divider" />
+
+              <div className="mc-zoom-menu__group">
+                <button
+                  type="button"
+                  className="mc-zoom-menu__item"
+                  onClick={onToggleMinimap}
+                >
+                  <span>显示小地图</span>
+                  {showMinimap ? <IconCheck size={14} stroke={2} /> : null}
+                </button>
+                <button
+                  type="button"
+                  className="mc-zoom-menu__item"
+                  onClick={onToggleSnapToGrid}
+                >
+                  <span>网格吸附</span>
+                  {snapToGrid ? <IconCheck size={14} stroke={2} /> : null}
                 </button>
               </div>
             </Popover.Dropdown>
@@ -299,7 +288,6 @@ export function CanvasBottomControls({
       </Panel>
 
       <CanvasGraphStats />
-
     </>
   )
 }

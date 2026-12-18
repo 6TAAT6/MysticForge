@@ -187,8 +187,28 @@ const OrthTypedEdge = React.memo(function OrthTypedEdge(props: EdgeProps<OrthTyp
     ;[edgePath, labelX, labelY] = orthAvoidResult
   }
 
+  const [hovered, setHovered] = React.useState(false)
+  const leaveTimerRef = React.useRef<number | null>(null)
+  const enterEdge = React.useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+    setHovered(true)
+  }, [])
+  const leaveEdge = React.useCallback(() => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current)
+    leaveTimerRef.current = window.setTimeout(() => {
+      setHovered(false)
+      leaveTimerRef.current = null
+    }, 140)
+  }, [])
+  React.useEffect(() => () => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current)
+  }, [])
+
   return (
-    <>
+    <g className={`mc-edge-group${hovered ? ' mc-edge-group--hovered' : ''}`} onMouseEnter={enterEdge} onMouseLeave={leaveEdge}>
       {workflowMarkerId ? (
         <WorkflowEdgeDirectionMarker markerId={workflowMarkerId} color={markerColor} />
       ) : null}
@@ -201,9 +221,17 @@ const OrthTypedEdge = React.memo(function OrthTypedEdge(props: EdgeProps<OrthTyp
           : { ...renderedEdgeStyle, ...(props.style || {}) }}
         markerEnd={isReferenceEdge ? undefined : props.markerEnd ?? (workflowMarkerId ? `url(#${workflowMarkerId})` : undefined)}
         markerStart={isReferenceEdge ? undefined : props.markerStart}
-        interactionWidth={props.interactionWidth}
+        interactionWidth={Math.max(18, props.interactionWidth ?? 18)}
       />
-      {Boolean(props.selected) && !degraded && !isReferenceEdge ? (
+      {!degraded && !isReferenceEdge ? (
+        <path
+          d={edgePath}
+          fill="none"
+          className={`mc-edge-pulse${props.selected || hovered ? ' mc-edge-pulse--active' : ''}`}
+          pointerEvents="none"
+        />
+      ) : null}
+      {(Boolean(props.selected) || hovered) && !degraded && !isReferenceEdge ? (
         <SelectedEdgeDeleteAction
           edgeId={props.id}
           labelX={labelX}
@@ -211,9 +239,12 @@ const OrthTypedEdge = React.memo(function OrthTypedEdge(props: EdgeProps<OrthTyp
           labelClassName="orth-typed-edge-label"
           buttonClassName="orth-typed-edge-delete"
           iconClassName="orth-typed-edge-delete-icon"
+          forceVisible={hovered}
+          onMouseEnter={enterEdge}
+          onMouseLeave={leaveEdge}
         />
       ) : null}
-    </>
+    </g>
   )
 })
 

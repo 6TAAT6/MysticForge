@@ -76,7 +76,7 @@ import TapshowAuthorPage from './ui/TapshowAuthorPage'
 import ShareFullPage from './ui/ShareFullPage'
 import StatsFullPage from './ui/stats/StatsFullPage'
 import McpDocPage from './ui/docs/McpDocPage'
-import AiChatDialog from './ui/chat/AiChatDialog'
+import CanvasAgentSidebar from './ui/CanvasAgentSidebar'
 import { PendingSkillLaunchConsumer } from './ui/chat/PendingSkillLaunchConsumer'
 import { runNodeRemote } from './runner/remoteRunner'
 import { Background } from '@xyflow/react'
@@ -2137,14 +2137,15 @@ function CanvasApp({
       />
       <BodyPortal>
         <div className="mc-topbar-overlay" style={{ visibility: annotationModeActive ? 'hidden' : undefined }}>
-          <div className="mc-topbar-pill" data-ux-floating>
+          <div className="mc-topbar-ghost" data-ux-floating>
             <Menu position="bottom-start" shadow="md" width={240} zIndex={420}>
               <Menu.Target>
-                <button type="button" className="mc-project-trigger" aria-label="切换画布项目">
-                  <IconFolder size={14} stroke={1.9} />
-                  <span>项目</span>
-                  <IconChevronDown size={13} stroke={2} />
-                </button>
+                <Tooltip label="切换或新建画布项目" withArrow position="bottom-start">
+                  <button type="button" className="mc-project-trigger" aria-label="切换画布项目">
+                    <IconFolder size={14} stroke={1.7} />
+                    <IconChevronDown size={12} stroke={1.8} />
+                  </button>
+                </Tooltip>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>我的画布项目</Menu.Label>
@@ -2179,13 +2180,17 @@ function CanvasApp({
             ) : (
               <Text size="xs" c="dimmed">{studioHostDescription}</Text>
             )}
-            <span className="mc-save-dot" data-state={isDirty ? 'dirty' : 'saved'}>
-              <span className="mc-save-dot__led" />
-              <span>{saving ? '保存中…' : isDirty ? '未保存' : '已自动保存'}</span>
-            </span>
+            <Tooltip label={saving ? '正在保存画布…' : isDirty ? '有未保存的改动' : '已自动保存'} withArrow position="bottom">
+              <span className="mc-save-dot" data-state={saving ? 'saving' : isDirty ? 'dirty' : 'saved'}>
+                <span className="mc-save-dot__led" />
+                {(saving || isDirty) && (
+                  <span className="mc-save-dot__text">{saving ? '保存中…' : '未保存'}</span>
+                )}
+              </span>
+            </Tooltip>
           </div>
 
-          <div className="mc-topbar-pill" data-ux-floating>
+          <div className="mc-topbar-pill mc-topbar-actions" data-ux-floating>
             <Tooltip label="按节点类型自动整理排版" withArrow>
               <Button
                 className="app-tidy-button"
@@ -2232,6 +2237,7 @@ function CanvasApp({
           </div>
         </div>
         <FloatingNav className="app-floating-nav" />
+        <CanvasAgentSidebar />
         <AddNodePanel className="app-add-node-panel" />
         <TemplatePanel className="app-template-panel" />
         <AssetManagerDrawer />

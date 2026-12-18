@@ -552,8 +552,10 @@ function CanvasInner({
     strokeWidth: 2,
     strokeLinecap: 'round' as const,
   }), [isDarkCanvas])
-  const [showMinimap, setShowMinimap] = useState(true)
+  const [showMinimap, setShowMinimap] = useState(false)
   const [showGrid, setShowGrid] = useState(true)
+  const [snapToGrid, setSnapToGrid] = useState(true)
+  const [toolMode, setToolMode] = useState<'select' | 'hand'>('select')
   const [isConnecting, setIsConnecting] = useState(false)
   const [connectingType, setConnectingType] = useState<string | null>(null)
   const lastReason = useRef<string | null>(null)
@@ -4065,9 +4067,11 @@ function CanvasInner({
         // of visible-node culling. Do not layer a second hidden-node array on top.
         onlyRenderVisibleElements={heavyCanvas}
         onInit={onInit}
-        selectionOnDrag={!viewOnly && !canvasViewLocked}
-        // Edit mode: middle-button and right-button drag pan the canvas; left drag keeps selection box.
-        panOnDrag={canvasViewLocked ? false : (viewOnly ? true : ([1, 2] as any))}
+        selectionOnDrag={!viewOnly && !canvasViewLocked && toolMode === 'select'}
+        // 选择模式下中键/右键拖动画布、左键框选；抓手模式下左键直接拖动画布
+        panOnDrag={canvasViewLocked ? false : (viewOnly || toolMode === 'hand' ? true : ([1, 2] as any))}
+        snapToGrid={snapToGrid}
+        snapGrid={[16, 16]}
         panOnScroll={!canvasViewLocked}
         zoomOnPinch={!canvasViewLocked}
         zoomOnScroll={!canvasViewLocked}
@@ -4100,8 +4104,8 @@ function CanvasInner({
         defaultEdgeOptions={{
           animated: false,
           type: (edgeRoute === 'orth' ? 'orth' : 'typed') as any,
-          style: { strokeWidth: 1.25, strokeLinecap: 'round' },
-          interactionWidth: 1,
+          style: { strokeWidth: 1.6, strokeLinecap: 'round' },
+          interactionWidth: 18,
         }}
         connectionLineComponent={MagneticConnectionLine}
         connectionLineType={ConnectionLineType.SimpleBezier}
@@ -4110,8 +4114,12 @@ function CanvasInner({
         <CanvasBottomControls
           showMinimap={showMinimap}
           showGrid={showGrid}
+          snapToGrid={snapToGrid}
+          toolMode={toolMode}
           onToggleMinimap={() => setShowMinimap((v) => !v)}
           onToggleGrid={() => setShowGrid((v) => !v)}
+          onToggleSnapToGrid={() => setSnapToGrid((v) => !v)}
+          onToggleToolMode={() => setToolMode((m) => (m === 'select' ? 'hand' : 'select'))}
           onMiniMapClick={handleMiniMapClick}
           onMiniMapNodeClick={handleMiniMapNodeClick}
           isDarkCanvas={isDarkCanvas}
@@ -4655,7 +4663,7 @@ function CanvasInner({
                     }}
                   >
                     <span className="tc-canvas__insert-menu-icon">
-                      {IconComp && <IconComp size={22} />}
+                      {IconComp && <IconComp size={17} stroke={1.65} />}
                     </span>
                     <span className="tc-canvas__insert-menu-label">{schema.label || schema.kind}</span>
                   </button>
@@ -4672,9 +4680,10 @@ function CanvasInner({
                   }}
                 >
                   <span className="tc-canvas__insert-menu-icon">
-                    <IconMovie size={22} />
+                    <IconMovie size={17} stroke={1.65} />
                   </span>
                   <span className="tc-canvas__insert-menu-label">一键出片</span>
+                  <span className="mc-menu-badge">NEW</span>
                 </button>
               )}
             </div>

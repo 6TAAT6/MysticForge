@@ -1,33 +1,38 @@
-/* 玄机万构（MysticForge）× TapCanvas 视觉统一覆盖层
- * - 移除强制 SVG 指针覆盖，恢复原生流畅光标
- * - 统一黑曜石底色 (#0b0d11) + 冰青高亮 (#38bdf8) + 深色毛玻璃控件
- * - 左侧竖向悬浮工具栏 + 顶部轻量化项目与保存控制条
+/* 玄机万构（MysticForge）× LibTV 无限画布质感视觉体系 + AI 导演助手样式
+ * - 深邃黑曜石微雾画布底色 (#090b10) + 克制细腻点阵 + 电影感磨砂玻璃浮舱
+ * - 精致细描边节点外壳、紧凑清晰字阶、低噪端口与丝滑冰青高亮连线
+ * - 右侧悬浮 LibTV 质感 AI 导演助手面板（Agent），完整支持深浅色双模式
  */
 
 :root,
 :root[data-mantine-color-scheme="dark"] {
   --tc-global-cursor: auto !important;
-  --tc-color-app-bg: #0b0d11;
-  --tc-color-app-bg-strong: #07090d;
-  --tc-color-surface: #11151d;
-  --tc-color-surface-raised: #161b26;
-  --tc-color-surface-subtle: #1b2230;
-  --tc-color-border-subtle: rgba(148, 163, 184, 0.14);
-  --tc-color-border-strong: rgba(56, 189, 248, 0.34);
+  --tc-color-app-bg: #090b10;
+  --tc-color-app-bg-strong: #06080c;
+  --tc-color-surface: #11151e;
+  --tc-color-surface-raised: #161c28;
+  --tc-color-surface-subtle: #1c2434;
+  --tc-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --tc-color-border-strong: rgba(56, 189, 248, 0.36);
   --tc-color-text-primary: #f1f5f9;
   --tc-color-text-secondary: #94a3b8;
   --tc-color-text-tertiary: #64748b;
   --tc-color-accent-blue: #38bdf8;
   --tc-color-accent-cyan: #22d3ee;
+  --tc-node-toolbar-bg: rgba(15, 19, 28, 0.88);
+  --tc-node-toolbar-border: rgba(255, 255, 255, 0.09);
+  --canvas-controls-bg: rgba(15, 19, 28, 0.88);
+  --canvas-controls-border: rgba(255, 255, 255, 0.09);
+  --canvas-shadow-dropdown: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --tc-snap-outline: rgba(56, 189, 248, 0.72);
-  --tc-snap-shadow: 0 0 0 2px rgba(56, 189, 248, 0.78), 0 0 24px rgba(56, 189, 248, 0.28);
+  --tc-snap-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.76), 0 0 28px rgba(56, 189, 248, 0.22);
   --handle-color-image: #38bdf8;
   --handle-color-video: #818cf8;
   --handle-color-audio: #34d399;
   --handle-color-any: #7dd3fc;
-  --handle-surface: rgba(11, 13, 17, 0.94);
-  --handle-border: rgba(56, 189, 248, 0.65);
-  --mantine-color-body: #0b0d11;
+  --handle-surface: rgba(11, 14, 20, 0.96);
+  --handle-border: rgba(148, 163, 184, 0.48);
+  --mantine-color-body: #090b10;
 }
 
 html,
@@ -37,20 +42,33 @@ body,
 .app-shell-main-box,
 .tc-canvas,
 .react-flow {
-  background-color: #0b0d11 !important;
+  background-color: #090b10 !important;
   cursor: auto;
+}
+
+/* LibTV 微雾纵深氛围光：极低饱和顶光，画布有空间感但不抢画面 */
+.tc-canvas .react-flow {
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% -10%, rgba(56, 189, 248, 0.055), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 88% 100%, rgba(99, 102, 241, 0.04), transparent 72%);
+}
+
+.tc-canvas .react-flow__background pattern circle,
+.tc-canvas .react-flow__background pattern path {
+  fill: rgba(148, 163, 184, 0.22) !important;
+  stroke: rgba(148, 163, 184, 0.16) !important;
 }
 
 :where(button, [role="button"], a) {
   cursor: pointer !important;
 }
 
-/* 顶部悬浮轻量化工具条（不遮挡画布，零双层顶栏观感） */
+/* ================= 顶部极简透明标题与轻操作条（LibTV 隐形克制风格） ================= */
 .mc-topbar-overlay {
   position: fixed;
-  top: 14px;
-  left: 16px;
-  right: 16px;
+  top: 10px;
+  left: 12px;
+  right: 14px;
   z-index: 260;
   display: flex;
   align-items: center;
@@ -59,102 +77,134 @@ body,
   pointer-events: none;
 }
 
+.mc-topbar-ghost {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 4px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.84);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.mc-topbar-ghost:hover {
+  background: rgba(14, 18, 26, 0.68);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
 .mc-topbar-pill {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgba(15, 19, 27, 0.86);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 11px;
+  background: rgba(14, 18, 26, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.mc-topbar-actions:hover {
+  background: rgba(14, 18, 26, 0.86);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .mc-project-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e2e8f0;
+  justify-content: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(148, 163, 184, 0.9);
   font-size: 12px;
   font-weight: 500;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .mc-project-trigger:hover {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.38);
+  background: rgba(255, 255, 255, 0.07);
   color: #f8fafc;
 }
 
 .mc-save-dot {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  height: 24px;
+  gap: 5px;
+  padding: 0 4px;
+  height: 20px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 500;
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.04);
+  color: rgba(148, 163, 184, 0.72);
+  background: transparent;
 }
 
-.mc-save-dot[data-state="dirty"] {
+.mc-save-dot[data-state="dirty"],
+.mc-save-dot[data-state="saving"] {
+  padding: 0 7px;
   color: #fbbf24;
   background: rgba(251, 191, 36, 0.12);
 }
 
 .mc-save-dot[data-state="saved"] {
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.1);
+  color: rgba(52, 211, 153, 0.65);
 }
 
 .mc-save-dot__led {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
   background: currentColor;
 }
 
-/* 左侧竖向悬浮工具栏（复刻参考图灵动视觉） */
+.mc-save-dot__text {
+  line-height: 1;
+}
+
+/* ================= 左侧竖向磨砂玻璃 Dock（LibTV 上图标 + 下文字清晰排版） ================= */
 .mc-floating-dock {
   position: fixed;
-  left: 16px;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 300;
 }
 
 .mc-floating-dock__card {
-  padding: 7px 6px !important;
+  padding: 7px 5px !important;
   border-radius: 16px !important;
-  background: rgba(15, 19, 27, 0.9) !important;
-  border: 1px solid rgba(148, 163, 184, 0.18) !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(14, 18, 26, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
 .mc-floating-dock__stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
 }
 
 .mc-dock-divider {
-  width: 22px;
+  width: 30px;
   height: 1px;
-  margin: 2px 0;
-  background: rgba(148, 163, 184, 0.16);
+  margin: 4px 0;
+  background: rgba(255, 255, 255, 0.085);
 }
 
 .mc-dock-btn {
@@ -164,32 +214,482 @@ body,
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease !important;
 }
 
+.mc-dock-tile {
+  width: 56px;
+  min-height: 45px;
+  padding: 6px 3px 5px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: inherit;
+  outline: none;
+}
+
+.mc-dock-tile__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mc-dock-tile__label {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: rgba(148, 163, 184, 0.92);
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
 .mc-dock-btn:hover {
   color: #f8fafc !important;
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(56, 189, 248, 0.28) !important;
+  background: rgba(255, 255, 255, 0.065) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mc-dock-btn:hover .mc-dock-tile__label {
+  color: #f1f5f9;
 }
 
 .mc-dock-btn[data-active="true"] {
   color: #38bdf8 !important;
-  background: rgba(56, 189, 248, 0.16) !important;
-  border-color: rgba(56, 189, 248, 0.42) !important;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.18) !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.16) !important;
+}
+
+.mc-dock-btn[data-active="true"] .mc-dock-tile__label {
+  color: #7dd3fc;
 }
 
 .mc-dock-btn--primary {
   color: #f8fafc !important;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(34, 211, 238, 0.14)) !important;
-  border: 1px solid rgba(56, 189, 248, 0.44) !important;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.24), rgba(34, 211, 238, 0.12)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+}
+
+.mc-dock-btn--primary .mc-dock-tile__label {
+  color: #e0f2fe;
 }
 
 .mc-dock-btn--primary:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(34, 211, 238, 0.22)) !important;
-  border-color: rgba(56, 189, 248, 0.68) !important;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.36), rgba(34, 211, 238, 0.2)) !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
   transform: translateY(-1px);
 }
 
-/* 空画布居中引导（零外链图片，支持直接双击空白处新建节点） */
+.mc-dock-tile:disabled {
+  opacity: 0.4;
+  cursor: not-allowed !important;
+}
+
+/* ================= LibTV 节点外壳、字阶与悬浮参数输入舱 ================= */
+.tc-task-node__external-title {
+  color: rgba(203, 213, 225, 0.78) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+}
+
+.tc-task-node__rename-trigger--external {
+  font-size: 12px !important;
+  color: rgba(226, 232, 240, 0.86) !important;
+}
+
+.tc-task-node__card {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+
+.react-flow__node:hover .tc-task-node__card {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.react-flow__node.selected > * {
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.78), 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.14) !important;
+}
+
+/* LibTV 核心：节点下方参数与提示词悬浮舱 */
+.tc-task-node__toolbar-frame--media {
+  padding: 10px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  background: rgba(14, 18, 27, 0.88) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+}
+
+.tc-task-node__toolbar-frame--media textarea,
+.tc-task-node__toolbar-frame--media .mantine-Textarea-input {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: rgba(241, 245, 249, 0.94) !important;
+}
+
+.tc-task-node__toolbar-frame--media .control-chips-button {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(226, 232, 240, 0.9) !important;
+  font-size: 12px !important;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+.tc-task-node__toolbar-frame--media .control-chips-button:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  color: #f8fafc !important;
+}
+
+/* 顶部图片/视频快捷条统一融入黑曜石玻璃 */
+.top-toolbar--libtv-image .top-toolbar-content,
+.top-toolbar--libtv-video .top-toolbar-content {
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  background: rgba(15, 19, 28, 0.88) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+
+/* 优雅连线、冰青流光脉冲与中点剪刀断开圆钮（复刻 LibTV） */
+@keyframes mc-edge-flow {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tc-canvas .react-flow__edge .react-flow__edge-path {
+  stroke: rgba(203, 213, 225, 0.44);
+  stroke-width: 1.7;
+  transition: stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.tc-canvas .react-flow__edge:hover .react-flow__edge-path,
+.tc-canvas .mc-edge-group--hovered .react-flow__edge-path {
+  stroke: rgba(226, 232, 240, 0.78);
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: rgba(226, 232, 240, 0.88) !important;
+  stroke-width: 2.1 !important;
+}
+
+.mc-edge-pulse {
+  stroke: rgba(96, 185, 255, 0.76);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 26 134;
+  animation: mc-edge-flow 2.8s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.55));
+  opacity: 0.72;
+  transition: opacity 160ms ease;
+}
+
+.mc-edge-pulse--active {
+  stroke: #7dd3fc;
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.mc-edge-scissor-wrap {
+  z-index: 40;
+}
+
+.mc-edge-scissor-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 22, 28, 0.92);
+  color: rgba(241, 245, 249, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.mc-edge-scissor-btn:hover {
+  transform: scale(1.08);
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(34, 20, 24, 0.96);
+  color: #fca5a5;
+}
+
+/* ================= LibTV 拖线松手「引用该节点生成」菜单 ================= */
+.tc-canvas__insert-menu {
+  min-width: 214px !important;
+  padding: 10px 7px !important;
+  border-radius: 15px !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  background: rgba(20, 22, 27, 0.94) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+}
+
+.tc-canvas__insert-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 10px 8px !important;
+  margin-bottom: 2px;
+  border-bottom: none !important;
+}
+
+.tc-canvas__insert-menu-title {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: rgba(148, 163, 184, 0.68) !important;
+  letter-spacing: 0.01em;
+}
+
+.tc-canvas__insert-menu-close {
+  opacity: 0.45;
+  color: #94a3b8;
+  transition: opacity 140ms ease;
+}
+
+.tc-canvas__insert-menu-close:hover {
+  opacity: 1;
+}
+
+.tc-canvas__insert-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tc-canvas__insert-menu-action {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  border: none !important;
+  background: transparent !important;
+  color: rgba(241, 245, 249, 0.92) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  text-align: left;
+  transition: background 130ms ease, color 130ms ease !important;
+}
+
+.tc-canvas__insert-menu-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.075) !important;
+  color: #ffffff !important;
+}
+
+.tc-canvas__insert-menu-action--disabled,
+.tc-canvas__insert-menu-action:disabled {
+  opacity: 0.36 !important;
+  cursor: not-allowed !important;
+}
+
+.tc-canvas__insert-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.mc-menu-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.16);
+}
+
+/* ================= LibTV 左下角磨砂药丸条与缩放下拉菜单 ================= */
+.mc-bottom-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 12px !important;
+  background: rgba(20, 22, 27, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+.mc-bottom-pill__btn {
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.mc-bottom-pill__btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.mc-bottom-pill__btn.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.mc-bottom-pill__sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mc-bottom-pill__zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.9);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.mc-bottom-pill__zoom:hover,
+.mc-bottom-pill__zoom.is-open {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.mc-zoom-menu {
+  width: 214px !important;
+  padding: 7px !important;
+  border-radius: 14px !important;
+  background: rgba(22, 24, 29, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.mc-zoom-menu__input-wrap {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mc-zoom-menu__input-wrap:focus-within {
+  border-color: rgba(56, 189, 248, 0.52);
+}
+
+.mc-zoom-menu__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-zoom-menu__pct {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.mc-zoom-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mc-zoom-menu__divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mc-zoom-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: left;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.mc-zoom-menu__item:hover {
+  background: rgba(255, 255, 255, 0.085);
+  color: #ffffff;
+}
+
+.mc-zoom-menu__kbd {
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-canvas .react-flow__handle {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.tc-canvas .react-flow__handle:hover {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 0 12px rgba(56, 189, 248, 0.45) !important;
+}
+
+/* 底部控制条 & 弹出卡片统一玻璃质感 */
+.tc-canvas-bottom-controls {
+  background: rgba(14, 18, 26, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* 空画布居中引导 */
 .mc-empty-overlay {
   position: fixed;
   inset: 0;
@@ -214,7 +714,7 @@ body,
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: rgba(241, 245, 249, 0.9);
+  color: rgba(241, 245, 249, 0.92);
 }
 
 .mc-empty-overlay__subtitle {
@@ -236,15 +736,15 @@ body,
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 13px;
+  padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(17, 21, 29, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 19, 28, 0.84);
   color: #cbd5e1;
   font-size: 12px;
   font-weight: 500;
   transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 140ms ease;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
 }
 
 .mc-empty-pill:hover {
@@ -254,16 +754,7 @@ body,
   transform: translateY(-1px);
 }
 
-/* React Flow 选中高亮与连线采用玄机万构冰青强调色 */
-.react-flow__node.selected > * {
-  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.72), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
-}
-
-.react-flow__edge.selected .react-flow__edge-path {
-  stroke: #38bdf8 !important;
-}
-
-/* 顶部按钮轻度冰青强调 */
+/* 顶部按钮冰青强调 */
 .mc-topbar-pill .app-save-button {
   background: linear-gradient(135deg, #0ea5e9, #38bdf8) !important;
   color: #06121d !important;
@@ -277,8 +768,8 @@ body,
 }
 
 .mc-topbar-pill .app-tidy-button {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
   color: #e2e8f0 !important;
 }
 
@@ -287,8 +778,565 @@ body,
   border-color: rgba(56, 189, 248, 0.36) !important;
 }
 
-/* 底部控制条融入黑曜石毛玻璃 */
-.tc-canvas-bottom-controls {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* ================= 玄机 AI 导演助手（LibTV 右侧悬浮面板） ================= */
+.mc-agent-launcher {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 310;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 15px 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 19, 30, 0.9);
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.mc-agent-launcher:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 32px rgba(56, 189, 248, 0.28);
+}
+
+.mc-agent-launcher__glow {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+}
+
+.mc-agent-panel {
+  position: fixed;
+  top: 66px;
+  right: 16px;
+  bottom: 16px;
+  width: min(376px, calc(100vw - 32px));
+  z-index: 315;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  background: rgba(13, 17, 25, 0.9);
+  color: #f1f5f9;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  overflow: hidden;
+}
+
+.mc-agent-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.mc-agent-panel__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mc-agent-panel__badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7dd3fc;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(99, 102, 241, 0.16));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  flex-shrink: 0;
+}
+
+.mc-agent-panel__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.mc-agent-panel__subtitle {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.mc-agent-panel__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mc-agent-icon-btn {
+  color: #94a3b8 !important;
+}
+
+.mc-agent-icon-btn:hover {
+  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.mc-agent-panel__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.mc-agent-model-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-size: 12px;
+  outline: none;
+}
+
+.mc-agent-model-select:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.mc-agent-auto-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mc-agent-auto-toggle input {
+  accent-color: #38bdf8;
+}
+
+.mc-agent-panel__messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 14px;
+}
+
+.mc-agent-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 6px 8px;
+}
+
+.mc-agent-empty__hero {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7dd3fc;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.1));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  margin-bottom: 12px;
+}
+
+.mc-agent-empty__heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 6px;
+}
+
+.mc-agent-empty__desc {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+.mc-agent-quick-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mc-agent-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: rgba(255, 255, 255, 0.035);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.mc-agent-quick-card:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.12);
+  color: #f8fafc;
+}
+
+.mc-agent-quick-card__icon {
+  color: #7dd3fc;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.mc-agent-tip {
+  margin-top: 14px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: left;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+}
+
+.mc-agent-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mc-agent-msg {
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-agent-msg--user {
+  align-items: flex-end;
+}
+
+.mc-agent-msg--assistant {
+  align-items: flex-start;
+}
+
+.mc-agent-msg__bubble {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 13px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mc-agent-msg--user .mc-agent-msg__bubble {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.18));
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #f8fafc;
+  border-bottom-right-radius: 4px;
+}
+
+.mc-agent-msg--assistant .mc-agent-msg__bubble {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+
+.mc-agent-msg__thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8 !important;
+}
+
+.mc-agent-action-card {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(9, 13, 21, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
+.mc-agent-action-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+
+.mc-agent-action-card__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #34d399;
+  font-weight: 500;
+}
+
+.mc-agent-action-card__list {
+  margin: 0 0 8px;
+  padding-left: 16px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+
+.mc-agent-action-card__btns {
+  display: flex;
+  gap: 6px;
+}
+
+.mc-agent-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.mc-agent-action-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.mc-agent-panel__composer {
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  background: rgba(9, 12, 19, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-agent-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mc-agent-context-pill {
+  font-size: 11px;
+  color: #94a3b8;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-agent-inline-shortcuts {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.mc-agent-inline-shortcuts button {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.mc-agent-inline-shortcuts button:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+.mc-agent-input-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(18, 23, 34, 0.92);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.mc-agent-input-box:focus-within {
+  border-color: rgba(56, 189, 248, 0.56);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+.mc-agent-input-box textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-height: 110px;
+}
+
+.mc-agent-input-box textarea::placeholder {
+  color: #64748b;
+}
+
+.mc-agent-send-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  color: #06121d;
+  transition: transform 130ms ease, opacity 130ms ease;
+}
+
+.mc-agent-send-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed !important;
+}
+
+.mc-agent-send-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* ================= 浅色模式完整一致适配 ================= */
+:root[data-mantine-color-scheme="light"] html,
+:root[data-mantine-color-scheme="light"] body,
+:root[data-mantine-color-scheme="light"] #root,
+:root[data-mantine-color-scheme="light"] .app-shell-main,
+:root[data-mantine-color-scheme="light"] .app-shell-main-box,
+:root[data-mantine-color-scheme="light"] .tc-canvas,
+:root[data-mantine-color-scheme="light"] .react-flow {
+  background-color: #f4f6fa !important;
+}
+
+:root[data-mantine-color-scheme="light"] .tc-canvas .react-flow {
+  background-image: radial-gradient(ellipse 65% 40% at 50% -10%, rgba(14, 165, 233, 0.06), transparent 70%);
+}
+
+:root[data-mantine-color-scheme="light"] .mc-topbar-ghost {
+  color: #334155;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-topbar-ghost:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-mantine-color-scheme="light"] .mc-topbar-pill,
+:root[data-mantine-color-scheme="light"] .mc-floating-dock__card,
+:root[data-mantine-color-scheme="light"] .mc-bottom-pill,
+:root[data-mantine-color-scheme="light"] .mc-zoom-menu,
+:root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu,
+:root[data-mantine-color-scheme="light"] .tc-canvas-bottom-controls,
+:root[data-mantine-color-scheme="light"] .tc-task-node__toolbar-frame--media,
+:root[data-mantine-color-scheme="light"] .mc-agent-panel,
+:root[data-mantine-color-scheme="light"] .mc-agent-launcher {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-bottom-pill__btn,
+:root[data-mantine-color-scheme="light"] .mc-bottom-pill__zoom,
+:root[data-mantine-color-scheme="light"] .mc-zoom-menu__item,
+:root[data-mantine-color-scheme="light"] .mc-zoom-menu__input,
+:root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu-action {
+  color: #0f172a !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-zoom-menu__input-wrap {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+:root[data-mantine-color-scheme="light"] .mc-zoom-menu__item:hover,
+:root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu-action:hover:not(:disabled),
+:root[data-mantine-color-scheme="light"] .mc-bottom-pill__btn:hover,
+:root[data-mantine-color-scheme="light"] .mc-bottom-pill__zoom:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-edge-scissor-btn {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-project-trigger,
+:root[data-mantine-color-scheme="light"] .mc-dock-btn,
+:root[data-mantine-color-scheme="light"] .mc-agent-panel__title,
+:root[data-mantine-color-scheme="light"] .mc-agent-empty__heading,
+:root[data-mantine-color-scheme="light"] .mc-agent-quick-card,
+:root[data-mantine-color-scheme="light"] .mc-agent-input-box textarea {
+  color: #0f172a !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-dock-tile__label {
+  color: #475569;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-dock-btn[data-active="true"] .mc-dock-tile__label,
+:root[data-mantine-color-scheme="light"] .mc-dock-btn--primary .mc-dock-tile__label {
+  color: #0369a1;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-agent-model-select,
+:root[data-mantine-color-scheme="light"] .mc-agent-input-box,
+:root[data-mantine-color-scheme="light"] .mc-agent-msg--assistant .mc-agent-msg__bubble,
+:root[data-mantine-color-scheme="light"] .mc-agent-quick-card {
+  background: rgba(241, 245, 249, 0.85) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #1e293b !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-agent-panel__composer {
+  background: rgba(248, 250, 252, 0.92);
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-mantine-color-scheme="light"] .mc-agent-action-card {
+  background: rgba(240, 249, 255, 0.9);
+  border-color: rgba(14, 165, 233, 0.28);
+}
+
+:root[data-mantine-color-scheme="light"] .mc-agent-action-card__list,
+:root[data-mantine-color-scheme="light"] .mc-agent-auto-toggle {
+  color: #334155;
 }

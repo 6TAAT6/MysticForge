@@ -12,6 +12,12 @@ import { defaultCanvasDocument, type AssetCategory, type UserProfile } from '../
 import { applyCreditChange, InsufficientCreditsError, MAX_CREDIT_DELTA } from './credits.ts';
 import { AppError, getUser, runInTransaction } from './db.ts';
 import type { Drain } from './drain.ts';
+import {
+  invokeChannelUpstream,
+  PROVIDER_PROTOCOLS,
+  type ProviderProtocol,
+  testProviderConnection,
+} from './providers-adapter.ts';
 import { safeFile } from './version.ts';
 import { handleWorkspace } from './workspace.ts';
 
@@ -354,7 +360,7 @@ function flowRoute(db: DatabaseSync, userId: string, route: string, body: Body, 
 
 const kinds = ['text', 'image', 'video'] as const;
 type Kind = (typeof kinds)[number];
-const protocols = ['openai'] as const;
+const protocols = PROVIDER_PROTOCOLS;
 type Model = {
   id: number;
   providerId: string;
@@ -366,7 +372,7 @@ type Model = {
   enabled: number;
   updatedAt: string;
 };
-type Channel = Model & { providerName: string; protocol: string; baseUrl: string; apiKey: string };
+type Channel = Model & { providerName: string; protocol: ProviderProtocol; baseUrl: string; apiKey: string };
 const modelFields = [
   'm.id, m.provider_id AS providerId, m.model_name AS modelName, m.request_model_key AS requestModelKey,',
   'm.display_label AS displayLabel, m.kind, m.credit_cost AS creditCost, m.enabled, m.updated_at AS updatedAt',
@@ -462,7 +468,7 @@ function saveProvider(db: DatabaseSync, body: Body) {
   const id = string(body.id, randomUUID());
   if (!/^[\w-]+$/.test(id)) throw new AppError(400, '渠道编号无效');
   const name = required(body.name, '渠道名称');
-  const protocol = choice(body.protocol, protocols, '渠道协议（当前仅支持 OpenAI 兼容协议）');
+  const protocol = choice(body.protocol, protocols, '渠道协议');
   const baseUrl = required(body.baseUrl, '渠道地址');
   const url = URL.parse(baseUrl);
   if (!url || !/^https?:\/\//i.test(baseUrl) || url.username || url.password || url.search || url.hash || /[\s\\]/.test(baseUrl)) {
@@ -473,14 +479,18 @@ function saveProvider(db: DatabaseSync, body: Body) {
   const old = db
     .prepare('SELECT base_url, protocol, enabled, length(api_key)>0 AS hasApiKey FROM ai_providers WHERE id=?')
     .get(id) as { base_url: string; protocol: string; enabled: number; hasApiKey: number } | undefined;
-  // 若目标渠道地址或协议变化，禁止沿用旧密钥发往新地址
-  if (old && old.hasApiKey && !incomingKey && (old.base_url !== normalizedBaseUrl || old.protocol !== protocol)) {
+  const endpointChanged = Boolean(old && (old.base_url !== normalizedBaseUrl || old.protocol !== protocol));
+  // 若目标渠道地址或协议变化，禁止沿用旧密钥发往新地址；切换至本地免密钥 ComfyUI 时自动清空旧密钥
+  if (old && old.hasApiKey && !incomingKey && endpointChanged && protocol !== 'comfyui') {
     throw new AppError(400, '修改渠道地址或协议时必须重新填写 API 密钥，防止旧密钥发送至新地址');
   }
+  const shouldClearKey = protocol === 'comfyui' && !incomingKey && (endpointChanged || body.clearApiKey === true);
   db.prepare([
     'INSERT INTO ai_providers(id,name,protocol,base_url,api_key,enabled,updated_at) VALUES(?,?,?,?,?,?,?)',
     'ON CONFLICT(id) DO UPDATE SET name=excluded.name,protocol=excluded.protocol,base_url=excluded.base_url,',
-    "api_key=COALESCE(NULLIF(excluded.api_key,''),ai_providers.api_key),enabled=excluded.enabled,updated_at=excluded.updated_at",
+    shouldClearKey
+      ? "api_key='',enabled=excluded.enabled,updated_at=excluded.updated_at"
+      : "api_key=COALESCE(NULLIF(excluded.api_key,''),ai_providers.api_key),enabled=excluded.enabled,updated_at=excluded.updated_at",
   ].join(' ')).run(id, name, protocol, normalizedBaseUrl, incomingKey, enabledFlag(body.enabled, Number(old?.enabled ?? 1)), iso());
   return providers(db).find(provider => provider.id === id)!;
 }
@@ -1199,7 +1209,7 @@ function resolveChannel(db: DatabaseSync, kind: Kind, key: string, personalKey: 
         modelFields +
         ',p.name AS providerName,p.protocol,p.base_url AS baseUrl,p.api_key AS apiKey' +
         enabledChannels +
-        " AND m.kind=? AND (?='' OR m.request_model_key=? OR m.model_name=?) AND (p.api_key<>'' OR ?<>'')" +
+        " AND m.kind=? AND (?='' OR m.request_model_key=? OR m.model_name=?) AND (p.protocol='comfyui' OR p.api_key<>'' OR ?<>'')" +
         ' ORDER BY m.request_model_key=? DESC,m.id LIMIT 1',
     )
     .get(kind, key, key, key, personalKey, key) as Channel | undefined;
@@ -1230,31 +1240,6 @@ const taskKinds = new Map<string, Kind>([
 
 const upstreamFailure = () => new AppError(502, '模型接口未返回可用结果，请检查渠道配置或稍后重试');
 const taskTimeout = 180_000;
-const endpoints: Record<Kind, string> = {
-  text: 'chat/completions',
-  image: 'images/generations',
-  video: 'videos/generations',
-};
-
-async function upstreamJson(channel: ResolvedChannel, payload: Body, signal: AbortSignal, send: typeof fetch) {
-  const base = channel.baseUrl.replace(/\/+$/, '');
-  const url = base + (base.endsWith('/v1') ? '/' : '/v1/') + endpoints[channel.kind];
-  const response = await send(url, {
-    method: 'POST',
-    redirect: 'error',
-    signal,
-    headers: { Authorization: 'Bearer ' + channel.apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...payload, model: channel.modelName }),
-  });
-  signal.throwIfAborted();
-  if (!response.ok) {
-    await response.body?.cancel();
-    throw new AppError(502, '模型接口请求失败（HTTP ' + response.status + '），请检查渠道、密钥和额度');
-  }
-  const data = await response.json();
-  if (!object(data) || data.error) throw upstreamFailure();
-  return data;
-}
 
 const reservedV4 = new BlockList();
 const reservedV6 = new BlockList();
@@ -1505,10 +1490,25 @@ function taskPayload(request: Body, extras: Body, body: Body, kind: Kind, inputs
     const systemPrompt = string(request.systemPrompt ?? extras.systemPrompt ?? body.systemPrompt);
     const messages: unknown[] = [];
     if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
-    const content = inputs.referenceImages.length
-      ? [{ type: 'text', text: prompt }, ...inputs.referenceImages.map(url => ({ type: 'image_url', image_url: { url } }))]
-      : prompt;
-    messages.push({ role: 'user', content });
+    const history = Array.isArray(request.messages)
+      ? request.messages
+      : Array.isArray(body.messages)
+        ? body.messages
+        : [];
+    for (const item of history.slice(-16)) {
+      if (!object(item)) continue;
+      const role = string(item.role);
+      const contentText = string(item.content);
+      if ((role === 'user' || role === 'assistant') && contentText) {
+        messages.push({ role, content: contentText });
+      }
+    }
+    if (prompt || inputs.referenceImages.length || !messages.some(item => object(item) && item.role === 'user')) {
+      const content = inputs.referenceImages.length
+        ? [{ type: 'text', text: prompt }, ...inputs.referenceImages.map(url => ({ type: 'image_url', image_url: { url } }))]
+        : prompt;
+      messages.push({ role: 'user', content });
+    }
     return { messages, stream: false };
   }
   if (kind === 'video') {
@@ -1704,7 +1704,7 @@ function createTasks(db: DatabaseSync, dir: string, upstreamFetch?: typeof fetch
     const staged: Media[] = [];
     try {
       signal.throwIfAborted();
-      const output = await upstreamJson(channel, payload, signal, upstreamFetch ?? fetch);
+      const output = await invokeChannelUpstream(channel, payload, signal, upstreamFetch ?? fetch);
       signal.throwIfAborted();
       const raw: Body = {};
       if (channel.kind === 'text') {
@@ -1946,6 +1946,15 @@ export function createTapCanvas(db: DatabaseSync, dataDir: string, upstreamFetch
         return { characters: [], total: 0, syncState: null };
     }
     if (/^(GET|POST) \/flows(\/|$)/.test(route)) return runInTransaction(db, () => flowRoute(db, userId, route, body, query));
+    const testMatch = /^POST \/admin\/providers\/([^/]+)\/test$/.exec(route);
+    if (testMatch) {
+      const row = db
+        .prepare('SELECT protocol, base_url AS baseUrl, api_key AS apiKey FROM ai_providers WHERE id=?')
+        .get(testMatch[1]) as { protocol: ProviderProtocol; baseUrl: string; apiKey: string } | undefined;
+      if (!row) throw new AppError(404, '渠道不存在');
+      const signal = AbortSignal.timeout(15_000);
+      return testProviderConnection(row, signal, upstreamFetch ?? fetch);
+    }
     if (/^[A-Z]+ \/admin\//.test(route)) return runInTransaction(db, () => adminRoute(db, route, body));
     if (/^GET \/teams\/[^/]+\/materials\/assets$/.test(route)) return [];
     const materialItem = /^(PUT|DELETE) \/materials\/assets\/([^/]+)$/.exec(route);

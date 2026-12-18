@@ -1,5 +1,5 @@
 import React from 'react'
-import { ActionIcon, Popover, Tooltip, useMantineColorScheme } from '@mantine/core'
+import { Popover, Tooltip, useMantineColorScheme } from '@mantine/core'
 import { IconQuestionMark } from '@tabler/icons-react'
 
 // 键盘快捷键说明按钮（原在 CanvasBottomControls 里独立浮动，2026-07-08 合并进底部 FloatingNav
@@ -66,19 +66,20 @@ export function KeyboardShortcutsButton(): JSX.Element {
   return (
     <Popover opened={open} onChange={setOpen} position="right-end" offset={12} withinPortal shadow="md" radius={12}>
       <Popover.Target>
-        <Tooltip label="键盘快捷键" position="right" withArrow offset={10} disabled={open}>
-          <ActionIcon
-            className="floating-nav-item mc-dock-btn"
-            variant="subtle"
-            size={36}
-            radius={10}
+        <Tooltip label="查看画布操作键盘快捷键" position="right" withArrow offset={10} disabled={open}>
+          <button
+            type="button"
+            className="floating-nav-item mc-dock-btn mc-dock-tile"
             aria-label="键盘快捷键"
             aria-expanded={open}
             data-active={open ? 'true' : 'false'}
             onClick={() => setOpen((prev) => !prev)}
           >
-            <IconQuestionMark size={18} stroke={1.9} />
-          </ActionIcon>
+            <span className="mc-dock-tile__icon">
+              <IconQuestionMark size={19} stroke={1.65} />
+            </span>
+            <span className="mc-dock-tile__label">快捷键</span>
+          </button>
         </Tooltip>
       </Popover.Target>
       <Popover.Dropdown
