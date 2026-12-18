@@ -62,7 +62,7 @@ export default function ModelPanel(): JSX.Element | null {
   const maxHeight = calculateSafeMaxHeight(anchorY, 120)
 
   return (
-    <div className="tc-model-panel-anchor" style={{ position: 'fixed', left: 82, top: anchorY ? anchorY - 120 : 140, zIndex: 200 }} data-ux-panel>
+    <div className="tc-model-panel-anchor" style={{ position: 'fixed', left: 88, top: anchorY ? Math.max(60, anchorY - 120) : 140, zIndex: 200 }} data-ux-panel>
       <Transition mounted={mounted} transition="pop" duration={140} timingFunction="ease">
         {(styles) => (
           <div className="tc-model-panel-transition" style={styles}>

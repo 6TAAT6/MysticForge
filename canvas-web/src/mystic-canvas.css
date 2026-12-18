@@ -7,32 +7,34 @@
 :root,
 :root[data-mantine-color-scheme="dark"] {
   --tc-global-cursor: auto !important;
-  --tc-color-app-bg: #090b10;
-  --tc-color-app-bg-strong: #06080c;
-  --tc-color-surface: #11151e;
-  --tc-color-surface-raised: #161c28;
-  --tc-color-surface-subtle: #1c2434;
-  --tc-color-border-subtle: rgba(255, 255, 255, 0.08);
-  --tc-color-border-strong: rgba(56, 189, 248, 0.36);
-  --tc-color-text-primary: #f1f5f9;
-  --tc-color-text-secondary: #94a3b8;
-  --tc-color-text-tertiary: #64748b;
+  --tc-color-app-bg: #111216;
+  --tc-color-app-bg-strong: #0c0d10;
+  --tc-color-surface: #1b1d22;
+  --tc-color-surface-raised: #22242a;
+  --tc-color-surface-subtle: #292c34;
+  --tc-color-border-subtle: rgba(255, 255, 255, 0.11);
+  --tc-color-border-strong: rgba(56, 189, 248, 0.42);
+  --tc-color-text-primary: #f5f7fa;
+  --tc-color-text-secondary: rgba(255, 255, 255, 0.84);
+  --tc-color-text-tertiary: rgba(255, 255, 255, 0.64);
+  --mantine-color-text: #f5f7fa;
+  --mantine-color-dimmed: rgba(255, 255, 255, 0.68);
   --tc-color-accent-blue: #38bdf8;
   --tc-color-accent-cyan: #22d3ee;
-  --tc-node-toolbar-bg: rgba(15, 19, 28, 0.88);
-  --tc-node-toolbar-border: rgba(255, 255, 255, 0.09);
-  --canvas-controls-bg: rgba(15, 19, 28, 0.88);
-  --canvas-controls-border: rgba(255, 255, 255, 0.09);
-  --canvas-shadow-dropdown: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --tc-snap-outline: rgba(56, 189, 248, 0.72);
-  --tc-snap-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.76), 0 0 28px rgba(56, 189, 248, 0.22);
+  --tc-node-toolbar-bg: rgba(27, 29, 34, 0.95);
+  --tc-node-toolbar-border: rgba(255, 255, 255, 0.11);
+  --canvas-controls-bg: rgba(27, 29, 34, 0.94);
+  --canvas-controls-border: rgba(255, 255, 255, 0.11);
+  --canvas-shadow-dropdown: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --tc-snap-outline: rgba(56, 189, 248, 0.76);
+  --tc-snap-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.78), 0 0 28px rgba(56, 189, 248, 0.22);
   --handle-color-image: #38bdf8;
   --handle-color-video: #818cf8;
   --handle-color-audio: #34d399;
   --handle-color-any: #7dd3fc;
-  --handle-surface: rgba(11, 14, 20, 0.96);
-  --handle-border: rgba(148, 163, 184, 0.48);
-  --mantine-color-body: #090b10;
+  --handle-surface: rgba(20, 22, 27, 0.96);
+  --handle-border: rgba(226, 232, 240, 0.6);
+  --mantine-color-body: #111216;
 }
 
 html,
@@ -42,7 +44,11 @@ body,
 .app-shell-main-box,
 .tc-canvas,
 .react-flow {
-  background-color: #090b10 !important;
+  background-color: #111216 !important;
+  color: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   cursor: auto;
 }
 
@@ -186,9 +192,9 @@ body,
 .mc-floating-dock__card {
   padding: 7px 5px !important;
   border-radius: 16px !important;
-  background: rgba(14, 18, 26, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.085) !important;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  background: rgba(24, 26, 31, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
@@ -204,11 +210,11 @@ body,
   width: 30px;
   height: 1px;
   margin: 4px 0;
-  background: rgba(255, 255, 255, 0.085);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .mc-dock-btn {
-  color: #cbd5e1 !important;
+  color: rgba(255, 255, 255, 0.88) !important;
   background: transparent !important;
   border: 1px solid transparent !important;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease !important;
@@ -240,7 +246,7 @@ body,
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0.01em;
-  color: rgba(148, 163, 184, 0.92);
+  color: rgba(255, 255, 255, 0.82);
   white-space: nowrap;
   transition: color 150ms ease;
 }
@@ -287,9 +293,9 @@ body,
   cursor: not-allowed !important;
 }
 
-/* ================= LibTV 节点外壳、字阶与悬浮参数输入舱 ================= */
+/* ================= LibTV 节点外壳、明亮清透字阶与悬浮参数输入舱 ================= */
 .tc-task-node__external-title {
-  color: rgba(203, 213, 225, 0.78) !important;
+  color: rgba(255, 255, 255, 0.86) !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   letter-spacing: 0.01em;
@@ -297,107 +303,118 @@ body,
 
 .tc-task-node__rename-trigger--external {
   font-size: 12px !important;
-  color: rgba(226, 232, 240, 0.86) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.tc-media-empty__attempts-label {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+
+.tc-media-empty__attempt {
+  color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .tc-task-node__card {
   border-radius: 14px !important;
-  border: 1px solid rgba(255, 255, 255, 0.085) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   transition: border-color 160ms ease, box-shadow 180ms ease;
 }
 
 .react-flow__node:hover .tc-task-node__card {
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 .react-flow__node.selected > * {
-  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.78), 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.14) !important;
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.78), 0 18px 44px rgba(0, 0, 0, 0.48), 0 0 28px rgba(56, 189, 248, 0.14) !important;
 }
 
-/* LibTV 核心：节点下方参数与提示词悬浮舱（精准对齐 LibTV 舒展比例与 11.5~12.5px 精致字阶） */
+/* LibTV 核心：节点下方参数与提示词悬浮舱（精准对齐图 7 明亮通透字阶与温润炭黑面板） */
 .tc-task-node__toolbar-frame--media {
   max-width: min(560px, calc(100vw - 112px)) !important;
-  padding: 9px 11px !important;
-  border-radius: 14px !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  background: rgba(15, 18, 25, 0.92) !important;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  padding: 10px 12px !important;
+  border-radius: 15px !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: rgba(27, 29, 34, 0.96) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   backdrop-filter: blur(22px) saturate(145%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
 }
 
 .tc-task-node__toolbar-frame--media .tc-libtv-media-actions {
-  gap: 5px !important;
+  gap: 6px !important;
   min-height: 26px !important;
 }
 
 .tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item {
-  height: 25px !important;
-  padding: 0 8px !important;
-  gap: 4px !important;
-  border-radius: 7px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.055) !important;
-  color: rgba(203, 213, 225, 0.82) !important;
-  font-size: 11.5px !important;
+  height: 26px !important;
+  padding: 0 9px !important;
+  gap: 5px !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.075) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-size: 12px !important;
   font-weight: 400 !important;
 }
 
 .tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item:hover:not(:disabled),
 .tc-task-node__toolbar-frame--media .tc-libtv-media-actions__item--active {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
 }
 
 .tc-task-node__toolbar-frame--media .tc-libtv-media-actions__icon {
   width: 13px !important;
   height: 13px !important;
+  opacity: 0.92;
 }
 
 .tc-task-node__toolbar-frame--media textarea,
 .tc-task-node__toolbar-frame--media .mantine-Textarea-input {
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   line-height: 1.55 !important;
-  color: rgba(241, 245, 249, 0.94) !important;
+  color: rgba(255, 255, 255, 0.96) !important;
 }
 
 .tc-task-node__toolbar-frame--media textarea::placeholder,
 .tc-task-node__toolbar-frame--media .mantine-Textarea-input::placeholder {
-  color: rgba(148, 163, 184, 0.48) !important;
-  font-size: 12px !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  font-size: 12.5px !important;
 }
 
 .tc-task-node__toolbar-frame--media .control-chips-button {
-  min-height: 28px !important;
-  height: 28px !important;
-  padding-inline: 8px !important;
+  min-height: 29px !important;
+  height: 29px !important;
+  padding-inline: 9px !important;
   border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.045) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: rgba(226, 232, 240, 0.88) !important;
-  font-size: 11.5px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 12px !important;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease !important;
 }
 
 .tc-task-node__toolbar-frame--media .control-chips-button:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.14) !important;
-  border-color: rgba(56, 189, 248, 0.36) !important;
-  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
 }
 
-/* 顶部图片/视频快捷条：按 LibTV 紧致比例收至 36px 高、11.5px 精致小字，不再横穿整屏压住侧栏 */
+/* 顶部图片/视频快捷条：对齐 LibTV 温润炭黑与清透白字 */
 .top-toolbar--libtv-image .top-toolbar-content,
 .top-toolbar--libtv-video .top-toolbar-content {
   height: 36px !important;
   min-height: 36px !important;
   gap: 2px !important;
-  padding: 4px 5px !important;
+  padding: 4px 6px !important;
   border-radius: 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  background: rgba(15, 18, 25, 0.92) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: rgba(27, 29, 34, 0.95) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
 }
@@ -409,7 +426,7 @@ body,
   height: 27px !important;
   min-height: 27px !important;
   border-radius: 7px !important;
-  color: rgba(235, 240, 248, 0.88) !important;
+  color: rgba(255, 255, 255, 0.93) !important;
 }
 
 .top-toolbar--libtv-image .top-toolbar-action svg,
@@ -428,16 +445,17 @@ body,
 
 .top-toolbar--libtv-image .top-toolbar-action-label,
 .top-toolbar--libtv-video .top-toolbar-action-label {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 400 !important;
   line-height: 16px !important;
+  color: rgba(255, 255, 255, 0.93) !important;
 }
 
 .top-toolbar--libtv-image .top-toolbar-divider,
 .top-toolbar--libtv-video .top-toolbar-divider {
   height: 16px !important;
   margin-inline: 3px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
 }
 
 .tc-image-toolbar-new-badge {
@@ -448,7 +466,46 @@ body,
   font-size: 9.5px !important;
   font-weight: 600 !important;
   color: #5eead4 !important;
-  background: rgba(20, 184, 166, 0.18) !important;
+  background: rgba(20, 184, 166, 0.2) !important;
+}
+
+/* ================= 左侧资产抽屉悬浮让位（绝不遮挡侧栏与底栏） ================= */
+.asset-manager-drawer {
+  left: 88px !important;
+  top: 52px !important;
+  bottom: 64px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: rgba(26, 28, 33, 0.96) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56) !important;
+}
+
+/* 左侧弹出面板（添加节点、工作流、历史等）统一明亮清晰对比度 */
+.add-node-panel-shell,
+.template-panel .tc-panel-card,
+.generation-history-panel__shell {
+  background: rgba(26, 28, 33, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+
+.add-node-panel-category {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+.add-node-panel-category--active,
+.add-node-panel-category:hover {
+  color: #ffffff !important;
+}
+
+.add-node-panel-options-title,
+.add-node-panel-title {
+  color: #ffffff !important;
+}
+
+.add-node-panel-options-description,
+.add-node-panel-category-count {
+  color: rgba(255, 255, 255, 0.64) !important;
 }
 
 /* ================= 所有展开下拉菜单统一 LibTV 精致小字暗黑磨砂玻璃 ================= */
@@ -681,7 +738,73 @@ body,
   background: rgba(20, 184, 166, 0.16);
 }
 
-/* ================= LibTV 左下角磨砂药丸条与缩放下拉菜单 ================= */
+/* ================= LibTV 左下角整理确认浮窗 + 磨砂药丸条与缩放下拉菜单 ================= */
+.mc-bottom-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mc-tidy-confirm {
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(27, 29, 34, 0.96);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 204px;
+}
+
+.mc-tidy-confirm__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.35;
+}
+
+.mc-tidy-confirm__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mc-tidy-confirm__btn {
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background 140ms ease, transform 120ms ease, opacity 140ms ease;
+}
+
+.mc-tidy-confirm__btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mc-tidy-confirm__btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.mc-tidy-confirm__btn--primary {
+  background: #ffffff;
+  color: #111318;
+  font-weight: 600;
+}
+
+.mc-tidy-confirm__btn--primary:hover {
+  background: #eef2f6;
+}
+
 .mc-bottom-pill {
   display: inline-flex;
   align-items: center;
@@ -689,9 +812,9 @@ body,
   height: 38px;
   padding: 0 6px;
   border-radius: 12px !important;
-  background: rgba(20, 22, 27, 0.9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.085) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  background: rgba(27, 29, 34, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
@@ -702,7 +825,7 @@ body,
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(203, 213, 225, 0.78);
+  color: rgba(255, 255, 255, 0.86);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -711,20 +834,20 @@ body,
 }
 
 .mc-bottom-pill__btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 .mc-bottom-pill__btn.is-active {
-  background: rgba(56, 189, 248, 0.16);
-  color: #7dd3fc;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
 }
 
 .mc-bottom-pill__sep {
   width: 1px;
   height: 14px;
   margin: 0 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .mc-bottom-pill__zoom {
@@ -736,7 +859,7 @@ body,
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(226, 232, 240, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 12.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -944,21 +1067,21 @@ body,
 .mc-agent-launcher {
   position: fixed;
   right: 18px;
-  bottom: 20px;
+  bottom: 16px;
   z-index: 310;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 38px;
   padding: 0 15px 0 13px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  background: rgba(14, 19, 30, 0.9);
-  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(27, 29, 34, 0.95);
+  color: #ffffff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
@@ -966,8 +1089,8 @@ body,
 
 .mc-agent-launcher:hover {
   transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 32px rgba(56, 189, 248, 0.28);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 28px rgba(56, 189, 248, 0.22);
 }
 
 .mc-agent-launcher__glow {
@@ -980,18 +1103,18 @@ body,
 
 .mc-agent-panel {
   position: fixed;
-  top: 66px;
-  right: 16px;
-  bottom: 16px;
-  width: min(376px, calc(100vw - 32px));
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: min(368px, calc(100vw - 28px));
   z-index: 315;
   display: flex;
   flex-direction: column;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.095);
-  background: rgba(13, 17, 25, 0.9);
-  color: #f1f5f9;
-  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(26, 28, 33, 0.96);
+  color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   overflow: hidden;
@@ -1046,12 +1169,12 @@ body,
 }
 
 .mc-agent-icon-btn {
-  color: #94a3b8 !important;
+  color: rgba(255, 255, 255, 0.74) !important;
 }
 
 .mc-agent-icon-btn:hover {
-  color: #f8fafc !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09) !important;
 }
 
 .mc-agent-panel__controls {
@@ -1059,8 +1182,8 @@ body,
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .mc-agent-model-select {
@@ -1069,9 +1192,9 @@ body,
   height: 29px;
   padding: 0 9px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(15, 23, 42, 0.72);
-  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(38, 41, 49, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   font-size: 12px;
   outline: none;
 }
@@ -1085,7 +1208,7 @@ body,
   align-items: center;
   gap: 5px;
   font-size: 11.5px;
-  color: #cbd5e1;
+  color: rgba(255, 255, 255, 0.86);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1423,6 +1546,7 @@ body,
 :root[data-mantine-color-scheme="light"] .mc-topbar-pill,
 :root[data-mantine-color-scheme="light"] .mc-floating-dock__card,
 :root[data-mantine-color-scheme="light"] .mc-bottom-pill,
+:root[data-mantine-color-scheme="light"] .mc-tidy-confirm,
 :root[data-mantine-color-scheme="light"] .mc-zoom-menu,
 :root[data-mantine-color-scheme="light"] .tc-canvas__insert-menu,
 :root[data-mantine-color-scheme="light"] .tc-libtv-image-menu,
@@ -1434,11 +1558,25 @@ body,
 :root[data-mantine-color-scheme="light"] .tc-canvas-bottom-controls,
 :root[data-mantine-color-scheme="light"] .tc-task-node__toolbar-frame--media,
 :root[data-mantine-color-scheme="light"] .mc-agent-panel,
-:root[data-mantine-color-scheme="light"] .mc-agent-launcher {
-  background: rgba(255, 255, 255, 0.95) !important;
+:root[data-mantine-color-scheme="light"] .mc-agent-launcher,
+:root[data-mantine-color-scheme="light"] .asset-manager-drawer,
+:root[data-mantine-color-scheme="light"] .add-node-panel-shell {
+  background: rgba(255, 255, 255, 0.96) !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
   color: #0f172a !important;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-tidy-confirm__title,
+:root[data-mantine-color-scheme="light"] .mc-tidy-confirm__btn--ghost,
+:root[data-mantine-color-scheme="light"] .add-node-panel-button,
+:root[data-mantine-color-scheme="light"] .add-node-panel-category {
+  color: #0f172a !important;
+}
+
+:root[data-mantine-color-scheme="light"] .mc-tidy-confirm__btn--primary {
+  background: #0f172a;
+  color: #ffffff;
 }
 
 :root[data-mantine-color-scheme="light"] .mc-bottom-pill__btn,

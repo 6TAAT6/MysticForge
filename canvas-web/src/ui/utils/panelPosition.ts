@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
 
-// 玄机万构画布：工具栏固定在视口左侧竖向悬浮（left: 16px，宽度约 48px），
-// 所有功能面板统一从工具栏右侧（left: 76px）展开，垂直居中且受视口安全边界约束。
+// 玄机万构画布：左侧带字导航栏（left: 10px，宽 66px，右边沿 76px），
+// 所有功能面板统一从工具栏右侧（left: 88px）留出 12px 间距展开，垂直居中且不遮挡顶部与底部栏。
 export const FLOATING_BAR_BOTTOM = 18
 export const FLOATING_BAR_HEIGHT = 58
 export const FLOATING_BAR_GAP = 12
-export const LEFT_DOCK_PANEL_LEFT = 76
+export const LEFT_DOCK_PANEL_LEFT = 88
 export const BOTTOM_BAR_PANEL_HEIGHT_SCALE = 0.72
 export const BOTTOM_BAR_PANEL_VIEWPORT_MARGIN = 24
 

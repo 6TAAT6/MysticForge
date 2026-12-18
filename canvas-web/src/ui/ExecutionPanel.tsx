@@ -201,7 +201,7 @@ export default function ExecutionPanel(props: {
   const maxHeight = calculateSafeMaxHeight(anchorY, 190)
 
   return (
-    <div className="execution-panel-anchor" style={{ position: 'fixed', left: 82, top: anchorY ? anchorY - 190 : 140, zIndex: 200 }} data-ux-panel>
+    <div className="execution-panel-anchor" style={{ position: 'fixed', left: 88, top: anchorY ? Math.max(60, anchorY - 190) : 140, zIndex: 200 }} data-ux-panel>
       <Transition className="execution-panel-transition" mounted={mounted} transition="pop" duration={140} timingFunction="ease">
         {(styles) => (
           <div className="execution-panel-transition-inner" style={styles}>

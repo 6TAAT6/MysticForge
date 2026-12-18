@@ -45,6 +45,7 @@ const FloatingNavItem = React.memo(function FloatingNavItem({
         position="right"
         withArrow
         offset={10}
+        disabled={active}
       >
         <button
           type="button"

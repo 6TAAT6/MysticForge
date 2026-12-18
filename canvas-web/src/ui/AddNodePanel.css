@@ -156,35 +156,37 @@
 
 .add-node-panel-button {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
+  gap: 6px;
   width: 100%;
   min-height: 34px;
-  padding: 5px 0;
+  padding: 5px 10px;
   border: 0;
-  border-radius: 6px;
-  color: var(--tc-color-text-secondary, var(--mantine-color-gray-3));
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.92);
   background: transparent;
+  font-size: 13px;
   transition: color 120ms ease, background-color 120ms ease;
 }
 
 .add-node-panel-button:hover,
 .add-node-panel-button:focus-visible {
-  color: var(--tc-color-text-primary, var(--mantine-color-gray-1));
-  background: var(--tc-color-surface-inline, rgba(255, 255, 255, 0.035));
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .add-node-panel-button--workflow {
-  color: var(--tc-color-text-primary, var(--mantine-color-gray-1));
+  color: #ffffff;
 }
 
 .add-node-panel-option-copy {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 6px;
   min-width: 0;
-  text-align: center;
+  text-align: left;
 }
 
 .add-node-panel-option-side {
@@ -196,7 +198,7 @@
 
 .add-node-panel-option-side--badge {
   justify-content: flex-end;
-  padding-right: 6px;
+  padding-right: 2px;
 }
 
 .add-node-panel-option-label {

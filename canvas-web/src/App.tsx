@@ -4,7 +4,7 @@ import { prepareCanvasMembershipSave } from './canvas/persistence/canvasMembersh
 import React from 'react'
 import { AppShell, ActionIcon, Group, Box, Button, Badge, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { IconCheck, IconChevronDown, IconFolder, IconPlus } from '@tabler/icons-react'
+import { IconCheck, IconChevronDown, IconDeviceFloppy, IconDownload, IconFolder, IconPlus, IconUpload } from '@tabler/icons-react'
 import Canvas from './canvas/Canvas'
 import { CanvasViewSwitcher } from './canvas/workbench/CanvasViewSwitcher'
 import GithubGate from './auth/GithubGate'
@@ -144,7 +144,6 @@ import { useReferralCampaign } from './promo/useReferralCampaign'
 import ReferralInfoModal from './promo/ReferralInfoModal'
 import CanvasPerformanceHarness from './canvas/performance/CanvasPerformanceHarness'
 import DirectorPetLauncher from './ui/DirectorPetLauncher'
-import { CanvasShareTransferMenu } from './ui/CanvasShareTransferMenu'
 
 const WorkflowDevelopmentHarnessLazy = import.meta.env.DEV
   ? React.lazy(() => import('./canvas/development/WorkflowDevelopmentHarness'))
@@ -2138,12 +2137,12 @@ function CanvasApp({
       <BodyPortal>
         <div className="mc-topbar-overlay" style={{ visibility: annotationModeActive ? 'hidden' : undefined }}>
           <div className="mc-topbar-ghost" data-ux-floating>
-            <Menu position="bottom-start" shadow="md" width={240} zIndex={420}>
+            <Menu position="bottom-start" shadow="md" width={236} zIndex={420}>
               <Menu.Target>
-                <Tooltip label="切换或新建画布项目" withArrow position="bottom-start">
-                  <button type="button" className="mc-project-trigger" aria-label="切换画布项目">
-                    <IconFolder size={14} stroke={1.7} />
-                    <IconChevronDown size={12} stroke={1.8} />
+                <Tooltip label="项目切换、保存与导入导出" withArrow position="bottom-start">
+                  <button type="button" className="mc-project-trigger" aria-label="切换画布项目与文件操作">
+                    <IconFolder size={14} stroke={1.8} />
+                    <IconChevronDown size={12} stroke={1.9} />
                   </button>
                 </Tooltip>
               </Menu.Target>
@@ -2161,13 +2160,36 @@ function CanvasApp({
                     </Menu.Item>
                   )
                 })}
-                <Menu.Divider />
                 <Menu.Item
                   leftSection={<IconPlus size={14} />}
                   disabled={creatingProject}
                   onClick={() => { void handleCreateNewCanvasProject() }}
                 >
                   {creatingProject ? '正在新建…' : '新建画布项目'}
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Label>画布文件</Menu.Label>
+                <Menu.Item
+                  leftSection={<IconDeviceFloppy size={14} />}
+                  disabled={!isDirty || saving}
+                  onClick={doSave}
+                  data-tour="save-button"
+                >
+                  {saving ? '保存中…' : isDirty ? '立即保存画布' : '当前已自动保存'}
+                </Menu.Item>
+                <Menu.Item leftSection={<IconDownload size={14} />} onClick={handleExportCanvas}>
+                  导出 JSON
+                </Menu.Item>
+                <Menu.Item leftSection={<IconUpload size={14} />} onClick={handleImportCanvas}>
+                  导入 JSON
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Label>工作流</Menu.Label>
+                <Menu.Item leftSection={<IconDownload size={14} />} onClick={handleExportWorkflow}>
+                  导出选中工作流
+                </Menu.Item>
+                <Menu.Item leftSection={<IconUpload size={14} />} onClick={handleImportWorkflow}>
+                  插入工作流
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
@@ -2189,55 +2211,22 @@ function CanvasApp({
               </span>
             </Tooltip>
           </div>
-
-          <div className="mc-topbar-pill mc-topbar-actions" data-ux-floating>
-            <Tooltip label="按连线关系从左到右自动整理排版" withArrow>
-              <Button
-                className="app-tidy-button"
-                size="xs"
-                variant="default"
-                onClick={() => {
-                  useRFStore.getState().autoLayoutByFlow()
-                  useUIStore.getState().setDirty(true)
-                }}
-                disabled={!hasCanvasNodes}
-              >
-                {$('一键整理')}
-              </Button>
-            </Tooltip>
-            <Button
-              className="app-save-button"
-              size="xs"
-              onClick={doSave}
-              disabled={!isDirty}
-              loading={saving}
-              data-tour="save-button"
-            >
-              {$('保存')}
-            </Button>
-            <CanvasShareTransferMenu
-              onExportCanvas={handleExportCanvas}
-              onImportCanvas={handleImportCanvas}
-              onExportWorkflow={handleExportWorkflow}
-              onImportWorkflow={handleImportWorkflow}
-            />
-            <input
-              className="app-canvas-import-input"
-              ref={importFileInputRef}
-              type="file"
-              accept=".json,application/json"
-              style={{ display: 'none' }}
-              onChange={handleImportFileChange}
-            />
-            <input
-              className="app-workflow-import-input"
-              ref={workflowImportFileInputRef}
-              type="file"
-              accept=".json,application/json"
-              style={{ display: 'none' }}
-              onChange={handleWorkflowImportFileChange}
-            />
-          </div>
+          <input
+            className="app-canvas-import-input"
+            ref={importFileInputRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={handleImportFileChange}
+          />
+          <input
+            className="app-workflow-import-input"
+            ref={workflowImportFileInputRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={handleWorkflowImportFileChange}
+          />
         </div>
         <FloatingNav className="app-floating-nav" />
         <CanvasAgentSidebar />
