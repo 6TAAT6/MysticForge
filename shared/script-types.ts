@@ -21,38 +21,38 @@ export interface SkillOverlayMeta {
 
 export const MAIN_AGENT_CATALOG: readonly MainAgentMeta[] = [
   {
-    id: 'gm3-1', label: '全流程编剧 3.1', shortLabel: '全流程编剧',
-    description: '从题材、人物和故事大纲到分场剧本，逐步打磨冲突与对白。',
+    id: 'gm3-1', label: '全流程编剧', shortLabel: '全流程编剧',
+    description: '构思人物大纲，逐集创作分场剧本。',
     defaultTaskType: 'chat', isSpecialist: false,
   },
   {
-    id: 'coauthor-2-2', label: '爆款共创 2.2', shortLabel: '爆款共创',
-    description: '拆解原作的吸引力，共创不同的故事路径，分批确认正文。',
+    id: 'coauthor-2-2', label: '参考剧再创作', shortLabel: '参考剧再创作',
+    description: '提炼参考剧骨架，衍生全新故事与分集正文。',
     defaultTaskType: 'coauthor_plan', isSpecialist: false,
   },
   {
-    id: 'vee-2-1', label: '海外竖屏短剧 2.1', shortLabel: '海外短剧',
-    description: '面向海外市场设计竖屏开场、情绪节奏和付费悬念。',
+    id: 'vee-2-1', label: '海外付费短剧', shortLabel: '海外短剧',
+    description: '竖屏黄金开场、高密冲突与集尾悬念。',
     defaultTaskType: 'chat', isSpecialist: false,
   },
   {
-    id: 'novel-1-2', label: '小说改编 1.2', shortLabel: '小说改编',
-    description: '梳理原著事实，确认全书大纲、分集细纲和视觉设定，再写剧本。',
+    id: 'novel-1-2', label: '小说转剧本', shortLabel: '小说改编',
+    description: '拆解原著章节与分集细纲，改编标准剧本。',
     defaultTaskType: 'novel_breakdown', isSpecialist: true,
   },
   {
-    id: 'teardown', label: '剧本与视频拉片', shortLabel: '拉片',
-    description: '逐镜分析开场钩子、情绪变化、反转与集尾悬念。',
+    id: 'teardown', label: '剧本拉片', shortLabel: '拉片',
+    description: '拆解开场钩子、情绪节奏与付费卡点。',
     defaultTaskType: 'text_teardown', isSpecialist: true,
   },
   {
-    id: 'scoring', label: '剧本深度评分', shortLabel: '评分',
-    description: '按五个维度打分，用原文定位问题并给出替换写法。',
+    id: 'scoring', label: '剧本评分', shortLabel: '评分',
+    description: '五维诊断打分，定位问题原句并给出改法。',
     defaultTaskType: 'deep_scoring', isSpecialist: true,
   },
   {
-    id: 'translate', label: '剧本翻译与本土化', shortLabel: '翻译',
-    description: '统一称谓和术语，按目标市场重写口语对白并核对口型时长。',
+    id: 'translate', label: '剧本翻译', shortLabel: '翻译',
+    description: '统一术语人名，多语种本土化对白对照。',
     defaultTaskType: 'single_translate', isSpecialist: true,
   },
 ];

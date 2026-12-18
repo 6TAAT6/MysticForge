@@ -4530,3 +4530,1894 @@ main { min-height: calc(100vh - 58px); }
     padding-top: 8px;
   }
 }
+
+
+/* =====================================================================
+   剧本智能体 V1.7 · 巨豹对话创作三栏沉浸模式（零事前积分标价）
+   ===================================================================== */
+main.is-script-main {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.script-studio-shell.is-jubao-mode {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0d0f15;
+}
+
+.jubao-studio-layout {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 左栏：项目与历史对话 */
+.jubao-sidebar {
+  width: 246px;
+  min-width: 246px;
+  max-height: none !important;
+  height: 100%;
+  flex-shrink: 0;
+  background: #11131b;
+  border: 0 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 0 !important;
+  padding: 0 12px 12px !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.script-studio-grid.is-rail-collapsed > .script-left-rail.jubao-sidebar {
+  display: none;
+}
+
+.jubao-sidebar-brand {
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+}
+
+.jubao-brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.28));
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  color: #7dd3fc;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.jubao-sidebar-brand > span {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: -0.2px;
+}
+
+.jubao-icon-btn {
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(226, 232, 240, 0.65);
+  background: transparent;
+  border: 0;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.jubao-icon-btn.is-mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.jubao-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
+
+.jubao-sidebar-top {
+  display: grid;
+  gap: 7px;
+  padding: 4px 0 16px;
+  flex-shrink: 0;
+}
+
+.jubao-new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: rgba(124, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  color: #ddd6fe;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.jubao-new-chat-btn:hover:not(:disabled) {
+  background: rgba(124, 92, 246, 0.24);
+  border-color: rgba(167, 139, 250, 0.48);
+}
+
+.jubao-sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: rgba(148, 163, 184, 0.78);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  cursor: text;
+}
+
+.jubao-sidebar-search:focus-within {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.jubao-sidebar-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: #f1f5f9;
+  outline: none;
+}
+
+.jubao-sidebar-search input::placeholder {
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.jubao-sidebar-search kbd {
+  font-family: inherit;
+  font-size: 11px;
+  color: rgba(148, 163, 184, 0.62);
+  white-space: nowrap;
+}
+
+.jubao-sidebar-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 6px 8px;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.75);
+  flex-shrink: 0;
+}
+
+.jubao-sidebar-projects {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jubao-project-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jubao-project-row {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  padding-right: 4px;
+  transition: background 0.14s ease;
+}
+
+.jubao-project-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.jubao-project-row.is-selected {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.jubao-project-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  color: rgba(226, 232, 240, 0.88);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.jubao-project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jubao-project-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  opacity: 0.72;
+}
+
+.jubao-project-row:hover .jubao-project-actions {
+  opacity: 1;
+}
+
+.jubao-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+
+.jubao-session-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px 8px 24px;
+  border-radius: 8px;
+  color: rgba(203, 213, 225, 0.76);
+  font-size: 12.5px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.jubao-session-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+}
+
+.jubao-session-row.is-active {
+  background: rgba(124, 92, 246, 0.17);
+  color: #ddd6fe;
+}
+
+.jubao-session-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jubao-session-row > time {
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.6);
+  flex-shrink: 0;
+}
+
+/* 中栏：对话创作主舞台 */
+.jubao-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-color: #0e1017;
+  background-image:
+    radial-gradient(circle at 50% 38%, rgba(124, 92, 246, 0.09), transparent 52%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+
+.jubao-header {
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(14, 16, 23, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.jubao-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.jubao-crumb-proj {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jubao-breadcrumb strong {
+  color: #f1f5f9;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jubao-mobile-menu-btn {
+  display: none;
+}
+
+.jubao-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.jubao-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+  flex-shrink: 0;
+}
+
+.jubao-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #86efac;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+}
+
+.jubao-conn-pill.is-warn {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.jubao-pane-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: rgba(226, 232, 240, 0.82);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.jubao-pane-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.jubao-pane-btn.is-selected {
+  color: #ddd6fe;
+  background: rgba(124, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.38);
+}
+
+.jubao-pane-count {
+  font-style: normal;
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 空对话时段问候欢迎页 */
+.jubao-welcome {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 34px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.jubao-welcome-heading {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.jubao-welcome-mark {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.jubao-welcome-emblem {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1a1f2e, #121622);
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  box-shadow: 0 10px 28px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #67e8f9;
+  display: grid;
+  place-items: center;
+}
+
+.jubao-emblem-spark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #c4b5fd;
+}
+
+.jubao-welcome h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  color: #f8fafc;
+}
+
+.jubao-welcome-dest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 9px 4px;
+  font-size: 12.5px;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.jubao-welcome-dest select {
+  background: transparent;
+  border: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jubao-welcome-dest select:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* 圆角输入舱 */
+.jubao-composer-region {
+  width: 100%;
+}
+
+.jubao-composer-box {
+  position: relative;
+  border-radius: 17px;
+  background: #171a24;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 13px 13px 10px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.jubao-composer-box:focus-within {
+  border-color: rgba(167, 139, 250, 0.52);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.34), 0 0 0 2px rgba(139, 92, 246, 0.12);
+}
+
+.jubao-attachment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 4px 10px;
+}
+
+.jubao-attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.jubao-attachment-chip.is-video {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.3);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.jubao-attachment-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jubao-attachment-chip > button {
+  display: inline-flex;
+  color: rgba(148, 163, 184, 0.8);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.jubao-attachment-chip > button:hover {
+  color: #fff;
+}
+
+.jubao-composer-input {
+  position: relative;
+}
+
+.jubao-capability-tokens,
+.jubao-msg-caps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jubao-capability-tokens {
+  padding: 0 4px 8px;
+}
+
+.jubao-msg-caps {
+  margin-bottom: 6px;
+}
+
+.jubao-cap-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.jubao-cap-token.is-skill {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.13);
+  border-color: rgba(52, 211, 153, 0.26);
+}
+
+.jubao-cap-token.is-readonly {
+  font-size: 11.5px;
+  padding: 1px 6px;
+}
+
+.jubao-cap-token-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.jubao-cap-token-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  color: inherit;
+  opacity: 0.72;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.jubao-cap-token-remove:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.jubao-composer-box textarea {
+  width: 100%;
+  min-height: 68px;
+  max-height: 220px;
+  padding: 2px 5px 8px;
+  background: transparent;
+  border: 0;
+  resize: none;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #f1f5f9;
+  outline: none;
+  display: block;
+}
+
+.jubao-composer-box textarea::placeholder {
+  color: rgba(148, 163, 184, 0.68);
+}
+
+.jubao-composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jubao-composer-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.jubao-capability-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #c4b5fd;
+  background: rgba(124, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.jubao-capability-add:hover:not(:disabled) {
+  background: rgba(124, 92, 246, 0.28);
+}
+
+.jubao-toolbar-divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+
+.jubao-model-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: rgba(226, 232, 240, 0.86);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.jubao-model-select-wrap:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.jubao-model-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0 2px 0 0;
+  font-size: 12.5px;
+  color: inherit;
+  max-width: 165px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  outline: none;
+}
+
+.jubao-model-placeholder {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.7);
+  padding: 0 6px;
+}
+
+.jubao-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: rgba(203, 213, 225, 0.8);
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jubao-text-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.jubao-text-btn.is-selected,
+.jubao-text-btn.is-accent {
+  color: #c4b5fd;
+}
+
+.jubao-text-btn.is-warn {
+  color: #fcd34d;
+}
+
+.jubao-send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #7655d8;
+  color: #fff;
+  border: 0;
+  flex-shrink: 0;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.jubao-send-btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(148, 163, 184, 0.55);
+  opacity: 1;
+}
+
+.jubao-send-btn:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.jubao-send-btn.is-stop {
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+}
+
+.jubao-composer-options {
+  margin-top: 10px;
+  padding: 11px 4px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.jubao-composer-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.86);
+}
+
+.jubao-composer-option select {
+  background: #11141d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+/* 「调用」与 `/` 能力浮层菜单 */
+.jubao-slash-menu {
+  position: fixed;
+  z-index: 1500;
+  width: min(420px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 13px;
+  background: #191c26;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.jubao-slash-group {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.jubao-slash-group + .jubao-slash-group {
+  margin-top: 10px;
+}
+
+.jubao-slash-heading {
+  padding: 9px 12px;
+  background: rgba(139, 92, 246, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.jubao-slash-group.is-skill .jubao-slash-heading {
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.jubao-slash-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ddd6fe;
+}
+
+.jubao-slash-group.is-skill .jubao-slash-heading h3 {
+  color: #6ee7b7;
+}
+
+.jubao-slash-heading p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.jubao-slash-group > button {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 9px 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+
+.jubao-slash-group > button:hover,
+.jubao-slash-group > button.is-active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.jubao-slash-group > button.is-selected {
+  background: rgba(139, 92, 246, 0.14);
+  box-shadow: inset 3px 0 0 #a78bfa;
+}
+
+.jubao-slash-group.is-skill > button.is-selected {
+  background: rgba(16, 185, 129, 0.13);
+  box-shadow: inset 3px 0 0 #34d399;
+}
+
+.jubao-slash-opt-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jubao-slash-opt-title strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jubao-slash-check {
+  color: #c4b5fd;
+}
+
+.jubao-slash-group.is-skill .jubao-slash-check {
+  color: #6ee7b7;
+}
+
+.jubao-slash-group > button small {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.8);
+  line-height: 1.45;
+}
+
+.jubao-slash-empty {
+  padding: 12px;
+  font-size: 12.5px;
+  color: rgba(148, 163, 184, 0.75);
+}
+
+/* 对话流与稿件保存交付卡 */
+.jubao-transcript-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.jubao-transcript-content {
+  max-width: 790px;
+  margin: 0 auto;
+  padding: 26px 32px 18px;
+}
+
+.jubao-conversation-dock {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 28px 14px;
+}
+
+.jubao-user-msg {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0 22px;
+}
+
+.jubao-user-bubble-wrap {
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.jubao-user-bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: #232736;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 11px 16px;
+  font-size: 14px;
+  line-height: 1.78;
+  color: #f1f5f9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jubao-msg-credit-note {
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.65);
+  padding-right: 2px;
+}
+
+.jubao-assistant-msg {
+  margin: 18px 0 24px;
+}
+
+.jubao-markdown {
+  font-size: 14px;
+  line-height: 1.78;
+  color: #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+.jubao-markdown p {
+  margin: 0 0 7px;
+  white-space: pre-wrap;
+}
+
+.jubao-md-gap {
+  height: 8px;
+}
+
+.jubao-markdown h1,
+.jubao-markdown h2,
+.jubao-markdown h3,
+.jubao-markdown h4 {
+  color: #f8fafc;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 14px 0 6px;
+}
+
+.jubao-markdown h3 { font-size: 16px; }
+.jubao-markdown h4 { font-size: 14px; color: #7dd3fc; }
+
+.jubao-markdown blockquote {
+  margin: 10px 0;
+  padding: 6px 14px;
+  border-left: 3px solid rgba(167, 139, 250, 0.5);
+  color: rgba(203, 213, 225, 0.86);
+}
+
+.jubao-delivery-card {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #161923;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.jubao-delivery-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 11px;
+  font-size: 13.5px;
+  color: #f1f5f9;
+}
+
+.jubao-delivery-icon {
+  color: #a78bfa;
+  display: inline-flex;
+}
+
+.jubao-delivery-ver {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.8);
+}
+
+.jubao-delivery-episodes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: rgba(203, 213, 225, 0.82);
+}
+
+.jubao-delivery-episodes li > span {
+  display: inline-block;
+  min-width: 56px;
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.jubao-delivery-meta {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.82);
+}
+
+.jubao-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.jubao-delivery-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+/* 思考态、错误提示、设定确认卡与下一步建议卡 */
+.jubao-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 12.5px;
+  color: #c4b5fd;
+}
+
+.jubao-thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a78bfa;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.jubao-inline-alert {
+  margin: 12px 0;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jubao-request-card {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #161923;
+  border: 1px solid rgba(139, 92, 246, 0.32);
+}
+
+.jubao-request-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c4b5fd;
+  font-size: 13px;
+}
+
+.jubao-request-card p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.65;
+}
+
+.jubao-proposal-diff small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.8);
+}
+
+.jubao-request-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.jubao-btn-primary,
+.jubao-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.jubao-btn-primary.is-compact,
+.jubao-btn-secondary.is-compact {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.jubao-btn-primary {
+  background: #7655d8;
+  color: #fff;
+  border: 0;
+}
+
+.jubao-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.jubao-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.jubao-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.jubao-next-steps {
+  margin: 18px 0 8px;
+}
+
+.jubao-next-steps-head {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.8);
+  margin-bottom: 9px;
+}
+
+.jubao-next-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.jubao-next-step-card {
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: #161923;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.jubao-next-step-card.is-recommended {
+  border-color: rgba(139, 92, 246, 0.36);
+}
+
+.jubao-next-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jubao-next-step-top strong {
+  font-size: 13px;
+  color: #f1f5f9;
+}
+
+.jubao-rec-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.18);
+}
+
+.jubao-next-step-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(148, 163, 184, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jubao-next-step-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jubao-step-send,
+.jubao-step-fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 0;
+}
+
+.jubao-step-send {
+  color: #ddd6fe;
+  background: rgba(124, 92, 246, 0.2);
+}
+
+.jubao-step-send:hover {
+  background: rgba(124, 92, 246, 0.3);
+}
+
+.jubao-step-fill {
+  color: rgba(203, 213, 225, 0.78);
+  background: transparent;
+}
+
+.jubao-step-fill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+/* 右栏：创作资料（原稿与成果 / 设定库 / 要求与备忘）与展开式稿件预览 */
+.jubao-inspector {
+  width: 284px;
+  flex-shrink: 0;
+  height: 100%;
+  background: #12151e;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.18s ease;
+}
+
+.jubao-inspector.is-reading {
+  width: clamp(340px, 35vw, 530px);
+}
+
+.jubao-inspector-header {
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.jubao-inspector-header > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e2e8f0;
+}
+
+.jubao-inspector-header strong {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.jubao-inspector-tabs {
+  display: flex;
+  gap: 14px;
+  padding: 6px 16px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.jubao-inspector-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 2px 10px;
+  font-size: 12.5px;
+  color: rgba(148, 163, 184, 0.8);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.jubao-inspector-tabs button[aria-selected='true'] {
+  color: #c4b5fd;
+  border-bottom-color: #a78bfa;
+}
+
+.jubao-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.jubao-inspector-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 16px;
+}
+
+.jubao-file-section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.85);
+  margin-bottom: 12px;
+}
+
+.jubao-file-section-head > em {
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #cbd5e1;
+}
+
+.jubao-file-section-tools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.jubao-files-empty {
+  width: 100%;
+  padding: 54px 12px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  color: rgba(148, 163, 184, 0.82);
+}
+
+.jubao-files-empty.is-static {
+  cursor: default;
+}
+
+.jubao-empty-illust {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: #1a1e2b;
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  color: #c4b5fd;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.jubao-empty-sparkle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #7dd3fc;
+}
+
+.jubao-files-empty p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.jubao-file-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.jubao-file-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  text-align: left;
+  border-radius: 7px;
+}
+
+.jubao-file-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.jubao-file-row.is-source-row {
+  align-items: center;
+}
+
+.jubao-file-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.jubao-file-icon {
+  width: 31px;
+  height: 35px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #171b26;
+  color: #c4b5fd;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.jubao-file-icon.is-source {
+  color: #5eead4;
+}
+
+.jubao-file-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.jubao-file-info strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f1f5f9;
+  overflow-wrap: anywhere;
+}
+
+.jubao-file-info small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.76);
+}
+
+.jubao-mount-pill {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(148, 163, 184, 0.85);
+  flex-shrink: 0;
+}
+
+.jubao-mount-pill.is-on {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.jubao-inspector-footer {
+  padding: 11px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.78);
+  flex-shrink: 0;
+}
+
+.jubao-inspector-footer .jubao-status-dot {
+  width: 5px;
+  height: 5px;
+}
+
+/* 设定库、要求与随手备忘紧凑样式 */
+.jubao-mini-receipt {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 12px;
+  color: #bae6fd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jubao-mini-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px;
+  border-radius: 9px;
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.jubao-mini-form select,
+.jubao-mini-form input,
+.jubao-mini-form textarea {
+  width: 100%;
+  background: #10131c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #f1f5f9;
+}
+
+.jubao-mini-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.jubao-memory-list {
+  display: grid;
+  gap: 8px;
+}
+
+.jubao-memory-card {
+  padding: 10px 11px;
+  border-radius: 8px;
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.jubao-memory-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.jubao-cat-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(139, 92, 246, 0.16);
+  color: #c4b5fd;
+}
+
+.jubao-memory-card strong {
+  font-size: 12.5px;
+  color: #f1f5f9;
+}
+
+.jubao-memory-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(203, 213, 225, 0.84);
+}
+
+.jubao-req-add-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.jubao-req-add-row input {
+  flex: 1;
+  min-width: 0;
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: #f1f5f9;
+}
+
+.jubao-req-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.jubao-req-card.is-off {
+  opacity: 0.52;
+}
+
+.jubao-notes-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.jubao-notes-section textarea {
+  width: 100%;
+  min-height: 110px;
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #f1f5f9;
+}
+
+.jubao-notes-section > span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+/* 展开式稿件预览模式 */
+.jubao-preview-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.jubao-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.jubao-preview-toolbar-left,
+.jubao-preview-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.jubao-mini-select {
+  background: #171b26;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+  color: #e2e8f0;
+  max-width: 128px;
+}
+
+.jubao-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 18px 28px;
+}
+
+.jubao-doc-kicker {
+  display: block;
+  font-size: 11.5px;
+  color: #a78bfa;
+  letter-spacing: 0.4px;
+}
+
+.jubao-doc-title {
+  margin: 6px 0 18px;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.jubao-doc-muted,
+.jubao-specialist-lead {
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(203, 213, 225, 0.85);
+  margin: 0 0 16px;
+}
+
+.jubao-manuscript-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jubao-editor-area {
+  min-height: 420px;
+  height: 100%;
+}
+
+.jubao-preview-stats {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.jubao-preview-loading {
+  padding: 40px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+/* 极简新建项目弹窗 */
+.jubao-create-proj-dialog {
+  width: min(380px, calc(100vw - 32px));
+}
+
+.jubao-create-proj-form {
+  display: grid;
+  gap: 14px;
+}
+
+.jubao-create-proj-form > input {
+  width: 100%;
+  background: #10131c;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 13.5px;
+  color: #f1f5f9;
+}
+
+.jubao-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.jubao-mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .jubao-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .jubao-desktop-expand {
+    display: none;
+  }
+
+  .jubao-sidebar.script-pane {
+    position: fixed;
+    z-index: 90;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    display: none !important;
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .jubao-sidebar.script-pane.is-mobile-open {
+    display: flex !important;
+  }
+
+  .jubao-mobile-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 85;
+    inset: 56px 0 0;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .jubao-inspector,
+  .jubao-inspector.is-reading {
+    position: fixed;
+    z-index: 88;
+    top: 56px;
+    bottom: 0;
+    right: 0;
+    width: min(92vw, 420px);
+    height: auto;
+    box-shadow: -16px 0 42px rgba(0, 0, 0, 0.65);
+  }
+
+  .jubao-conn-pill > span:last-child {
+    display: none;
+  }
+
+  .jubao-welcome {
+    padding: 20px 16px 30px;
+  }
+
+  .jubao-welcome h1 {
+    font-size: 23px;
+  }
+
+  .jubao-transcript-content {
+    padding: 18px 16px 14px;
+  }
+
+  .jubao-conversation-dock {
+    padding: 0 12px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .jubao-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .jubao-breadcrumb > svg:not(:first-child),
+  .jubao-crumb-proj {
+    display: none;
+  }
+  .jubao-conn-pill {
+    display: none;
+  }
+}

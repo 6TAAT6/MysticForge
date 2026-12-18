@@ -298,7 +298,7 @@ test('守卫检查：内置画布已深度切换为 MIT TapCanvas，禁用第三
   assert.match(tapLicense, /MIT License/, '必须保留 TapCanvas 上游 MIT 许可证声明');
 });
 
-test('守卫检查：剧本智能体门户采用「写一部新剧主卡 + 四大纯剧本专项」，不含视频生片、分镜图、质检及画布媒资页签', () => {
+test('守卫检查：剧本智能体直入三栏对话创作工作台（左栏项目对话、中间问候输入舱、右栏创作资料），事前零积分标价', () => {
   assert.deepEqual(
     SCRIPT_AGENT_TOOLS.map((t) => t.title),
     ['剧本拉片', '剧本评分', '小说转剧本', '剧本翻译'],
@@ -306,13 +306,20 @@ test('守卫检查：剧本智能体门户采用「写一部新剧主卡 + 四�
   );
   const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
   const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
-  const scriptBlockStart = mainSrc.indexOf('{isScriptRoute && (');
-  const scriptBlockEnd = mainSrc.indexOf('{user && selectedProject && selectedProject.kind === \'studio\' && (', scriptBlockStart);
-  assert.ok(scriptBlockStart > 0 && scriptBlockEnd > scriptBlockStart, '应能定位剧本智能体渲染区块');
-  const scriptBlock = mainSrc.slice(scriptBlockStart, scriptBlockEnd);
-  assert.match(scriptBlock, /写一部新剧/, '剧本智能体门户须展示写一部新剧首推主卡');
-  assert.match(scriptBlock, /SCRIPT_AGENT_TOOLS\.map/, '剧本智能体必须只渲染 SCRIPT_AGENT_TOOLS');
-  assert.doesNotMatch(scriptBlock, /\bAGENT_TOOLS\.map|['"]画布['"]|['"]媒资['"]|质检/, '剧本智能体区块不得混入非剧本工具、质检或画布/媒资页签');
+  const wsSrc = fs.readFileSync(path.join(repoRoot, 'src/components/ScriptStudioWorkspace.tsx'), 'utf8');
+  const cfgSrc = fs.readFileSync(path.join(repoRoot, 'src/config.ts'), 'utf8');
+
+  assert.match(mainSrc, /const activeStudioProject =/, '顶栏剧本智能体路由必须直接解析当前激活剧本项目进入三栏工作台');
+  assert.doesNotMatch(mainSrc, /script-portal-12|写一部新剧/, '剧本智能体路由不得再渲染冗余卡片门户页');
+  assert.match(wsSrc, /开始创作吧！/, '空对话状态须展示时段问候欢迎页');
+  assert.match(wsSrc, /创作资料/, '右侧栏须提供创作资料面板收存原稿与成果');
+  assert.match(wsSrc, /已消耗 \$\{msg\.creditCost\} 积分/, '对话历史须在任务实际消耗完成后展示已消耗积分');
+  assert.doesNotMatch(
+    wsSrc,
+    /不扣积分|不扣分|开始前预扣|共 \$\{currentCreditCost\} 积分|✦ \$\{verifiedCost\}|单轮讨论\/大纲 · 5 积分|连写 3 集正文 · 15 积分/,
+    '剧本工作台所有发送前按钮、菜单、空态和建议卡一律不得提前显示积分标价或冗余解释',
+  );
+  assert.doesNotMatch(cfgSrc, /priceHint:\s*['"]/, '首页工具卡配置不得携带事前积分价格标签');
 });
 
 test('防回归守卫：画布持久化保留本站相对媒体与待生成节点、严格刷盘不伪成功、跨账号不重放且零第三方外链与零拷贝契约', () => {
@@ -474,6 +481,19 @@ test('防回归守卫：全站独立弹窗必须使用原生 dialog.showModal() 
       /\.showModal\s*\(/,
       `${file} 必须在挂载时调用 showModal() 打开顶层对话框，避免被全屏工作区遮挡`,
     );
+    for (const forbidden of ['modal-backdrop', 'modal-card', 'modal-head']) {
+      if (new RegExp(`className=[^\\n]*\\b${forbidden}\\b`).test(src)) {
+        assert.match(
+          css,
+          new RegExp(`\\.${forbidden}(?![a-zA-Z0-9_-])`),
+          `${file} 使用了未在 src/styles.css 中定义的 .${forbidden}，请改用原生 <dialog className="dialog"> 与 .dialog-head`,
+        );
+      }
+    }
+  }
+  const allComponentFiles = fs.readdirSync(modalDir).filter((name) => name.endsWith('.tsx'));
+  for (const file of allComponentFiles) {
+    const src = fs.readFileSync(path.join(modalDir, file), 'utf8');
     for (const forbidden of ['modal-backdrop', 'modal-card', 'modal-head']) {
       if (new RegExp(`className=[^\\n]*\\b${forbidden}\\b`).test(src)) {
         assert.match(

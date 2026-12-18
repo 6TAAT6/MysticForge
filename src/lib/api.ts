@@ -730,13 +730,15 @@ export async function streamScriptSessionTurn(
     if (resp.status === 401) notifyUnauthorized(reqEpoch);
     const raw = await resp.text().catch(() => '');
     let errMsg = `请求失败（${resp.status}）`;
+    let errDetails: unknown;
     try {
       const parsed = JSON.parse(raw) as { error?: string };
+      errDetails = parsed;
       if (parsed.error) errMsg = parsed.error;
     } catch {
       // 保留默认状态提示
     }
-    throw new ApiError(errMsg, resp.status);
+    throw new ApiError(errMsg, resp.status, errDetails);
   }
 
   if (!resp.body) throw new ApiError('服务未返回流式响应', 502);
