@@ -298,18 +298,19 @@ test('守卫检查：内置画布已深度切换为 MIT TapCanvas，禁用第三
   assert.match(tapLicense, /MIT License/, '必须保留 TapCanvas 上游 MIT 许可证声明');
 });
 
-test('守卫检查：剧本智能体只保留纯剧本能力（剧本拉片 / 剧本评分 / 小说转剧本 / 剧本翻译），不含视频、分镜图、质检及画布媒资页签', () => {
+test('守卫检查：剧本智能体门户采用「写一部新剧主卡 + 四大纯剧本专项」，不含视频生片、分镜图、质检及画布媒资页签', () => {
   assert.deepEqual(
     SCRIPT_AGENT_TOOLS.map((t) => t.title),
     ['剧本拉片', '剧本评分', '小说转剧本', '剧本翻译'],
-    '剧本智能体必须仅保留纯剧本相关工具',
+    '剧本智能体专项必须仅保留纯剧本相关工具',
   );
   const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
   const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
   const scriptBlockStart = mainSrc.indexOf('{isScriptRoute && (');
-  const scriptBlockEnd = mainSrc.indexOf('{user && selectedProject && (', scriptBlockStart);
+  const scriptBlockEnd = mainSrc.indexOf('{user && selectedProject && selectedProject.kind === \'studio\' && (', scriptBlockStart);
   assert.ok(scriptBlockStart > 0 && scriptBlockEnd > scriptBlockStart, '应能定位剧本智能体渲染区块');
   const scriptBlock = mainSrc.slice(scriptBlockStart, scriptBlockEnd);
+  assert.match(scriptBlock, /写一部新剧/, '剧本智能体门户须展示写一部新剧首推主卡');
   assert.match(scriptBlock, /SCRIPT_AGENT_TOOLS\.map/, '剧本智能体必须只渲染 SCRIPT_AGENT_TOOLS');
   assert.doesNotMatch(scriptBlock, /\bAGENT_TOOLS\.map|['"]画布['"]|['"]媒资['"]|质检/, '剧本智能体区块不得混入非剧本工具、质检或画布/媒资页签');
 });
@@ -483,4 +484,216 @@ test('防回归守卫：全站独立弹窗必须使用原生 dialog.showModal() 
       }
     }
   }
+});
+
+
+test('防回归守卫：剧本智能体沉浸工作台按 studio 类型分流、CRLF 与断流异常精确识别、契约计费对齐并正确解析 SRT/VTT 字幕', async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const mainSrc = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf8');
+  const wsSrc = fs.readFileSync(path.join(root, 'src/components/ScriptStudioWorkspace.tsx'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+
+  assert.match(mainSrc, /selectedProject\.kind === 'studio'/, '仅 studio 类型项目进入剧本智能体沉浸工作台，防止误伤 audio 项目');
+  assert.match(mainSrc, /selectedProject\.kind !== 'studio'/, '非 studio 项目须保留独立详情视图');
+  assert.match(wsSrc, /registerBeforeUpdateHook/, '剧本工作台必须注册热更新流式生成与改稿防丢稿守卫');
+  assert.match(wsSrc, /inflightDocSaveRef/, '剧本手改保存必须采用单飞串行队列按修订号推进基线');
+  assert.match(wsSrc, /returnLocateState\.reportDocId/, '从原稿返回五维评分时必须恢复所查看的历史评分报告 ID');
+  assert.match(wsSrc, /lockedTarget\.expectedRevision/, '拆分镜写入画布必须携带确认前锁定的 expectedRevision');
+  assert.match(cssSrc, /\.script-studio-grid\.is-rail-collapsed\s*>\s*\.script-left-rail\s*\{\s*display:\s*none;/, '桌面折叠集数栏必须隐藏左栏防止窄屏回缩挤占三栏');
+  assert.match(cssSrc, /\.script-shot-card\.is-ice-pinned/, '镜头卡须具备组合选择器确保 2px 冰青定位线不被基础边框覆盖');
+
+  // 1. 行为测试：前端 SSE 流解析器兼容跨块拆分 CR/LF、捕获读流异常/首包前断网异常，并拦截冲突终态事件（B03）
+  const { streamScriptSessionTurn, StreamDisconnectedError } = await import('../../src/lib/api.ts');
+  const originalFetch = globalThis.fetch;
+  try {
+    let doneText = '';
+    let metaSeen = false;
+    let doneCount = 0;
+    const enc = new TextEncoder();
+    // 故意把 \r 与 \n 拆在相邻字节块边界，检验跨块 carryCr 不会把单个 \r\n 误拆成空行
+    const splitChunks = [
+      'event: meta\r',
+      '\ndata: {"userMessageId":"u1","creditCost":5,"credits":95,"modelLabel":"M"}\r',
+      '\n\r',
+      '\nevent: delta\r',
+      '\ndata: {"text":"你好"}\r\n\r\nevent: done\r',
+      '\ndata: {"assistantMessage":{"id":"a1","sessionId":"s1","role":"assistant","content":"你好","mainAgent":"gm3-1","skillOverlays":[],"suggestions":[],"proposals":[],"creditCost":0,"createdAt":1},"document":null,"bible":[],"requirements":[],"credits":95}\r',
+      '\n\r',
+      '\n',
+    ];
+    globalThis.fetch = (async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(ctrl) {
+            for (const c of splitChunks) ctrl.enqueue(enc.encode(c));
+            ctrl.close();
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+      )) as typeof fetch;
+
+    await streamScriptSessionTurn(
+      's1',
+      { prompt: '测试跨块CRLF', taskType: 'chat', idempotencyKey: 'crlf-key-1' },
+      {
+        onMeta: () => {
+          metaSeen = true;
+        },
+        onDelta: (t) => {
+          doneText += t;
+        },
+        onDone: () => {
+          doneCount += 1;
+        },
+      },
+    );
+    assert.equal(metaSeen, true, '跨块拆分的 CRLF 不得导致 meta 事件丢失');
+    assert.equal(doneText, '你好');
+    assert.equal(doneCount, 1);
+
+    // 模拟读完 meta 后底层流直接以 TypeError('terminated') 拒绝（必须统一包装为 StreamDisconnectedError 且保留 clientTaskKey）
+    globalThis.fetch = (async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(ctrl) {
+            ctrl.enqueue(
+              enc.encode('event: meta\ndata: {"userMessageId":"u2","creditCost":5,"credits":95,"modelLabel":"M"}\n\n'),
+            );
+          },
+          pull() {
+            throw new TypeError('terminated');
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+      )) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        streamScriptSessionTurn(
+          's1',
+          { prompt: '测试读流TypeError', taskType: 'chat', idempotencyKey: 'read-err-key' },
+          {},
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof StreamDisconnectedError);
+        assert.equal(err.afterMeta, true);
+        assert.equal(err.clientTaskKey, 'read-err-key');
+        return true;
+      },
+    );
+
+    // 模拟首包返回前 fetch 网络层直接抛异常（无法排除请求已抵达服务端，必须包装为 StreamDisconnectedError 供按键查账）
+    globalThis.fetch = (async () => {
+      throw new TypeError('Failed to fetch');
+    }) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        streamScriptSessionTurn(
+          's1',
+          { prompt: '测试首包前网络异常', taskType: 'chat', idempotencyKey: 'net-err-key' },
+          {},
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof StreamDisconnectedError);
+        assert.equal(err.afterMeta, false);
+        assert.equal(err.clientTaskKey, 'net-err-key');
+        return true;
+      },
+    );
+
+    // 模拟同一流内先后收到 done 与 error 冲突终态：不得提前触发 onDone，须抛 StreamDisconnectedError 交由账本查询裁决
+    let prematureDone = false;
+    globalThis.fetch = (async () =>
+      new Response(
+        'event: meta\ndata: {"userMessageId":"u3","creditCost":5,"credits":95,"modelLabel":"M"}\n\n' +
+          'event: done\ndata: {"assistantMessage":null,"document":null,"bible":[],"requirements":[],"credits":95}\n\n' +
+          'event: error\ndata: {"error":"冲突错误","refundedCredits":5,"credits":100}\n\n',
+        { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+      )) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        streamScriptSessionTurn(
+          's1',
+          { prompt: '测试冲突终态', taskType: 'chat', idempotencyKey: 'conflict-term-key' },
+          {
+            onDone: () => {
+              prematureDone = true;
+            },
+          },
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof StreamDisconnectedError);
+        assert.equal(err.afterMeta, true);
+        assert.equal(err.clientTaskKey, 'conflict-term-key');
+        return true;
+      },
+    );
+    assert.equal(prematureDone, false, '冲突终态流不得提前执行 onDone');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  // 2. 行为测试：建议卡主编剧推断与权威契约双向计费校验（B04）
+  const { inferMainAgentForTask, validateScriptTurnContract } = await import('../../shared/script-types.ts');
+  assert.equal(inferMainAgentForTask('deep_scoring', 'gm3-1'), 'scoring');
+  assert.equal(inferMainAgentForTask('polish', 'scoring'), 'gm3-1');
+  assert.equal(
+    validateScriptTurnContract({
+      mainAgent: 'gm3-1',
+      taskType: 'text_teardown',
+      hasVideoShots: false,
+      hasTranslationLanguage: false,
+    }).ok,
+    false,
+    '普通主编剧不得混跑专项拉片任务类型',
+  );
+  assert.equal(
+    validateScriptTurnContract({
+      mainAgent: 'teardown',
+      taskType: 'video_teardown',
+      hasVideoPayload: true,
+      hasVideoShots: false,
+      hasTranslationLanguage: false,
+    }).ok,
+    false,
+    '携带空视频载荷的视频拉片必须在预扣前拒绝',
+  );
+  assert.equal(
+    validateScriptTurnContract({
+      mainAgent: 'teardown',
+      taskType: 'text_teardown',
+      hasVideoShots: true,
+      hasTranslationLanguage: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    validateScriptTurnContract({
+      mainAgent: 'translate',
+      taskType: 'single_translate',
+      hasVideoShots: false,
+      hasTranslationLanguage: true,
+      isMultiEpisodeContent: true,
+    }).status,
+    409,
+  );
+
+  // 3. 行为测试：SRT / VTT 字幕与同构章节切分
+  const { parseSubtitleCues } = await import('../../src/utils/videoTeardown.ts');
+  const { splitManuscriptIntoChapters } = await import('../../shared/script-manuscript-core.ts');
+  const chapters = splitManuscriptIntoChapters('第1集 开端\n△雨夜。\n第2集 升级\n△追逐。');
+  assert.equal(chapters.length, 2);
+  assert.ok(chapters[1].startOffset > chapters[0].startOffset);
+
+  const srt = `1\n00:00:00,500 --> 00:00:02,800\n别开门！\n\n2\n00:00:03,100 --> 00:00:05,000\n屋里还有第三个人。`;
+  const vtt = `WEBVTT\n\n00:01.000 --> 00:03.500\n<i>监控画面闪烁</i>`;
+  const srtCues = parseSubtitleCues(srt);
+  const vttCues = parseSubtitleCues(vtt);
+  assert.equal(srtCues.length, 2);
+  assert.equal(srtCues[0].startSec, 0.5);
+  assert.equal(srtCues[0].text, '别开门！');
+  assert.equal(vttCues.length, 1);
+  assert.equal(vttCues[0].text, '监控画面闪烁');
 });

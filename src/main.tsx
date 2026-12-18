@@ -91,7 +91,21 @@ import { clearCanvasBrowserState } from './lib/canvas-session';
 import type { CanvasFlushResult, CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
+import { ScriptStudioWorkspace, type ScriptInitialLaunch } from './components/ScriptStudioWorkspace';
 import { UpdateNoticeBar } from './components/UpdateNoticeBar';
+import {
+  MAIN_AGENT_CATALOG,
+  resolveScriptTaskCreditCost,
+  type MainAgentId,
+  type ScriptTaskType,
+  type SkillOverlayId,
+  type TranslationConfig,
+} from '../shared/script-types';
+import {
+  parseSubtitleCues,
+  preprocessVideoForTeardown,
+  type VideoPreprocessResult,
+} from './utils/videoTeardown';
 import {
   clearRestorePosition,
   lazyWithRetry,
@@ -270,6 +284,33 @@ function Dialog({
   );
 }
 
+const HERO_SCRIPT_TOOL: AgentToolItem = {
+  id: 'script-full-create',
+  title: '写一部新剧',
+  description: '从一句话开始，定人物、写分集剧本，再拆成分镜',
+  tag: 'Agent',
+  icon: 'agent',
+  kind: 'studio',
+  style: '真人',
+  placeholder: '写下你的故事想法、人物关系或前三集反转构思（也可留空直接建空白项目）…',
+  starterTemplate: '',
+  canvasSeedTitle: '全流程剧本共创',
+  priceHint: '共创 ✦ 5 ｜ 连写 3 集 ✦ 15',
+  actionVerb: '写大纲',
+  defaultMainAgent: 'gm3-1',
+  defaultTaskType: 'chat',
+};
+
+function fileBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return window.btoa(binary);
+}
+
 type Modal =
   | { type: 'auth' }
   | { type: 'credits' }
@@ -364,6 +405,7 @@ export function AppShell() {
   const [assetSubTab, setAssetSubTab] = useState<'items' | 'canvas-library' | 'trash'>('items');
   const [canvasWorkspaceMounted, setCanvasWorkspaceMounted] = useState(false);
   const [canvasReloadSignal, setCanvasReloadSignal] = useState(0);
+  const [pendingCanvasRefreshByProject, setPendingCanvasRefreshByProject] = useState<Record<string, number>>({});
   const [modelsVersion, setModelsVersion] = useState(0);
   const canvasFlushRef = useRef<(() => Promise<CanvasFlushResult>) | null>(null);
   const [sortNewest, setSortNewest] = useState(true);
@@ -378,6 +420,10 @@ export function AppShell() {
   const [galleryCategory, setGalleryCategory] = useState<(typeof GALLERY_CATEGORIES)[number]>('精选大片');
   const composerInputRef = useRef<HTMLTextAreaElement>(null);
   const composerPulseTimerRef = useRef<number | null>(null);
+  const [pendingScriptLaunch, setPendingScriptLaunch] = useState<{
+    projectId: string;
+    launch: ScriptInitialLaunch;
+  } | null>(null);
 
   // 当 401 发生且本地应急存储写入失败时，在 AppShell 层持久保留待恢复内容并硬拦截刷新（不随编辑器卸载丢失）
   const [blockedRecoveryDraft, setBlockedRecoveryDraft] = useState<{
@@ -392,7 +438,9 @@ export function AppShell() {
   currentUserIdRef.current = user?.id ?? null;
 
   const activeExitGuardRef = useRef<(() => Promise<boolean>) | null>(null);
+  const extraExitGuardsRef = useRef<Set<() => Promise<boolean>>>(new Set());
   const emergencyDraftSaverRef = useRef<(() => EmergencyDraftSaveOutcome) | null>(null);
+  const extraEmergencySaversRef = useRef<Set<() => EmergencyDraftSaveOutcome>>(new Set());
   const displayedRouteRef = useRef(route);
   const routeChangeVersionRef = useRef(0);
   const pendingActionRef = useRef<((freshProjects: ProjectRecord[], status: WorkspaceStatus) => void) | null>(null);
@@ -404,6 +452,33 @@ export function AppShell() {
     },
     [],
   );
+
+  const addEmergencyDraftSaver = useCallback((saver: () => EmergencyDraftSaveOutcome) => {
+    extraEmergencySaversRef.current.add(saver);
+    return () => {
+      extraEmergencySaversRef.current.delete(saver);
+    };
+  }, []);
+
+  const runAllEmergencyDraftSavers = useCallback((): EmergencyDraftSaveOutcome | undefined => {
+    const outcomes: EmergencyDraftSaveOutcome[] = [];
+    if (emergencyDraftSaverRef.current) outcomes.push(emergencyDraftSaverRef.current());
+    for (const fn of extraEmergencySaversRef.current) {
+      outcomes.push(fn());
+    }
+    const dirtyOutcomes = outcomes.filter((o) => o.hasDirty);
+    if (!dirtyOutcomes.length) return undefined;
+    const allSaved = dirtyOutcomes.every((o) => o.saved);
+    return {
+      hasDirty: true,
+      saved: allSaved,
+      label: dirtyOutcomes.map((o) => o.label).join('、'),
+      backupText: dirtyOutcomes
+        .filter((o) => !o.saved && o.backupText)
+        .map((o) => `【${o.label}】\n${o.backupText}`)
+        .join('\n\n'),
+    };
+  }, []);
 
   // AppShell 层持久化防丢稿钩子：即使编辑器因 401 卸载，若存在未落盘的孤本草稿仍强拦截更新刷新
   useEffect(() => {
@@ -427,6 +502,7 @@ export function AppShell() {
     setWorkspaceError('');
     setProfileOpen(false);
     setCanvasWorkspaceMounted(false);
+    setPendingCanvasRefreshByProject({});
     pendingActionRef.current = null;
     clearRestorePosition();
     clearCanvasBrowserState(options);
@@ -472,6 +548,7 @@ export function AppShell() {
           setWorkspaceError('');
           setProfileOpen(false);
           setCanvasWorkspaceMounted(false);
+          setPendingCanvasRefreshByProject({});
           pendingActionRef.current = null;
           clearRestorePosition();
           clearCanvasBrowserState({ preserveDraftForUserId: res.user.id });
@@ -501,7 +578,7 @@ export function AppShell() {
     const unsubscribe401 = subscribeUnauthorized((reqEpoch) => {
       if (reqEpoch !== getApiAuthEpoch()) return;
       const ownerId = currentUserIdRef.current;
-      const saveOutcome = emergencyDraftSaverRef.current?.();
+      const saveOutcome = runAllEmergencyDraftSavers();
       advanceApiAuthEpoch();
       clearPrivateClientState(ownerId ? { preserveDraftForUserId: ownerId } : undefined);
       setAuthLoaded(true);
@@ -585,7 +662,17 @@ export function AppShell() {
       const next = location.hash.slice(1) || '/';
       const version = ++routeChangeVersionRef.current;
       if (next === displayedRouteRef.current) return;
-      const canLeave = !activeExitGuardRef.current || (await activeExitGuardRef.current());
+      const canLeavePrimary = !activeExitGuardRef.current || (await activeExitGuardRef.current());
+      let canLeaveExtras = canLeavePrimary;
+      if (canLeaveExtras) {
+        for (const guard of extraExitGuardsRef.current) {
+          if (!(await guard())) {
+            canLeaveExtras = false;
+            break;
+          }
+        }
+      }
+      const canLeave = canLeavePrimary && canLeaveExtras;
       if (version !== routeChangeVersionRef.current) return;
       if (!canLeave) {
         history.replaceState(null, '', `${location.pathname}${location.search}#${displayedRouteRef.current}`);
@@ -633,6 +720,13 @@ export function AppShell() {
 
   const registerExitGuard = useCallback((guard: (() => Promise<boolean>) | null) => {
     activeExitGuardRef.current = guard;
+  }, []);
+
+  const addExitGuard = useCallback((guard: () => Promise<boolean>) => {
+    extraExitGuardsRef.current.add(guard);
+    return () => {
+      extraExitGuardsRef.current.delete(guard);
+    };
   }, []);
 
   const navigate = useCallback((next: string) => {
@@ -705,6 +799,9 @@ export function AppShell() {
     if (activeExitGuardRef.current) {
       const canLeave = await activeExitGuardRef.current();
       if (!canLeave) return;
+    }
+    for (const guard of extraExitGuardsRef.current) {
+      if (!(await guard())) return;
     }
     if (canvasFlushRef.current) {
       const flushed = await canvasFlushRef.current();
@@ -895,29 +992,239 @@ export function AppShell() {
     }
   };
 
-  const launchAgentToolProject = async (tool: AgentToolItem, rawName: string, style: string, rawBrief: string) => {
+  const quickCreateScriptWithAgent = async (agentId: MainAgentId, label: string) => {
     const reqEpoch = getApiAuthEpoch();
-    const trimmedBrief = rawBrief.trim();
-    const projectName = rawName.trim() || `${tool.title} · 新项目`;
-    const description = trimmedBrief
-      ? `【${tool.title}】\n${trimmedBrief}`
-      : tool.starterTemplate;
     try {
       const res = await api.createProject({
-        name: projectName,
-        kind: tool.kind,
-        style,
-        description,
-        canvasData: tool.kind === 'canvas' ? buildToolSeededCanvas(tool, trimmedBrief, style) : undefined,
+        name: `${label} · 新剧本`,
+        kind: 'studio',
+        style: '真人',
+        description: '',
       });
       if (reqEpoch !== getApiAuthEpoch()) return;
       setProjects((prev) => [res.project, ...prev]);
-      setModal(null);
-      setToast(`已通过「${tool.title}」创建项目并进入工作台`);
-      navigate(tool.kind === 'canvas' ? `/canvas/${res.project.id}` : `/projects/${res.project.id}`);
+      const agentMeta = MAIN_AGENT_CATALOG.find((a) => a.id === agentId);
+      setPendingScriptLaunch({
+        projectId: res.project.id,
+        launch: {
+          launchKey: `quick-${res.project.id}-${Date.now()}`,
+          mainAgent: agentId,
+          taskType: agentMeta?.defaultTaskType ?? 'chat',
+          skillOverlays: [],
+          prompt: '',
+        },
+      });
+      setToast(`已创建空白剧本项目（未扣积分）`);
+      navigate(`/projects/${res.project.id}`);
     } catch (err) {
       if (reqEpoch !== getApiAuthEpoch()) return;
-      setSaveError(err instanceof ApiError ? err.message : '启动工具失败，请稍后重试');
+      setToast(err instanceof ApiError ? err.message : '创建剧本项目失败');
+    }
+  };
+
+  const launchAgentToolProject = async (
+    tool: AgentToolItem,
+    rawName: string,
+    style: string,
+    rawBrief: string,
+    extra?: {
+      files?: File[];
+      preprocessedVideoMap?: Map<File, VideoPreprocessResult>;
+      taskTypeOverride?: ScriptTaskType;
+      translationConfig?: TranslationConfig;
+      signal?: AbortSignal;
+      onStageProgress?: (msg: string) => void;
+    },
+  ) => {
+    const reqEpoch = getApiAuthEpoch();
+    const isCancelled = () => Boolean(extra?.signal?.aborted) || reqEpoch !== getApiAuthEpoch();
+    const trimmedBrief = rawBrief.trim();
+    const projectName = rawName.trim() || `${tool.title} · 新项目`;
+    const files = extra?.files ?? [];
+
+    if (tool.kind === 'canvas') {
+      const description = trimmedBrief ? `【${tool.title}】\n${trimmedBrief}` : tool.starterTemplate;
+      try {
+        const res = await api.createProject({
+          name: projectName,
+          kind: tool.kind,
+          style,
+          description,
+          canvasData: buildToolSeededCanvas(tool, trimmedBrief, style),
+        });
+        if (isCancelled()) return;
+        setProjects((prev) => [res.project, ...prev]);
+        setModal(null);
+        setToast(`已创建「${projectName}」并进入智能画布`);
+        navigate(`/canvas/${res.project.id}`);
+      } catch (err) {
+        if (isCancelled()) return;
+        setSaveError(err instanceof ApiError ? err.message : '启动工具失败，请稍后重试');
+      }
+      return;
+    }
+
+    let createdProject: ProjectRecord | null = null;
+    try {
+      extra?.onStageProgress?.('正在创建剧本项目…');
+      const res = await api.createProject({
+        name: projectName,
+        kind: 'studio',
+        style,
+        description: '',
+      });
+      if (isCancelled()) return;
+      createdProject = res.project;
+      setProjects((prev) => [res.project, ...prev]);
+
+      const mainAgent: MainAgentId = tool.defaultMainAgent ?? 'gm3-1';
+      const skillOverlays: SkillOverlayId[] = tool.defaultSkillOverlays ? [...tool.defaultSkillOverlays] : [];
+      let taskType: ScriptTaskType = extra?.taskTypeOverride ?? tool.defaultTaskType ?? 'chat';
+      const materialIds: string[] = [];
+      let videoPayload: ScriptInitialLaunch['videoPayload'] | undefined;
+      let autoVideoPrompt = '';
+
+      for (const file of files) {
+        if (isCancelled()) return;
+        const lower = file.name.toLowerCase();
+        const isVideo =
+          file.type.startsWith('video/') || lower.endsWith('.mp4') || lower.endsWith('.mov') || lower.endsWith('.webm');
+        if (isVideo) {
+          taskType = 'video_teardown';
+          const pre =
+            extra?.preprocessedVideoMap?.get(file) ??
+            (await preprocessVideoForTeardown(
+              file,
+              (p) => {
+                if (!isCancelled()) extra?.onStageProgress?.(p.message);
+              },
+              extra?.signal,
+            ));
+          if (isCancelled()) return;
+          const matRes = await api.uploadScriptMaterial(res.project.id, {
+            name: file.name,
+            mimeType: file.type || 'video/mp4',
+            kind: 'video',
+            meta: {
+              durationSec: pre.durationSec,
+              width: pre.width,
+              height: pre.height,
+              shotCount: pre.shots.length,
+              coverage: pre.coverage,
+            },
+          });
+          if (isCancelled()) return;
+          materialIds.push(matRes.material.id);
+          videoPayload = {
+            shots: pre.shots,
+            wavBase64: pre.wavBase64,
+            durationSec: pre.durationSec,
+            coverage: pre.coverage,
+          };
+          autoVideoPrompt = `已上传参考视频《${file.name}》（分析区间 0–${pre.coverage.analyzedDurationSec}s / 全长 ${pre.coverage.totalDurationSec}s），请结合关键帧与音轨拆解前 3 秒黄金钩子、情绪变化与付费点。`;
+        } else if (lower.endsWith('.docx')) {
+          extra?.onStageProgress?.(`正在上传《${file.name}》…`);
+          const buf = await file.arrayBuffer();
+          if (isCancelled()) return;
+          const matRes = await api.uploadScriptMaterial(res.project.id, {
+            name: file.name,
+            mimeType: file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            kind: 'document',
+            docxBase64: fileBufferToBase64(buf),
+          });
+          if (isCancelled()) return;
+          materialIds.push(matRes.material.id);
+        } else {
+          extra?.onStageProgress?.(`正在上传《${file.name}》…`);
+          const rawText = await file.text();
+          if (isCancelled()) return;
+          const isSub = lower.endsWith('.srt') || lower.endsWith('.vtt');
+          const cues = isSub ? parseSubtitleCues(rawText) : [];
+          const textContent = cues.length
+            ? cues.map((c) => `[${c.startSec}s - ${c.endSec}s] ${c.text}`).join('\n')
+            : rawText;
+          const matRes = await api.uploadScriptMaterial(res.project.id, {
+            name: file.name,
+            mimeType: file.type || 'text/plain',
+            kind: isSub ? 'subtitle' : 'document',
+            textContent,
+          });
+          if (isCancelled()) return;
+          materialIds.push(matRes.material.id);
+        }
+      }
+
+      // 将用户在专项弹窗中直接粘贴的剧本/小说原文落为原稿素材，与创作者指令隔离，杜绝把剧本台词误提为硬要求（B09）
+      const isSpecialistInput =
+        ['script-breakdown', 'script-scoring', 'novel-to-script', 'script-translate', 'drama-qc'].includes(tool.id) &&
+        files.length === 0 &&
+        trimmedBrief.length > 0;
+      const looksLikePastedManuscript =
+        trimmedBrief.length > 220 ||
+        /^△/mu.test(trimmedBrief) ||
+        /^[^\s：:，。]{1,12}[：:]/mu.test(trimmedBrief) ||
+        /^第\s*[0-9零一二三四五六七八九十百]+\s*[集章]/mu.test(trimmedBrief);
+
+      let userInstruction = trimmedBrief;
+      if (isSpecialistInput || (files.length === 0 && looksLikePastedManuscript)) {
+        extra?.onStageProgress?.('正在保存粘贴的原稿内容…');
+        const pastedMat = await api.uploadScriptMaterial(res.project.id, {
+          name: `${projectName} · 粘贴原稿.txt`,
+          mimeType: 'text/plain',
+          kind: 'document',
+          textContent: trimmedBrief,
+        });
+        if (isCancelled()) return;
+        materialIds.push(pastedMat.material.id);
+        userInstruction = '';
+      }
+
+      const defaultSpecialistPrompt =
+        tool.id === 'drama-qc'
+          ? '请对已提供的剧本或字幕文稿逐场排查平台内容合规风险原句，并给出保留戏剧冲突的替换改法。'
+          : mainAgent === 'scoring'
+            ? '请对已提供的剧本按五个维度进行深度评分，并引用具体原句给出修改建议。'
+            : mainAgent === 'novel-1-2'
+              ? '请先按章节拆解这部原著小说事实摘要，并规划全书短剧改编大纲供我确认。'
+              : mainAgent === 'translate'
+                ? `请先提取全剧统一术语表，再将对白按${extra?.translationConfig?.targetMarket || '当地'}习惯翻译为地道${extra?.translationConfig?.dialogueLanguage || '英语'}并双语对照展示。`
+                : mainAgent === 'teardown'
+                  ? '请拆解这份剧本/字幕的开场前 3 秒钩子、情绪变化曲线、集尾付费点与可复用反转骨架。'
+                  : '请先梳理核心卖点与人物设定，给出首版故事大纲供我确认。';
+
+      const finalPrompt =
+        userInstruction ||
+        autoVideoPrompt ||
+        (materialIds.length > 0 ? defaultSpecialistPrompt : '');
+      const isAutoPrompt = !userInstruction && Boolean(finalPrompt);
+
+      if (isCancelled()) return;
+
+      setPendingScriptLaunch({
+        projectId: res.project.id,
+        launch: {
+          launchKey: `launch-${res.project.id}-${Date.now()}`,
+          mainAgent,
+          taskType,
+          skillOverlays,
+          prompt: finalPrompt,
+          isAutoPrompt,
+          materialIds,
+          translationConfig: extra?.translationConfig,
+          videoPayload,
+        },
+      });
+      setModal(null);
+      navigate(`/projects/${res.project.id}`);
+    } catch (err) {
+      if (isCancelled()) return;
+      if (createdProject) {
+        setModal(null);
+        setToast(`项目已创建，素材未能带入（${err instanceof Error ? err.message : '请重试'}），可在工作台内重新上传`);
+        navigate(`/projects/${createdProject.id}`);
+        return;
+      }
+      setSaveError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : '启动失败，请重试');
     }
   };
 
@@ -1340,6 +1647,15 @@ export function AppShell() {
                 active={canRenderEmbeddedStudio && !isCanvasAssetsActive}
                 reloadSignal={canvasReloadSignal}
                 modelsVersion={modelsVersion}
+                pendingFlowRefreshByProject={pendingCanvasRefreshByProject}
+                onConsumeProjectFlowRefresh={(pid) =>
+                  setPendingCanvasRefreshByProject((prev) => {
+                    if (!(pid in prev)) return prev;
+                    const next = { ...prev };
+                    delete next[pid];
+                    return next;
+                  })
+                }
                 flushRef={canvasFlushRef}
                 onBack={() => navigate('/')}
                 onSwitchView={(nextView) => {
@@ -1779,26 +2095,84 @@ export function AppShell() {
                 </div>
               </div>
 
-              <section className="agent-tools-section script-agent-section" aria-label="剧本智能体工具">
-                <div className="agent-tools-grid">
+              {/* A + B 融合优选版：左五右七「1 张写新剧首推主卡 + 4 张专项工具卡」 */}
+              <section className="script-portal-12" aria-label="剧本智能体核心入口">
+                <div className="script-hero-main-card">
+                  <button
+                    type="button"
+                    className="script-hero-click-body"
+                    onClick={() =>
+                      requireAuth(() => {
+                        setSaveError('');
+                        setModal({ type: 'agent-tool', tool: HERO_SCRIPT_TOOL });
+                      })
+                    }
+                  >
+                    <div className="script-hero-head">
+                      <div>
+                        <h2>写一部新剧</h2>
+                        <p>从一句话开始，定人物、写分集剧本，再拆成分镜</p>
+                      </div>
+                      <span className="script-hero-go" aria-hidden="true">
+                        <ArrowUpRight size={17} />
+                      </span>
+                    </div>
+
+                    <div className="script-hero-excerpt" aria-hidden="true">
+                      <span className="script-excerpt-scene">1-1场　公寓玄关　夜　内</span>
+                      <span>△ 门铃急响。可视监控里站着浑身湿透的“另一个我”。</span>
+                      <span className="script-excerpt-cue">
+                        <strong>屏幕里的我：</strong>别开门，屋里还有第三个人。
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="script-hero-modes">
+                    <small>选编剧直接建空白项目（不扣积分）：</small>
+                    <div className="script-hero-mode-chips">
+                      <button
+                        type="button"
+                        onClick={() => requireAuth(() => void quickCreateScriptWithAgent('gm3-1', '中文原创'))}
+                      >
+                        ✦ 中文原创
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => requireAuth(() => void quickCreateScriptWithAgent('coauthor-2-2', '参考剧再创作'))}
+                      >
+                        ✦ 参考剧再创作
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => requireAuth(() => void quickCreateScriptWithAgent('vee-2-1', '海外付费短剧'))}
+                      >
+                        ✦ 海外付费短剧
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="script-specialists-grid">
                   {SCRIPT_AGENT_TOOLS.map((tool) => (
                     <button
                       key={tool.id}
                       type="button"
-                      className="agent-tool-card"
-                      onClick={() => requireAuth(() => setModal({ type: 'agent-tool', tool }))}
+                      className="agent-tool-card script-spec-card"
+                      onClick={() =>
+                        requireAuth(() => {
+                          setSaveError('');
+                          setModal({ type: 'agent-tool', tool });
+                        })
+                      }
                     >
-                      <div className="agent-tool-top">
-                        <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
-                      </div>
-                      <div className="agent-tool-copy">
-                        <div className="agent-tool-name-row">
+                      <div className="script-spec-top">
+                        <div className="script-spec-title-wrap">
+                          <span className="agent-tool-icon">{agentToolIcon(tool.icon, 18)}</span>
                           <strong>{tool.title}</strong>
-                          {tool.badge && <Badge>{tool.badge}</Badge>}
-                          <ArrowUpRight size={14} className="agent-tool-arrow" />
                         </div>
-                        <p>{tool.description}</p>
+                        {tool.priceHint && <span className="script-price-tag">{tool.priceHint}</span>}
                       </div>
+                      <p className="script-spec-desc">{tool.description}</p>
                     </button>
                   ))}
                 </div>
@@ -1835,10 +2209,10 @@ export function AppShell() {
                     <button
                       type="button"
                       className="create-tile"
-                      onClick={() => setModal({ type: 'new', kind: 'studio' })}
+                      onClick={() => void quickCreateScriptWithAgent('gm3-1', '未命名剧本')}
                     >
                       <Plus size={30} strokeWidth={1.2} />
-                      <span>新建剧本项目</span>
+                      <span>新建空白剧本</span>
                     </button>
                     {listedScriptProjects.map(projectCard)}
                   </div>
@@ -1846,7 +2220,7 @@ export function AppShell() {
                     <Empty
                       icon={<Search />}
                       title="没有找到相关剧本"
-                      description="试试其他关键词，或新建一个剧本项目。"
+                      description="试试其他关键词，或新建一个空白剧本项目。"
                     />
                   )}
                 </>
@@ -1854,7 +2228,101 @@ export function AppShell() {
             </div>
           )}
 
-          {user && selectedProject && (
+          {user && selectedProject && selectedProject.kind === 'studio' && (
+            <ScriptStudioWorkspace
+              key={`${user.id}:${selectedProject.id}`}
+              user={user}
+              project={selectedProject}
+              modelsVersion={modelsVersion}
+              initialLaunch={
+                pendingScriptLaunch?.projectId === selectedProject.id ? pendingScriptLaunch.launch : null
+              }
+              onConsumeInitialLaunch={() => setPendingScriptLaunch(null)}
+              onBackToPortal={() => navigate('/script')}
+              onRenameProject={() => setModal({ type: 'rename', project: selectedProject })}
+              onOpenCanvas={() => {
+                void (async () => {
+                  const reqEpoch = getApiAuthEpoch();
+                  try {
+                    const ensured = await api.ensureProjectCanvas(selectedProject.id);
+                    if (reqEpoch !== getApiAuthEpoch()) return;
+                    updateProjectRecord(ensured.project);
+                    navigate(`/canvas/${selectedProject.id}`);
+                  } catch (err) {
+                    if (reqEpoch !== getApiAuthEpoch()) return;
+                    setToast(err instanceof ApiError ? err.message : '打开项目画布失败，请稍后重试');
+                  }
+                })();
+              }}
+              onOpenAssets={() => {
+                setCategory('全部');
+                setAssetSubTab('items');
+                navigate('/assets');
+              }}
+              onOpenCredits={() => setModal({ type: 'credits' })}
+              onOpenModelSettings={() => setModal({ type: 'model-settings' })}
+              onCreditsChanged={(nextCredits) =>
+                setUser((prev) => (prev ? { ...prev, credits: nextCredits } : prev))
+              }
+              onProjectUpdated={updateProjectRecord}
+              onAssetsUpdated={(nextAssets) => setAssets(nextAssets)}
+              onPrepareWriteCanvas={async () => {
+                if (canvasFlushRef.current) {
+                  const flushed = await canvasFlushRef.current();
+                  if (!flushed.ok) {
+                    return {
+                      ok: false,
+                      message: flushed.message || '智能画布存在未保存修改，请先处理画布草稿后再写入分镜',
+                    };
+                  }
+                }
+                const ensured = await api.ensureProjectCanvas(selectedProject.id);
+                updateProjectRecord(ensured.project);
+                return {
+                  ok: true,
+                  flowId: ensured.flowId,
+                  expectedRevision: ensured.canvasRevision,
+                };
+              }}
+              onFlushCanvasBeforeCommit={async () => {
+                if (canvasFlushRef.current) {
+                  const flushed = await canvasFlushRef.current();
+                  if (!flushed.ok) {
+                    return {
+                      ok: false,
+                      message: flushed.message || '智能画布存在未保存修改，请先处理画布草稿后再写入分镜',
+                    };
+                  }
+                }
+                return { ok: true };
+              }}
+              onAfterWriteCanvas={(info) =>
+                setPendingCanvasRefreshByProject((prev) => ({
+                  ...prev,
+                  [info.projectId]: Math.max((prev[info.projectId] ?? 0) + 1, info.canvasRevision),
+                }))
+              }
+              addExitGuard={addExitGuard}
+              addEmergencyDraftSaver={addEmergencyDraftSaver}
+              onToast={setToast}
+              notesSlot={
+                <ProjectNotes
+                  key={`${user.id}:${selectedProject.id}`}
+                  userId={user.id}
+                  project={selectedProject}
+                  registerExitGuard={registerExitGuard}
+                  registerEmergencyDraftSaver={registerEmergencyDraftSaver}
+                  onSaved={(updated, notify) => {
+                    updateProjectRecord(updated);
+                    if (notify) setToast('创作备忘已保存到云端');
+                  }}
+                  onToast={setToast}
+                />
+              }
+            />
+          )}
+
+          {user && selectedProject && selectedProject.kind !== 'studio' && (
             <div className="project-detail">
               <button type="button" className="text-button back" onClick={() => navigate('/script')}>
                 <ArrowLeft size={16} />
@@ -2308,7 +2776,10 @@ export function AppShell() {
       {modal?.type === 'model-settings' && user?.role === 'admin' && (
         <AdminModelSettingsModal
           currentUserId={user.id}
-          onClose={() => setModal(null)}
+          onClose={() => {
+            setModal(null);
+            setModelsVersion((v) => v + 1);
+          }}
           onToast={setToast}
           onModelsChanged={() => setModelsVersion((v) => v + 1)}
           onOwnCreditsChanged={handleCreditsUpdated}
@@ -2327,7 +2798,7 @@ export function AppShell() {
           tool={modal.tool}
           saveError={saveError}
           onClose={() => setModal(null)}
-          onSubmit={(name, style, brief) => launchAgentToolProject(modal.tool, name, style, brief)}
+          onSubmit={(name, style, brief, extra) => launchAgentToolProject(modal.tool, name, style, brief, extra)}
         />
       )}
       {modal?.type === 'rename' && user && (
@@ -2490,13 +2961,13 @@ export function AppShell() {
           <div className="help-intro">
             <BrandLogo size={46} />
             <h3>一起创作爆款内容</h3>
-            <p>全新重构的 AI 影视与多模态创作工作台，支持账号云端同步、积分账本与热更新零中断体验。</p>
+            <p>AI 影视与多模态创作工作台，支持剧本共创、视频拉片、无限画布与云端同步。</p>
           </div>
           <div className="help-steps">
             {[
-              ['01', '账号与积分中心', '手机号注册即赠 100 体验积分，每日可签到领积分，每笔变动均记录在原子账本中。'],
-              ['02', '全能无限智能画布', '登录后免二次验证即可直接进入无限节点画布，支持文本、图片、视频、导演台、音频、脚本、素材库与 AI 创作助手。'],
-              ['03', '自主热更新不打断', '系统发布新版本时会安静弹出提示条，你可以点「稍后」继续干活，或点「保存并更新」无损切入新版。'],
+              ['01', '账号与积分中心', '手机号注册即赠 100 体验积分，每日可签到领积分，扣费与退回明细随时可查。'],
+              ['02', '剧本智能体与无限画布', '支持从一句话写分集剧本、传原片视频自动切镜拉片、五维评分与多语翻译，并可一键把人物场景存进资产、拆分镜写入画布。'],
+              ['03', '自主热更新不丢稿', '发布新版本时会安静弹出提示条，你可点「稍后」继续干活，或等生成保存完成后再点「保存并更新」。'],
             ].map(([n, title, text]) => (
               <div key={n}>
                 <span>{n}</span>
@@ -2670,31 +3141,132 @@ function AgentToolDialog({
   tool: AgentToolItem;
   saveError: string;
   onClose: () => void;
-  onSubmit: (name: string, style: string, brief: string) => Promise<void>;
+  onSubmit: (
+    name: string,
+    style: string,
+    brief: string,
+    extra?: {
+      files?: File[];
+      preprocessedVideoMap?: Map<File, VideoPreprocessResult>;
+      taskTypeOverride?: ScriptTaskType;
+      translationConfig?: TranslationConfig;
+      signal?: AbortSignal;
+      onStageProgress?: (msg: string) => void;
+    },
+  ) => Promise<void>;
 }) {
   const [name, setName] = useState(`${tool.title} · 新项目`);
   const [style, setStyle] = useState<string>(tool.style);
   const [brief, setBrief] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [targetLang, setTargetLang] = useState('英语');
+  const [targetMarket, setTargetMarket] = useState('北美');
+  const [multiEpisodeTranslate, setMultiEpisodeTranslate] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [progressMsg, setProgressMsg] = useState('');
+  const [videoPreviewLoading, setVideoPreviewLoading] = useState(false);
+  const [videoPreviewProgress, setVideoPreviewProgress] = useState('');
+  const [videoPreviewError, setVideoPreviewError] = useState('');
+  const [preprocessedVideoEntry, setPreprocessedVideoEntry] = useState<{
+    file: File;
+    result: VideoPreprocessResult;
+  } | null>(null);
   const mountedRef = useRef(true);
+  const submitAbortRef = useRef<AbortController | null>(null);
+  const previewAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      submitAbortRef.current?.abort();
+      previewAbortRef.current?.abort();
     };
   }, []);
 
+  const handleCloseDialog = () => {
+    submitAbortRef.current?.abort();
+    submitAbortRef.current = null;
+    previewAbortRef.current?.abort();
+    previewAbortRef.current = null;
+    onClose();
+  };
+
+  const isStudio = tool.kind === 'studio';
+  const isBreakdown = tool.id === 'script-breakdown';
+  const isTranslate = tool.id === 'script-translate';
+
+  const selectedVideoFile =
+    files.find((f) => {
+      const l = f.name.toLowerCase();
+      return f.type.startsWith('video/') || l.endsWith('.mp4') || l.endsWith('.mov') || l.endsWith('.webm');
+    }) ?? null;
+  const hasVideoFile = Boolean(selectedVideoFile);
+
+  // 付费确认前先在本地零扣分预检视频时长、切镜/均匀采样方式、关键帧抽图上限与音轨解码结果（B16）
+  useEffect(() => {
+    previewAbortRef.current?.abort();
+    previewAbortRef.current = null;
+    setVideoPreviewError('');
+    if (!selectedVideoFile) {
+      setVideoPreviewLoading(false);
+      setVideoPreviewProgress('');
+      setPreprocessedVideoEntry(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    previewAbortRef.current = ctrl;
+    setVideoPreviewLoading(true);
+    setVideoPreviewProgress('正在预检视频画面与音轨范围（不扣积分）…');
+    setPreprocessedVideoEntry(null);
+
+    void preprocessVideoForTeardown(
+      selectedVideoFile,
+      (p) => {
+        if (mountedRef.current && !ctrl.signal.aborted) {
+          setVideoPreviewProgress(`${p.message}（预检不扣积分）`);
+        }
+      },
+      ctrl.signal,
+    )
+      .then((res) => {
+        if (!mountedRef.current || ctrl.signal.aborted) return;
+        setPreprocessedVideoEntry({ file: selectedVideoFile, result: res });
+        setVideoPreviewLoading(false);
+        setVideoPreviewProgress('');
+      })
+      .catch((err) => {
+        if (!mountedRef.current || ctrl.signal.aborted) return;
+        setVideoPreviewError(err instanceof Error ? err.message : '视频读取失败，请换用常见 MP4/WebM 视频或上传文稿');
+        setVideoPreviewLoading(false);
+        setVideoPreviewProgress('');
+      });
+
+    return () => {
+      ctrl.abort();
+    };
+  }, [selectedVideoFile]);
+
+  const effectiveTaskType: ScriptTaskType = hasVideoFile
+    ? 'video_teardown'
+    : isTranslate
+      ? multiEpisodeTranslate
+        ? 'multi_translate'
+        : 'single_translate'
+      : tool.defaultTaskType ?? 'chat';
+
+  const hasInput = files.length > 0 || brief.trim().length > 0;
+  const estimatedCost = isStudio && hasInput ? resolveScriptTaskCreditCost(effectiveTaskType) : 0;
+
   return (
-    <Dialog title={tool.title} onClose={onClose}>
+    <Dialog title={tool.title} onClose={handleCloseDialog}>
       <div className="agent-tool-modal-hero">
         <span className="agent-tool-icon">{agentToolIcon(tool.icon, 20)}</span>
         <div>
           <div className="agent-tool-modal-meta">
-            <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>{tool.tag}</span>
-            {tool.badge && <Badge>{tool.badge}</Badge>}
+            {tool.priceHint && <span className="agent-tool-pill is-agent">{tool.priceHint}</span>}
             <span className="agent-tool-modal-dest">
-              {tool.kind === 'canvas' ? '将进入无限智能画布' : '将进入短剧与剧本工作台'}
+              {tool.kind === 'canvas' ? '进入无限智能画布' : '进入剧本智能体工作台'}
             </span>
           </div>
           <p>{tool.description}</p>
@@ -2704,50 +3276,183 @@ function AgentToolDialog({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          if (submitting || !name.trim()) return;
+          if (submitting || videoPreviewLoading || Boolean(videoPreviewError) || !name.trim()) return;
+          const ctrl = new AbortController();
+          submitAbortRef.current = ctrl;
           setSubmitting(true);
+          setProgressMsg('正在准备…');
+          const preprocessedVideoMap = new Map<File, VideoPreprocessResult>();
+          if (preprocessedVideoEntry) {
+            preprocessedVideoMap.set(preprocessedVideoEntry.file, preprocessedVideoEntry.result);
+          }
           try {
-            await onSubmit(name, style, brief);
+            await onSubmit(name, style, brief, {
+              files,
+              preprocessedVideoMap,
+              taskTypeOverride: effectiveTaskType,
+              translationConfig: isTranslate
+                ? {
+                    targetMarket,
+                    scriptLanguage: '简体中文',
+                    dialogueLanguage: targetLang,
+                    promptLanguage: '英语',
+                  }
+                : undefined,
+              signal: ctrl.signal,
+              onStageProgress: (msg) => {
+                if (mountedRef.current && !ctrl.signal.aborted) setProgressMsg(msg);
+              },
+            });
           } finally {
-            if (mountedRef.current) setSubmitting(false);
+            if (submitAbortRef.current === ctrl) submitAbortRef.current = null;
+            if (mountedRef.current) {
+              setSubmitting(false);
+              setProgressMsg('');
+            }
           }
         }}
       >
-        <label className="field-label">
-          项目名称
-          <input
-            autoFocus
-            required
-            maxLength={60}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
+        {isStudio && (
+          <div className="field-label">
+            <span>{isBreakdown ? '选择原片视频或剧本/字幕文件（选填）' : '选择原稿文件（选填）'}</span>
+            <label className="script-modal-file-box">
+              <Upload size={16} />
+              <span>
+                {files.length > 0
+                  ? `已选择 ${files.length} 个文件：${files.map((f) => f.name).join('、')}`
+                  : isBreakdown
+                    ? '点击选择视频（MP4 / MOV / WebM）或文稿（TXT / MD / DOCX / SRT / VTT）'
+                    : '点击选择原稿（支持 TXT / MD / DOCX / SRT / VTT，可多选）'}
+              </span>
+              <input
+                type="file"
+                multiple={!isBreakdown}
+                accept={
+                  isBreakdown
+                    ? '.mp4,.mov,.webm,.txt,.md,.docx,.srt,.vtt,video/*'
+                    : '.txt,.md,.docx,.srt,.vtt'
+                }
+                style={{ display: 'none' }}
+                onChange={(e) => setFiles(e.target.files ? Array.from(e.target.files) : [])}
+              />
+            </label>
+            {videoPreviewLoading && (
+              <p className="script-modal-progress">
+                <Loader2 size={14} className="spin" />
+                <span>{videoPreviewProgress || '正在预检视频画面与音轨范围（不扣积分）…'}</span>
+              </p>
+            )}
+            {videoPreviewError && (
+              <p className="form-error" role="alert">
+                {videoPreviewError}
+              </p>
+            )}
+            {preprocessedVideoEntry && !videoPreviewLoading && (
+              <div className="script-coverage-note" role="status">
+                <strong>扣费前分析范围确认：</strong>
+                画面分析 0–{preprocessedVideoEntry.result.coverage.analyzedDurationSec.toFixed(1)} 秒 / 原片总长{' '}
+                {preprocessedVideoEntry.result.coverage.totalDurationSec.toFixed(1)} 秒
+                {preprocessedVideoEntry.result.coverage.totalDurationSec >
+                preprocessedVideoEntry.result.coverage.analyzedDurationSec + 0.5
+                  ? '（单次最多分析前 150 秒）'
+                  : ''}{' '}
+                ｜{' '}
+                {preprocessedVideoEntry.result.coverage.samplingMode === 'uniform_fallback'
+                  ? `未检出明显剪辑硬切，按均匀节拍采样 ${preprocessedVideoEntry.result.shots.length} 段`
+                  : `按画面帧差识别切出 ${preprocessedVideoEntry.result.shots.length} 个镜头`}
+                （最多抽样送审 {Math.min(5, preprocessedVideoEntry.result.shots.length)} 张关键帧） ｜{' '}
+                {preprocessedVideoEntry.result.coverage.audioStatus === 'audible'
+                  ? `已提取前 ${preprocessedVideoEntry.result.coverage.audioAnalyzedSec.toFixed(1)} 秒音轨用于台词转写（若识别无对白将仅按画面分析）`
+                  : preprocessedVideoEntry.result.coverage.audioStatus === 'skipped_oversize'
+                    ? '文件超过 64 MB 已跳过音轨提取（本次仅按画面分析）'
+                    : preprocessedVideoEntry.result.coverage.audioStatus === 'silent'
+                      ? '原片检测为静音（0 秒人声，本次仅按画面分析）'
+                      : '浏览器未能解码该视频音轨（0 秒音轨，本次仅依据画面分析；也可改传 SRT/VTT 字幕）'}
+              </div>
+            )}
+          </div>
+        )}
 
-        <label className="field-label">目标画面风格</label>
-        <div className="pills">
-          {PROJECT_STYLES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={style === s ? 'selected' : ''}
-              onClick={() => setStyle(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        {isTranslate && (
+          <div className="script-modal-trans-grid">
+            <label className="field-label">
+              译成哪种语言
+              <select value={targetLang} onChange={(e) => setTargetLang(e.target.value)}>
+                {['英语', '西班牙语', '日语', '韩语', '印尼语', '泰语', '葡萄牙语', '阿拉伯语'].map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field-label">
+              目标发行地区
+              <select value={targetMarket} onChange={(e) => setTargetMarket(e.target.value)}>
+                {['北美', '拉美', '日韩', '东南亚', '中东', '欧洲'].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field-label">
+              译制范围
+              <select
+                value={multiEpisodeTranslate ? 'multi' : 'single'}
+                onChange={(e) => setMultiEpisodeTranslate(e.target.value === 'multi')}
+              >
+                <option value="single">单集剧本翻译（5 积分）</option>
+                <option value="multi">多集统一人名术语翻译（15 积分）</option>
+              </select>
+            </label>
+          </div>
+        )}
 
         <label className="field-label">
-          创作输入 / 原始素材（可选）
+          {isStudio ? '粘贴原文、故事想法或补充要求（选填）' : '创作输入（选填）'}
           <textarea
             rows={4}
-            maxLength={4000}
+            maxLength={30000}
             placeholder={tool.placeholder}
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
           />
         </label>
+
+        <div className="script-modal-meta-row">
+          <label className="field-label">
+            项目名称
+            <input
+              required
+              maxLength={60}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+
+          <div>
+            <span className="field-label">画面风格</span>
+            <div className="pills">
+              {PROJECT_STYLES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={style === s ? 'selected' : ''}
+                  onClick={() => setStyle(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {submitting && progressMsg && (
+          <p className="script-modal-progress">
+            <Loader2 size={14} className="spin" />
+            <span>{progressMsg}</span>
+          </p>
+        )}
 
         {saveError && (
           <p className="form-error" role="alert">
@@ -2756,11 +3461,23 @@ function AgentToolDialog({
         )}
 
         <div className="dialog-actions">
-          <button type="button" className="secondary" onClick={onClose}>
-            取消
+          <button type="button" className="secondary" onClick={handleCloseDialog}>
+            {submitting ? '取消处理' : '取消'}
           </button>
-          <button type="submit" className="primary" disabled={submitting || !name.trim()}>
-            立即创建并进入
+          <button
+            type="submit"
+            className="primary"
+            disabled={submitting || videoPreviewLoading || Boolean(videoPreviewError) || !name.trim()}
+          >
+            {submitting
+              ? progressMsg || '正在处理…'
+              : videoPreviewLoading
+                ? '正在预检视频范围（不扣积分）…'
+                : !isStudio
+                  ? '立即创建并进入'
+                  : hasInput
+                    ? `创建并${tool.actionVerb || '开始'} · 共 ${estimatedCost} 积分`
+                    : '创建空白项目 · 不扣积分'}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -2980,7 +3697,7 @@ function ProjectNotes({
         }}
         onBlur={() => void flushSave(false, true)}
       />
-      <span>{dirty ? '有未同步修改，失去焦点或点保存将同步到云端' : '已与云端数据库保持同步'}</span>
+      <span>{dirty ? '未保存，失去焦点将自动保存到云端' : '已保存到云端'}</span>
       {error && (
         <p className="form-error" role="alert">
           {error}

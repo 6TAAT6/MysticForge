@@ -46,6 +46,7 @@ function persistRecentCharacterId(characterId: string, currentIds: readonly stri
 
 export function useCanvasCharacterLibraryPanel(mounted: boolean) {
   const setActivePanel = useUIStore((state) => state.setActivePanel)
+  const currentProjectId = useUIStore((state) => String(state.currentProject?.id || '').trim())
   const addNode = useRFStore((state) => state.addNode)
   const [characters, setCharacters] = React.useState<AiCharacterLibraryCharacterDto[]>([])
   const [loading, setLoading] = React.useState(false)
@@ -66,6 +67,7 @@ export function useCanvasCharacterLibraryPanel(mounted: boolean) {
         offset: 0,
         limit: 500,
         withTotal: true,
+        ...(currentProjectId ? { projectId: currentProjectId } : {}),
       })
       setCharacters(Array.isArray(result.characters) ? result.characters : [])
     } catch (loadError: unknown) {
@@ -76,7 +78,7 @@ export function useCanvasCharacterLibraryPanel(mounted: boolean) {
       setLoading(false)
       setRefreshing(false)
     }
-  }, [])
+  }, [currentProjectId])
 
   React.useEffect(() => {
     if (!mounted) return

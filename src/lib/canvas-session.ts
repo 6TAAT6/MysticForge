@@ -20,12 +20,14 @@ const CANVAS_STORAGE_PREFIXES = [
   'tapcanvas.',
 ];
 
-const CANVAS_401_DRAFT_PREFIX = 'mysticforge_canvas_401_draft:';
+const USER_SCOPED_DRAFT_PREFIXES = [
+  'mysticforge_canvas_401_draft:',
+  'mysticforge_script_doc_draft:',
+  'mysticforge_notes_draft:',
+];
 
 export function clearCanvasBrowserState(options?: { preserveDraftForUserId?: string }): void {
-  const keepPrefix = options?.preserveDraftForUserId
-    ? `${CANVAS_401_DRAFT_PREFIX}${options.preserveDraftForUserId}:`
-    : '';
+  const preserveUserId = options?.preserveDraftForUserId ?? '';
   const stores: (Storage | null)[] = [
     typeof localStorage !== 'undefined' ? localStorage : null,
     typeof sessionStorage !== 'undefined' ? sessionStorage : null,
@@ -39,7 +41,10 @@ export function clearCanvasBrowserState(options?: { preserveDraftForUserId?: str
         if (!k) continue;
         if (CANVAS_STORAGE_PREFIXES.some((prefix) => k.startsWith(prefix))) {
           keysToRemove.push(k);
-        } else if (k.startsWith(CANVAS_401_DRAFT_PREFIX) && (!keepPrefix || !k.startsWith(keepPrefix))) {
+          continue;
+        }
+        const matchedDraftPrefix = USER_SCOPED_DRAFT_PREFIXES.find((prefix) => k.startsWith(prefix));
+        if (matchedDraftPrefix && (!preserveUserId || !k.startsWith(`${matchedDraftPrefix}${preserveUserId}:`))) {
           keysToRemove.push(k);
         }
       }

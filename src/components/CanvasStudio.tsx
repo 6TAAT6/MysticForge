@@ -27,6 +27,8 @@ export interface CanvasStudioProps {
   active: boolean;
   reloadSignal?: number;
   modelsVersion?: number;
+  pendingFlowRefreshByProject?: Record<string, number>;
+  onConsumeProjectFlowRefresh?: (projectId: string) => void;
   flushRef?: MutableRefObject<(() => Promise<CanvasFlushResult>) | null>;
   onBack: () => void;
   onSwitchView?: (view: CanvasStudioView) => void;
@@ -83,6 +85,8 @@ export default function CanvasStudio({
   active,
   reloadSignal = 0,
   modelsVersion = 0,
+  pendingFlowRefreshByProject,
+  onConsumeProjectFlowRefresh,
   flushRef,
   onBack,
   onSwitchView,
@@ -112,6 +116,8 @@ export default function CanvasStudio({
   const iframeRefs = useRef<Partial<Record<CanvasStudioView, HTMLIFrameElement | null>>>({});
   const prevReloadSignalRef = useRef(reloadSignal);
   const prevModelsVersionRef = useRef(modelsVersion);
+  const canvasLoadedOnceRef = useRef(false);
+  const refreshInFlightRef = useRef(false);
   const unmountedRef = useRef(false);
   const busyByViewRef = useRef<Partial<Record<CanvasStudioView, ViewBusySnapshot>>>({});
   const pendingSaveResolversRef = useRef<
@@ -142,6 +148,7 @@ export default function CanvasStudio({
   useEffect(() => {
     const nextId = project?.id;
     if (!nextId || nextId === lastDispatchedProjectIdRef.current) return;
+    if (pendingFlowRefreshByProject?.[nextId]) return;
     const frame = iframeRefs.current.canvas;
     if (!frame?.contentWindow || !readyViews.canvas) return;
     const requestId = `open-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -154,7 +161,7 @@ export default function CanvasStudio({
     } catch {
       pendingOpenRequestIdRef.current = null;
     }
-  }, [project?.id, readyViews.canvas]);
+  }, [pendingFlowRefreshByProject, project?.id, readyViews.canvas]);
 
   // 注册 401 同步应急保稿器：登录失效卸载画布前同步把脏稿按当前账号隔离暂存到 sessionStorage
   useEffect(() => {
@@ -191,17 +198,6 @@ export default function CanvasStudio({
       // 忽略
     }
   }, [modelsVersion]);
-
-  useEffect(() => {
-    if (reloadSignal !== prevReloadSignalRef.current) {
-      prevReloadSignalRef.current = reloadSignal;
-      if (active) {
-        if (safeView === 'canvas') initialCanvasProjectIdRef.current = project?.id;
-        setReadyViews((prev) => ({ ...prev, [safeView]: false }));
-        setReloadNonces((prev) => ({ ...prev, [safeView]: (prev[safeView] ?? 0) + 1 }));
-      }
-    }
-  }, [active, project?.id, reloadSignal, safeView]);
 
   const currentReady = Boolean(readyViews[safeView]);
   const currentNonce = reloadNonces[safeView] ?? 0;
@@ -310,6 +306,84 @@ export default function CanvasStudio({
   useEffect(() => {
     return registerBeforeUpdateHook(async () => flushCanvasSave());
   }, [flushCanvasSave, registerBeforeUpdateHook]);
+
+  // 保活画布按项目待刷新版本精确重载：隐藏期间绝不提前消耗信号，重新激活时先刷盘保护脏稿再拉取最新节点（B13）
+  useEffect(() => {
+    if (readyViews.canvas) {
+      canvasLoadedOnceRef.current = true;
+    }
+  }, [readyViews.canvas]);
+
+  useEffect(() => {
+    if (!active) return;
+    const targetProjectId = project?.id;
+    const hasSignalChange = reloadSignal !== prevReloadSignalRef.current;
+    const hasProjectFlowRefresh = Boolean(
+      safeView === 'canvas' && targetProjectId && pendingFlowRefreshByProject?.[targetProjectId],
+    );
+
+    if (
+      safeView === 'canvas' &&
+      !canvasLoadedOnceRef.current &&
+      initialCanvasProjectIdRef.current === targetProjectId
+    ) {
+      if (hasSignalChange) prevReloadSignalRef.current = reloadSignal;
+      if (hasProjectFlowRefresh && targetProjectId) {
+        onConsumeProjectFlowRefresh?.(targetProjectId);
+      }
+      return;
+    }
+
+    if (!hasSignalChange && !hasProjectFlowRefresh) return;
+    if (refreshInFlightRef.current) return;
+
+    refreshInFlightRef.current = true;
+    void (async () => {
+      try {
+        if (safeView === 'canvas' && readyViews.canvas) {
+          const flushed = await flushCanvasSave();
+          if (!flushed.ok) {
+            onToast(flushed.message || '画布存在未保存修改，已暂缓刷新分镜');
+            if (
+              targetProjectId &&
+              lastDispatchedProjectIdRef.current &&
+              lastDispatchedProjectIdRef.current !== targetProjectId
+            ) {
+              onProjectSwitchRejected?.(lastDispatchedProjectIdRef.current, flushed.message);
+            }
+            return;
+          }
+        }
+        if (unmountedRef.current) return;
+        if (hasSignalChange) {
+          prevReloadSignalRef.current = reloadSignal;
+        }
+        if (safeView === 'canvas') {
+          initialCanvasProjectIdRef.current = targetProjectId;
+          lastDispatchedProjectIdRef.current = targetProjectId;
+          pendingOpenRequestIdRef.current = null;
+          if (hasProjectFlowRefresh && targetProjectId) {
+            onConsumeProjectFlowRefresh?.(targetProjectId);
+          }
+        }
+        setReadyViews((prev) => ({ ...prev, [safeView]: false }));
+        setReloadNonces((prev) => ({ ...prev, [safeView]: (prev[safeView] ?? 0) + 1 }));
+      } finally {
+        refreshInFlightRef.current = false;
+      }
+    })();
+  }, [
+    active,
+    flushCanvasSave,
+    onConsumeProjectFlowRefresh,
+    onProjectSwitchRejected,
+    onToast,
+    pendingFlowRefreshByProject,
+    project?.id,
+    readyViews.canvas,
+    reloadSignal,
+    safeView,
+  ]);
 
   const reloadActiveView = async () => {
     if (safeView === 'canvas') {

@@ -8,6 +8,7 @@ import { BlockList, isIP } from 'node:net';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { pipeline } from 'node:stream/promises';
+import { splitManuscriptIntoChapters } from '../shared/script-manuscript-core.ts';
 import { defaultCanvasDocument, type AssetCategory, type UserProfile } from '../shared/types.ts';
 import { applyCreditChange, InsufficientCreditsError, MAX_CREDIT_DELTA } from './credits.ts';
 import { AppError, getUser, runInTransaction } from './db.ts';
@@ -308,6 +309,125 @@ function saveFlow(db: DatabaseSync, userId: string, body: Body, initial = false)
     snapshot(db, userId, flow);
   }
   return flow;
+}
+
+/**
+ * 确保指定项目已初始化画布流（含旧版 projects.canvas_json 无损迁移与初始快照），供剧本工作台打开画布或写入分镜前调用。
+ */
+export function ensureProjectCanvasFlow(db: DatabaseSync, userId: string, projectId: string): Flow {
+  return runInTransaction(db, () => {
+    const query = new URLSearchParams({
+      ownerType: 'project',
+      ownerId: projectId,
+      projectId,
+    });
+    const flows = listFlows(db, userId, query);
+    if (!flows.length) throw new AppError(404, '项目画布初始化失败');
+    return flows[0];
+  });
+}
+
+/**
+ * 将剧本或拉片拆解出的分镜节点安全写入项目画布流：
+ * - 先走 ensureProjectCanvasFlow 无损迁移旧版 canvas_json；
+ * - 支持 expectedRevision 乐观并发校验（冲突 409，绝不静默覆盖其他标签页修改）；
+ * - 写入前调用 snapshot() 留存备份（严格遵守 30 份快照上限）；
+ * - append 模式完整保留 viewport、sceneCreationProgress 等原有顶层扩展字段。
+ */
+export function writeScriptShotsToCanvasFlow(
+  db: DatabaseSync,
+  userId: string,
+  projectId: string,
+  options: {
+    mode: 'replace' | 'append';
+    expectedFlowId?: string;
+    expectedRevision: number;
+    nodes: Body[];
+    edges: unknown[];
+    backupName?: string;
+  },
+): { flowId: string; canvasRevision: number; nodeCount: number } {
+  return runInTransaction(db, () => {
+    const current = ensureProjectCanvasFlow(db, userId, projectId);
+    if (options.expectedFlowId && options.expectedFlowId !== current.id) {
+      throw new AppError(409, '当前项目画布流已发生变更，请重新确认后再写入分镜', {
+        code: 'flow_revision_conflict',
+        flow: current,
+      });
+    }
+    const expected = requirePositiveRevision(options.expectedRevision);
+    if (expected !== current.canvasRevision) {
+      throw new AppError(409, '画布已在其他标签页更新，请先确认最新画布后再写入分镜', {
+        code: 'flow_revision_conflict',
+        flow: current,
+      });
+    }
+
+    snapshot(db, userId, current, options.backupName || `写入剧本分镜前备份 V${current.canvasRevision}`);
+
+    let nextData: FlowData;
+    if (options.mode === 'append') {
+      const prevNodes = Array.isArray(current.data.nodes) ? current.data.nodes : [];
+      const prevEdges = Array.isArray(current.data.edges) ? current.data.edges : [];
+      let maxY = 0;
+      for (const n of prevNodes) {
+        const pos = object(n.position) ? n.position : {};
+        const y = Number(pos.y);
+        if (Number.isFinite(y) && y > maxY) maxY = y;
+      }
+      const yOffset = prevNodes.length ? maxY + 680 : 0;
+      const suffix = `-${Date.now().toString(36)}-${randomUUID().slice(0, 4)}`;
+      const idSet = new Set(options.nodes.map((n) => String(n.id ?? '')));
+      const shiftedNodes = options.nodes.map((n) => {
+        const pos = object(n.position) ? n.position : { x: 0, y: 0 };
+        const parentId = typeof n.parentId === 'string' && idSet.has(n.parentId) ? n.parentId + suffix : n.parentId;
+        return {
+          ...n,
+          id: String(n.id) + suffix,
+          ...(parentId !== undefined ? { parentId } : {}),
+          position: { x: Number(pos.x || 0), y: Number(pos.y || 0) + yOffset },
+        };
+      });
+      const shiftedEdges = options.edges.map((rawEdge) => {
+        const e = object(rawEdge) ? rawEdge : {};
+        return {
+          ...e,
+          id: String(e.id ?? randomUUID()) + suffix,
+          source: String(e.source ?? '') + suffix,
+          target: String(e.target ?? '') + suffix,
+        };
+      });
+      nextData = {
+        ...current.data,
+        viewport: object(current.data.viewport) ? current.data.viewport : defaultViewport,
+        nodes: [...prevNodes, ...shiftedNodes],
+        edges: [...prevEdges, ...shiftedEdges],
+      };
+    } else {
+      nextData = {
+        ...current.data,
+        viewport: object(current.data.viewport) ? current.data.viewport : defaultViewport,
+        nodes: options.nodes,
+        edges: options.edges,
+      };
+    }
+
+    const saved = saveFlow(db, userId, {
+      id: current.id,
+      projectId,
+      ownerType: 'project',
+      ownerId: projectId,
+      name: current.name,
+      expectedRevision: current.canvasRevision,
+      data: nextData,
+    });
+
+    return {
+      flowId: saved.id,
+      canvasRevision: saved.canvasRevision,
+      nodeCount: saved.data.nodes.length,
+    };
+  });
 }
 
 function flowRoute(db: DatabaseSync, userId: string, route: string, body: Body, query: URLSearchParams) {
@@ -1922,17 +2042,257 @@ export function createTapCanvas(db: DatabaseSync, dataDir: string, upstreamFetch
       case 'PUT /users/me/generation-prefs':
         return {};
       case 'GET /director-personas':
-      case 'GET /assets/books':
       case 'GET /executions':
         return [];
+      case 'GET /assets/books': {
+        const scopedProjectId = string(query.get('projectId')) || null;
+        if (scopedProjectId) project(db, userId, scopedProjectId);
+        const docs = db
+          .prepare(
+            `SELECT d.id, d.project_id AS projectId, d.title, d.kind, d.version, d.content, d.created_at AS createdAt
+             FROM script_documents d
+             JOIN projects p ON p.id = d.project_id AND p.user_id = d.user_id
+             WHERE d.user_id = ? AND p.deleted_at IS NULL AND d.kind IN ('script', 'outline')
+               AND (? IS NULL OR d.project_id = ?)
+             ORDER BY d.created_at DESC, d.rowid DESC LIMIT 50`,
+          )
+          .all(userId, scopedProjectId, scopedProjectId) as Array<Record<string, unknown>>;
+        return docs.map((d) => {
+          const title = `${String(d.title)}（V${Number(d.version || 1)}）`;
+          const chapters = splitManuscriptIntoChapters(String(d.content ?? ''), title);
+          return {
+            bookId: String(d.id),
+            id: String(d.id),
+            projectId: String(d.projectId),
+            title,
+            kind: String(d.kind),
+            chapterCount: chapters.length,
+            updatedAt: new Date(Number(d.createdAt || Date.now())).toISOString(),
+          };
+        });
+      }
+      case 'GET /assets/books/upload/jobs/latest':
+      case 'GET /assets/books/reconfirm/jobs/latest':
+        return { job: null };
       case 'GET /executions/history':
         return { items: [], nextCursor: null };
       case 'GET /executions/metrics':
         return { total: 0, succeeded: 0, failed: 0, running: 0, avgDurationMs: 0 };
       case 'POST /executions/run':
         throw new AppError(400, '当前版本请在画布节点上直接点击运行');
-      case 'GET /assets/character-library/characters':
-        return { characters: [], total: 0, syncState: null };
+      case 'GET /assets/character-library/characters': {
+        const scopedProjectId = string(query.get('projectId')) || null;
+        if (scopedProjectId) project(db, userId, scopedProjectId);
+        const rawChars = db
+          .prepare(
+            `SELECT b.id, b.project_id AS projectId, p.style AS projectStyle, b.name, b.summary, b.details,
+                    b.synced_asset_id AS assetId, b.updated_at AS updatedAt, a.preview AS assetPreview
+             FROM script_story_bible b
+             JOIN projects p ON p.id = b.project_id AND p.user_id = b.user_id
+             LEFT JOIN assets a ON a.id = b.synced_asset_id AND a.user_id = b.user_id AND a.deleted_at IS NULL
+             WHERE b.user_id = ? AND p.deleted_at IS NULL AND b.category = 'character' AND b.status = 'confirmed'
+               AND (? IS NULL OR b.project_id = ?)
+             ORDER BY b.updated_at DESC, b.rowid DESC LIMIT 500`,
+          )
+          .all(userId, scopedProjectId, scopedProjectId) as Array<Record<string, unknown>>;
+
+        const mappedAll = rawChars.map((c, idx) => {
+          const summary = String(c.summary || '');
+          const details = String(c.details || summary);
+          const preview = typeof c.assetPreview === 'string' ? c.assetPreview : '';
+          const ts = new Date(Number(c.updatedAt || Date.now())).toISOString();
+          return {
+            id: String(c.id),
+            name: String(c.name),
+            projectId: String(c.projectId),
+            character_id: String(c.id),
+            group_number: String(idx + 1),
+            era: '',
+            cultural_region: '',
+            genre: String(c.projectStyle || ''),
+            time_period: '',
+            appearance_background: summary,
+            scene: '',
+            gender: '',
+            age_group: '',
+            species: '人类',
+            physique: '',
+            height_level: '',
+            skin_color: '',
+            hair_length: '',
+            hair_color: '',
+            temperament: '',
+            outfit: details,
+            distinctive_features: details,
+            identity_hint: summary,
+            full_body_image_url: preview,
+            three_view_image_url: '',
+            expression_image_url: '',
+            closeup_image_url: preview,
+            filter_worldview: '',
+            filter_theme: '',
+            filter_scene: '',
+            summary,
+            appearance: details,
+            assetId: c.assetId ? String(c.assetId) : null,
+            imported_at: ts,
+            updated_at: ts,
+            updatedAt: ts,
+          };
+        });
+
+        const keyword = string(query.get('q')).toLowerCase();
+        const filterValues = (paramName: string): string[] =>
+          query
+            .getAll(paramName)
+            .flatMap((v) => v.split(','))
+            .map((v) => v.trim().toLowerCase())
+            .filter(Boolean);
+        const filterChecks: Array<[keyof (typeof mappedAll)[number], string[]]> = [
+          ['filter_worldview', filterValues('filter_worldview')],
+          ['filter_theme', filterValues('filter_theme')],
+          ['gender', filterValues('gender')],
+          ['age_group', filterValues('age_group')],
+          ['species', filterValues('species')],
+          ['physique', filterValues('physique')],
+          ['height_level', filterValues('height_level')],
+          ['skin_color', filterValues('skin_color')],
+          ['hair_length', filterValues('hair_length')],
+          ['hair_color', filterValues('hair_color')],
+          ['temperament', filterValues('temperament')],
+        ];
+
+        const filtered = mappedAll.filter((item) => {
+          if (keyword) {
+            const hay = `${item.name}\n${item.summary}\n${item.appearance}\n${item.genre}`.toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          for (const [field, allowed] of filterChecks) {
+            if (allowed.length > 0 && !allowed.includes(String(item[field] ?? '').toLowerCase())) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        const rawLimit = Number(query.get('limit') ?? query.get('pageSize') ?? 100);
+        const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.trunc(rawLimit)) : 100;
+        const rawPage = Number(query.get('page') ?? 0);
+        const rawOffset = query.has('offset')
+          ? Number(query.get('offset'))
+          : rawPage > 0
+            ? (Math.trunc(rawPage) - 1) * limit
+            : 0;
+        const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.trunc(rawOffset) : 0;
+        const sliced = filtered.slice(offset, offset + limit);
+
+        return {
+          characters: sliced,
+          total: filtered.length,
+          ...(rawPage > 0 ? { page: Math.trunc(rawPage), pageSize: limit } : {}),
+          syncState: rawChars.length
+            ? {
+                totalCharacters: rawChars.length,
+                importedCharacters: rawChars.length,
+                lastSyncedAt: new Date(Number(rawChars[0].updatedAt || Date.now())).toISOString(),
+              }
+            : null,
+        };
+      }
+    }
+    const bookSubRoute = /^GET \/assets\/books\/([^/]+)\/(index|chapter|storyboard\/history)$/.exec(route);
+    if (bookSubRoute) {
+      const bookId = decodeURIComponent(bookSubRoute[1]);
+      const subAction = bookSubRoute[2];
+      const scopedProjectId = string(query.get('projectId')) || null;
+      if (scopedProjectId) project(db, userId, scopedProjectId);
+      const docRow = db
+        .prepare(
+          `SELECT d.id, d.project_id AS projectId, d.title, d.kind, d.version, d.content, d.created_at AS createdAt
+           FROM script_documents d
+           JOIN projects p ON p.id = d.project_id AND p.user_id = d.user_id
+           WHERE d.id = ? AND d.user_id = ? AND p.deleted_at IS NULL AND d.kind IN ('script', 'outline')
+             AND (? IS NULL OR d.project_id = ?)`,
+        )
+        .get(bookId, userId, scopedProjectId, scopedProjectId) as Record<string, unknown> | undefined;
+      if (!docRow) throw new AppError(404, '书稿不存在或不属于当前项目');
+      const docProjectId = String(docRow.projectId);
+      const title = `${String(docRow.title)}（V${Number(docRow.version || 1)}）`;
+      const updatedAt = new Date(Number(docRow.createdAt || Date.now())).toISOString();
+      const chapters = splitManuscriptIntoChapters(String(docRow.content ?? ''), title);
+
+      if (subAction === 'storyboard/history') {
+        return { ok: true, bookId, progress: null, total: 0, items: [] };
+      }
+
+      const bibleRows = db
+        .prepare(
+          `SELECT category, name, summary, details FROM script_story_bible
+           WHERE user_id = ? AND project_id = ? AND status = 'confirmed'
+             AND category IN ('character', 'key_item', 'scene')
+           ORDER BY updated_at DESC`,
+        )
+        .all(userId, docProjectId) as Array<{ category: string; name: string; summary: string; details: string }>;
+      const characters = bibleRows
+        .filter((r) => r.category === 'character')
+        .map((r) => ({ name: r.name, description: [r.summary, r.details].filter(Boolean).join('；') }));
+      const props = bibleRows
+        .filter((r) => r.category === 'key_item')
+        .map((r) => ({ name: r.name, description: [r.summary, r.details].filter(Boolean).join('；') }));
+      const scenes = bibleRows
+        .filter((r) => r.category === 'scene')
+        .map((r) => ({ name: r.name, description: [r.summary, r.details].filter(Boolean).join('；') }));
+
+      if (subAction === 'chapter') {
+        const chapterNo = Math.max(1, Math.trunc(Number(query.get('chapter') || 1)));
+        const found = chapters.find((ch) => ch.chapter === chapterNo);
+        if (!found) throw new AppError(404, '章节不存在');
+        return {
+          bookId,
+          projectId: docProjectId,
+          chapter: found.chapter,
+          title: found.title,
+          content: found.content,
+          startLine: found.startLine,
+          endLine: found.endLine,
+          summary: found.summary,
+          characters,
+          props,
+          scenes,
+          locations: scenes,
+        };
+      }
+
+      return {
+        bookId,
+        projectId: docProjectId,
+        title,
+        chapterCount: chapters.length,
+        updatedAt,
+        rawPath: `script://${bookId}`,
+        assets: {
+          characters,
+          props,
+          scenes,
+          locations: scenes,
+          roleCards: [],
+          visualRefs: [],
+        },
+        chapters: chapters.map((ch) => ({
+          chapter: ch.chapter,
+          title: ch.title,
+          startLine: ch.startLine,
+          endLine: ch.endLine,
+          startOffset: ch.startOffset,
+          endOffset: ch.endOffset,
+          length: ch.length,
+          summary: ch.summary,
+          characters,
+          props,
+          scenes,
+          locations: scenes,
+        })),
+      };
     }
     if (/^(GET|POST) \/flows(\/|$)/.test(route)) return runInTransaction(db, () => flowRoute(db, userId, route, body, query));
     const testMatch = /^POST \/admin\/providers\/([^/]+)\/test$/.exec(route);

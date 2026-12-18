@@ -110,6 +110,109 @@ export function openDatabase({
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS canvas_tasks_user ON canvas_tasks(user_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS script_sessions (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        main_agent TEXT NOT NULL,
+        skill_overlays_json TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_sessions_proj_time ON script_sessions(project_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS script_messages (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL REFERENCES script_sessions(id) ON DELETE CASCADE,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        role TEXT NOT NULL CHECK(role IN ('user','assistant')),
+        content TEXT NOT NULL,
+        main_agent TEXT NOT NULL,
+        skill_overlays_json TEXT NOT NULL DEFAULT '[]',
+        document_id TEXT,
+        suggestions_json TEXT NOT NULL DEFAULT '[]',
+        proposals_json TEXT NOT NULL DEFAULT '[]',
+        credit_cost INTEGER NOT NULL DEFAULT 0,
+        refunded INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_messages_sess_time ON script_messages(session_id, created_at ASC);
+      CREATE TABLE IF NOT EXISTS script_documents (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        session_id TEXT,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('script','outline','analysis','teardown','scoring','translation')),
+        version INTEGER NOT NULL DEFAULT 1,
+        content TEXT NOT NULL,
+        stats_json TEXT NOT NULL DEFAULT '{}',
+        toc_json TEXT NOT NULL DEFAULT '[]',
+        structured_json TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_documents_proj_time ON script_documents(project_id, created_at DESC);
+      CREATE TABLE IF NOT EXISTS script_materials (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('document','video','subtitle')),
+        char_count INTEGER NOT NULL DEFAULT 0,
+        full_text TEXT NOT NULL DEFAULT '',
+        meta_json TEXT NOT NULL DEFAULT '{}',
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_materials_proj_time ON script_materials(project_id, created_at DESC);
+      CREATE TABLE IF NOT EXISTS script_story_bible (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        category TEXT NOT NULL CHECK(category IN ('world_rule','character','relationship','key_item','scene','timeline')),
+        name TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        details TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL CHECK(status IN ('proposed','confirmed','rejected')),
+        source_episode TEXT,
+        replaces_id TEXT,
+        synced_asset_id TEXT,
+        last_synced_hash TEXT,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_bible_proj_status ON script_story_bible(project_id, status, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS script_requirements (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        rule_text TEXT NOT NULL,
+        source_quote TEXT NOT NULL DEFAULT '',
+        active INTEGER NOT NULL DEFAULT 1,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS script_req_proj_time ON script_requirements(project_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS script_tasks (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        session_id TEXT NOT NULL REFERENCES script_sessions(id) ON DELETE CASCADE,
+        client_task_key TEXT NOT NULL,
+        request_fingerprint TEXT NOT NULL,
+        task_type TEXT NOT NULL,
+        main_agent TEXT NOT NULL,
+        credit_cost INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL CHECK(status IN ('running','succeeded','failed','refund_pending')),
+        user_message_id TEXT NOT NULL,
+        assistant_message_id TEXT,
+        document_id TEXT,
+        error_message TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE(user_id, client_task_key)
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS script_tasks_session_running
+        ON script_tasks(session_id) WHERE status = 'running';
     `);
     // 兼容已存在旧版 canvas_tasks 表的平滑升级：事务内按需补列后再建唯一索引，重复启动幂等
     runInTransaction(db, () => {
@@ -118,6 +221,13 @@ export function openDatabase({
         db.exec('ALTER TABLE canvas_tasks ADD COLUMN client_task_key TEXT');
       }
       db.exec('CREATE UNIQUE INDEX IF NOT EXISTS canvas_tasks_user_client_key ON canvas_tasks(user_id, client_task_key) WHERE client_task_key IS NOT NULL');
+      const bibleCols = db.prepare('PRAGMA table_info(script_story_bible)').all() as Array<{ name?: string }>;
+      if (!bibleCols.some(col => col.name === 'replaces_id')) {
+        db.exec('ALTER TABLE script_story_bible ADD COLUMN replaces_id TEXT');
+      }
+      if (!bibleCols.some(col => col.name === 'last_synced_hash')) {
+        db.exec('ALTER TABLE script_story_bible ADD COLUMN last_synced_hash TEXT');
+      }
     });
     // 兼容已存在旧版 ai_providers 仅允许 openai 的 CHECK 约束：无损重建表扩展多渠道协议，重复启动幂等
     const providerTableDef = db

@@ -26,6 +26,7 @@ import {
 import {
   listAiCharacterLibraryCharacters,
 } from '../../api/server'
+import { useUIStore } from '../uiStore'
 import {
   buildCharacterBibleFromDto,
   buildCharacterReferenceImages,
@@ -180,6 +181,7 @@ function FilterPopover(input: {
 }
 
 export function AiCharacterLibraryModal(props: AiCharacterLibraryModalProps): JSX.Element {
+  const currentProjectId = useUIStore((state) => String(state.currentProject?.id || '').trim())
   const [characters, setCharacters] = React.useState<AiCharacterLibraryCharacterDto[]>([])
   const [facetCharacters, setFacetCharacters] = React.useState<AiCharacterLibraryCharacterDto[]>([])
   const [total, setTotal] = React.useState(0)
@@ -202,12 +204,14 @@ export function AiCharacterLibraryModal(props: AiCharacterLibraryModalProps): JS
     const result = await listAiCharacterLibraryCharacters({
       offset: 0,
       limit: 500,
+      ...(currentProjectId ? { projectId: currentProjectId } : {}),
     })
     setFacetCharacters(Array.isArray(result.characters) ? result.characters : [])
     setSyncState(result.syncState)
-  }, [])
+  }, [currentProjectId])
 
   const queryParams = React.useMemo(() => ({
+    ...(currentProjectId ? { projectId: currentProjectId } : {}),
     filterWorldview: selectedWorldview !== 'all' ? selectedWorldview : undefined,
     gender: filters.gender || undefined,
     ageGroup: filters.ageGroup || undefined,
@@ -219,6 +223,7 @@ export function AiCharacterLibraryModal(props: AiCharacterLibraryModalProps): JS
     hairColor: filters.hairColor || undefined,
     temperament: filters.temperament || undefined,
   }), [
+    currentProjectId,
     filters.ageGroup,
     filters.gender,
     filters.hairColor,

@@ -10,6 +10,7 @@ import { adminAdjustCredits, getAdminUserLedger, getCreditsOverview, listAdminUs
 import { AppError, openDatabase, type DatabaseOptions } from './db.ts';
 import { Drain } from './drain.ts';
 import { createTapCanvas } from './tapcanvas.ts';
+import { handleScriptApi, recoverPendingScriptRefunds } from './script-api.ts';
 import { readVersion, safeFile } from './version.ts';
 import { handleWorkspace } from './workspace.ts';
 
@@ -215,6 +216,7 @@ export function createAppServer(options: AppOptions = {}) {
   const hashedSet = version.hashedAssets ? new Set(version.hashedAssets) : null;
   const tapCanvasHashedSet = readTapCanvasHashedAssets(webDistDir);
   const db = openDatabase({ dataDir, dbPath: options.dbPath });
+  recoverPendingScriptRefunds(db);
   const drain = new Drain();
   const tapCanvas = createTapCanvas(db, dataDir, options.upstreamFetch);
   const server = createServer(async (req, res) => {
@@ -269,6 +271,10 @@ export function createAppServer(options: AppOptions = {}) {
         }
         return json(res, { body: await tapCanvas.handle(route, searchParams, canvasUser, await readBody(req), req) });
       }
+      if (pathname.startsWith('/api/script/')) {
+        await handleScriptApi(db, req, res, pathname, drain, options.upstreamFetch);
+        return;
+      }
       if (isApi) json(res, await api(db, req, pathname, searchParams, drain, version, internalSecret));
       else await serveWeb(req, res, pathname, drain, webDistDir, archivedAssetsDir, hashedSet, tapCanvasHashedSet);
     } catch (error) {
@@ -279,9 +285,20 @@ export function createAppServer(options: AppOptions = {}) {
       json(res, { status: failure.status, body: { error: failure.message, ...failure.details } });
     }
   });
-  server.once('close', () => {
+  let closedDb = false;
+  const finalizeClose = () => {
+    if (closedDb) return;
+    closedDb = true;
     tapCanvas.close();
     db.close();
+  };
+  server.once('close', () => {
+    void drain.waitTasks().finally(finalizeClose);
   });
-  return Object.assign(server, { db, drain, version, shutdown: () => drain.close(server) });
+  return Object.assign(server, {
+    db,
+    drain,
+    version,
+    shutdown: () => drain.close(server, finalizeClose),
+  });
 }

@@ -4,6 +4,7 @@ import {
   ASSET_CATEGORIES, defaultCanvasDocument, type AssetCategory, type AssetRecord,
   type CanvasDocument, type ProjectKind, type ProjectRecord,
 } from '../shared/types.ts';
+import { applyCreditChange } from './credits.ts';
 import { AppError, runInTransaction } from './db.ts';
 
 type Collection = 'projects' | 'assets';
@@ -160,6 +161,21 @@ function patch(db: DatabaseSync, userId: string, record: ProjectRecord | AssetRe
   }
 }
 
+export function getProjectRecord(db: DatabaseSync, userId: string, projectId: string): ProjectRecord {
+  const row = db
+    .prepare('SELECT * FROM projects WHERE id = ? AND user_id = ?')
+    .get(projectId, userId) as Record<string, unknown> | undefined;
+  if (!row) throw new AppError(404, '项目不存在');
+  return parseRow(db, 'projects', userId, row) as ProjectRecord;
+}
+
+export function listAssetRecords(db: DatabaseSync, userId: string): AssetRecord[] {
+  const rows = db
+    .prepare('SELECT * FROM assets WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC')
+    .all(userId) as Array<Record<string, unknown>>;
+  return rows.map((row) => parseRow(db, 'assets', userId, row) as AssetRecord);
+}
+
 export function handleWorkspace(
   db: DatabaseSync,
   userId: string,
@@ -215,6 +231,38 @@ export function handleWorkspace(
       const expected = requireExpectedUpdatedAt(rawExpected, '永久删除');
       if (expected !== current.updatedAt) {
         throw new AppError(409, '该记录状态已发生变化，请核对最新回收站列表后再删除', { latest: current });
+      }
+      if (table === 'projects') {
+        // 永久删除剧本项目前：若有在途运行中的剧本任务则 409 拦截防级联删任务漏退分；若有待退补偿任务则先在同一写事务内退齐积分再删（B02）
+        const activeRunning = db
+          .prepare("SELECT id FROM script_tasks WHERE project_id = ? AND user_id = ? AND status = 'running' LIMIT 1")
+          .get(id, userId);
+        if (activeRunning) {
+          throw new AppError(
+            409,
+            '该项目仍有正在收尾结算中的剧本生成任务，请等待任务完成退分后再永久删除',
+            { latest: current },
+          );
+        }
+        const pendingRefunds = db
+          .prepare(
+            "SELECT id, credit_cost, user_message_id FROM script_tasks WHERE project_id = ? AND user_id = ? AND status = 'refund_pending'",
+          )
+          .all(id, userId) as Array<{ id: string; credit_cost: number; user_message_id: string }>;
+        for (const task of pendingRefunds) {
+          if (task.credit_cost > 0) {
+            applyCreditChange(db, {
+              userId,
+              delta: task.credit_cost,
+              bizType: 'refund',
+              idempotencyKey: `script:refund:${task.id}`,
+              refId: id,
+              note: '删除项目前自动结清待退剧本积分',
+            });
+          }
+          db.prepare("UPDATE script_tasks SET status = 'failed', updated_at = ? WHERE id = ?").run(Date.now(), task.id);
+          db.prepare('UPDATE script_messages SET refunded = 1 WHERE id = ?').run(task.user_message_id);
+        }
       }
       db.prepare(`DELETE FROM ${table} WHERE id = ? AND user_id = ?`).run(id, userId);
       return { body: { ok: true } };

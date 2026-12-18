@@ -9,11 +9,12 @@ export const MAX_CREDIT_DELTA = 10_000_000;
 export const MAX_CREDIT_BALANCE = 1_000_000_000;
 
 const rules: CreditRuleItem[] = [
-  { id: 'script', name: '剧本创作', cost: 5, unit: '次', description: '生成一段剧本（接入模型后按次计费）' },
-  { id: 'storyboard', name: '分镜设计', cost: 10, unit: '次', description: '生成一组分镜（接入模型后按次计费）' },
-  { id: 'image', name: '图片生成', cost: 10, unit: '张', description: '生成一张图片（接入模型后按张计费）' },
-  { id: 'video', name: '视频生成', cost: 50, unit: '段', description: '生成一段视频（接入模型后按段计费）' },
-  { id: 'audio', name: '音频生成', cost: 5, unit: '段', description: '生成一段配音或音效（接入模型后按段计费）' },
+  { id: 'script', name: '剧本共创与单集翻译', cost: 5, unit: '次', description: '日常共创对话、局部改写润色、文本拉片或单集翻译（按任务档位固定计费）' },
+  { id: 'script_heavy', name: '视频拉片 / 评分 / 策划 / 批量写集', cost: 15, unit: '次', description: '原片视频切镜转写拉片、五维深度评分、爆款共创策划、原著拆解、多集翻译或每批写 3 集' },
+  { id: 'storyboard', name: '分镜设计', cost: 10, unit: '次', description: '在画布生成一组视觉分镜（实际消耗以所选平台模型配置为准）' },
+  { id: 'image', name: '图片生成', cost: 10, unit: '张', description: '在画布生成一张参考图或分镜图（实际消耗以所选平台模型配置为准）' },
+  { id: 'video', name: '视频生成', cost: 50, unit: '段', description: '在画布生成一段视频片段（实际消耗以所选平台模型配置为准）' },
+  { id: 'audio', name: '音频生成', cost: 5, unit: '段', description: '生成一段配音或音效' },
 ];
 
 export class InsufficientCreditsError extends AppError {

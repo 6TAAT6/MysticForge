@@ -594,7 +594,7 @@ export function AdminModelSettingsModal({
         creditCost: costNum,
         enabled: modelEnabled,
       });
-      onToast(editingModelId ? '模型配置已更新' : '已添加画布模型');
+      onToast(editingModelId ? '模型配置已更新' : '已添加平台模型');
       resetModelForm();
       await loadData();
       onModelsChanged?.();
@@ -1164,7 +1164,7 @@ export function AdminModelSettingsModal({
         ) : (
           <div className="admin-model-grid">
             <form className="admin-model-form" onSubmit={submitModel}>
-              <h3>{editingModelId ? '编辑模型' : '新增画布模型'}</h3>
+              <h3>{editingModelId ? '编辑模型' : '新增平台模型'}</h3>
               <label>
                 <span>所属渠道</span>
                 <select
@@ -1181,7 +1181,7 @@ export function AdminModelSettingsModal({
                 </select>
               </label>
               <label>
-                <span>画布展示名称</span>
+                <span>显示名称</span>
                 <input
                   value={modelLabel}
                   onChange={(e) => setModelLabel(e.target.value)}
@@ -1222,7 +1222,7 @@ export function AdminModelSettingsModal({
                   </select>
                 </label>
                 <label>
-                  <span>单次积分消耗</span>
+                  <span>画布单次积分消耗</span>
                   <input
                     type="number"
                     min={0}
@@ -1238,7 +1238,11 @@ export function AdminModelSettingsModal({
                   checked={modelEnabled}
                   onChange={(e) => setModelEnabled(e.target.checked)}
                 />
-                <span>在画布模型下拉框中显示</span>
+                <span>
+                  {modelKind === 'text'
+                    ? '启用此文本模型（智能画布按上表积分计费；支持主流文本协议的模型同时供剧本智能体按任务档位 5/15 积分调用）'
+                    : '启用此模型（供智能画布按上表配置的积分调用）'}
+                </span>
               </label>
               <div className="admin-model-form-actions">
                 <button type="submit" className="primary" disabled={saving || providers.length === 0}>

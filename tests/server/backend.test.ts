@@ -245,7 +245,7 @@ test('管理员调账必传幂等键、防超限与重复扣款、非管理员�
   assert.equal(overview.totalEarned, 182);
   assert.equal(overview.totalSpent, 130);
   assert.equal(overview.balance, 52);
-  assert.equal(overview.rules.length, 5);
+  assert.equal(overview.rules.length, 6);
   assert.equal((await call('credits', 200, admin.cookie)).body.balance, 100);
 });
 

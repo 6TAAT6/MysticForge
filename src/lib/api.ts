@@ -16,6 +16,22 @@ import type {
   ProjectRecord,
   UserProfile,
 } from '../../shared/types';
+import type {
+  MainAgentId,
+  RequirementItem,
+  ScriptDocumentKind,
+  ScriptDocumentRecord,
+  ScriptMaterialItem,
+  ScriptMessageRecord,
+  ScriptSessionRecord,
+  ScriptTaskType,
+  SkillOverlayId,
+  StoryBibleCategory,
+  StoryBibleItem,
+  TranslationConfig,
+  VideoCoverageMeta,
+  VideoShotFrameInput,
+} from '../../shared/script-types';
 
 type BuildIdListener = (buildId: string) => void;
 const buildIdListeners = new Set<BuildIdListener>();
@@ -443,4 +459,384 @@ export const api = {
       method: 'DELETE',
     });
   },
+
+  getScriptWorkspace(projectId: string): Promise<{
+    sessions: ScriptSessionRecord[];
+    activeSessionId: string;
+    messages: ScriptMessageRecord[];
+    documents: ScriptDocumentRecord[];
+    materials: ScriptMaterialItem[];
+    bible: StoryBibleItem[];
+    requirements: RequirementItem[];
+    textModels: Array<{ key: string; label: string; providerName: string; protocol: string }>;
+    project: ProjectRecord;
+  }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/workspace`, { method: 'GET' });
+  },
+
+  getScriptDocument(documentId: string): Promise<{ document: ScriptDocumentRecord }> {
+    return requestJson(`/api/script/documents/${encodeURIComponent(documentId)}`, { method: 'GET' });
+  },
+
+  getScriptTaskStatus(clientTaskKey: string): Promise<{
+    found: boolean;
+    status?: 'running' | 'succeeded' | 'failed' | 'refund_pending';
+    creditCost?: number;
+    refunded?: boolean;
+    refundPending?: boolean;
+    errorMessage?: string | null;
+    assistantMessage?: ScriptMessageRecord | null;
+    document?: ScriptDocumentRecord | null;
+    project?: ProjectRecord | null;
+    credits: number;
+  }> {
+    return requestJson(`/api/script/tasks/${encodeURIComponent(clientTaskKey)}`, { method: 'GET' });
+  },
+
+  ensureProjectCanvas(projectId: string): Promise<{
+    flowId: string;
+    canvasRevision: number;
+    project: ProjectRecord;
+  }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/ensure-canvas`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+
+  createScriptSession(
+    projectId: string,
+    payload: { title?: string; mainAgent?: MainAgentId; skillOverlays?: SkillOverlayId[] },
+  ): Promise<{ session: ScriptSessionRecord }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/sessions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateScriptSession(
+    sessionId: string,
+    payload: { title?: string; mainAgent?: MainAgentId; skillOverlays?: SkillOverlayId[] },
+  ): Promise<{ session: ScriptSessionRecord }> {
+    return requestJson(`/api/script/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getScriptSessionMessages(sessionId: string): Promise<{
+    session: ScriptSessionRecord;
+    messages: ScriptMessageRecord[];
+  }> {
+    return requestJson(`/api/script/sessions/${encodeURIComponent(sessionId)}/messages`, { method: 'GET' });
+  },
+
+  uploadScriptMaterial(
+    projectId: string,
+    payload: {
+      name: string;
+      mimeType?: string;
+      kind?: 'document' | 'video' | 'subtitle';
+      textContent?: string;
+      docxBase64?: string;
+      meta?: Record<string, unknown>;
+    },
+  ): Promise<{ material: ScriptMaterialItem }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/materials`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  saveScriptDocument(
+    projectId: string,
+    payload: { title: string; kind: ScriptDocumentKind; content: string; sessionId?: string | null },
+  ): Promise<{ document: ScriptDocumentRecord; project: ProjectRecord }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/documents`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  decideStoryBible(
+    bibleId: string,
+    decision: 'confirm' | 'reject',
+  ): Promise<{ item: StoryBibleItem; bible?: StoryBibleItem[] }> {
+    return requestJson(`/api/script/bible/${encodeURIComponent(bibleId)}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    });
+  },
+
+  createStoryBible(
+    projectId: string,
+    payload: { category: StoryBibleCategory; name: string; summary: string; details?: string; sourceEpisode?: string },
+  ): Promise<{ item: StoryBibleItem; bible?: StoryBibleItem[] }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/bible`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  createScriptRequirement(
+    projectId: string,
+    payload: { ruleText: string; sourceQuote?: string },
+  ): Promise<{ requirement: RequirementItem }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/requirements`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateScriptRequirement(
+    reqId: string,
+    payload: { active?: boolean; ruleText?: string },
+  ): Promise<{ requirement: RequirementItem }> {
+    return requestJson(`/api/script/requirements/${encodeURIComponent(reqId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  syncScriptAssets(
+    projectId: string,
+    options?: { forceOverwrite?: boolean },
+  ): Promise<{
+    total: number;
+    protectedCount?: number;
+    counts: { character: number; scene: number; prop: number };
+    summaryText: string;
+    assets: AssetRecord[];
+    bible: StoryBibleItem[];
+    project: ProjectRecord;
+  }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/sync-assets`, {
+      method: 'POST',
+      body: JSON.stringify(options ?? {}),
+    });
+  },
+
+  pushScriptToCanvas(
+    projectId: string,
+    payload: { documentId?: string; mode: 'replace' | 'append'; flowId?: string; expectedRevision: number },
+  ): Promise<{
+    flowId: string;
+    canvasRevision: number;
+    shotCount: number;
+    nodeCount: number;
+    version: number;
+    title: string;
+    summaryText: string;
+    project: ProjectRecord;
+  }> {
+    return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/push-to-canvas`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };
+
+export class StreamDisconnectedError extends Error {
+  readonly afterMeta: boolean;
+  readonly clientTaskKey: string;
+
+  constructor(message: string, afterMeta: boolean, clientTaskKey: string) {
+    super(message);
+    this.name = 'StreamDisconnectedError';
+    this.afterMeta = afterMeta;
+    this.clientTaskKey = clientTaskKey;
+  }
+}
+
+export interface StreamScriptTurnPayload {
+  prompt: string;
+  taskType: ScriptTaskType;
+  expectedCreditCost?: number;
+  isAutoPrompt?: boolean;
+  mainAgent?: MainAgentId;
+  skillOverlays?: SkillOverlayId[];
+  modelKey?: string;
+  materialIds?: string[];
+  targetDocumentId?: string;
+  chapterWindow?: { startChapter?: number; endChapter?: number };
+  translationConfig?: TranslationConfig;
+  videoPayload?: {
+    shots: VideoShotFrameInput[];
+    wavBase64?: string | null;
+    durationSec?: number;
+    coverage?: VideoCoverageMeta;
+  };
+  idempotencyKey: string;
+}
+
+export interface StreamScriptCallbacks {
+  onMeta?: (data: {
+    taskId?: string;
+    clientTaskKey?: string;
+    replayed?: boolean;
+    userMessageId: string;
+    creditCost: number;
+    credits: number;
+    modelLabel: string;
+  }) => void;
+  onStage?: (data: { message: string }) => void;
+  onDelta?: (text: string) => void;
+  onDone?: (data: {
+    replayed?: boolean;
+    assistantMessage: ScriptMessageRecord | null;
+    document: ScriptDocumentRecord | null;
+    sourceDocument?: ScriptDocumentRecord | null;
+    bible: StoryBibleItem[];
+    requirements: RequirementItem[];
+    project?: ProjectRecord;
+    credits: number;
+  }) => void;
+  onError?: (data: {
+    error: string;
+    refundedCredits?: number;
+    refundPending?: boolean;
+    credits?: number;
+  }) => void;
+}
+
+export async function streamScriptSessionTurn(
+  sessionId: string,
+  payload: StreamScriptTurnPayload,
+  callbacks: StreamScriptCallbacks,
+  signal?: AbortSignal,
+): Promise<void> {
+  const reqEpoch = apiAuthEpoch;
+  let resp: Response;
+  try {
+    resp = await fetch(`/api/script/sessions/${encodeURIComponent(sessionId)}/stream`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(payload),
+      signal,
+    });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new StreamDisconnectedError(
+      err instanceof Error && err.message ? err.message : '网络连接异常中断，正在核对任务状态',
+      false,
+      payload.idempotencyKey,
+    );
+  }
+  notifyServerBuildId(resp);
+
+  if (!resp.ok) {
+    if (resp.status === 401) notifyUnauthorized(reqEpoch);
+    const raw = await resp.text().catch(() => '');
+    let errMsg = `请求失败（${resp.status}）`;
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (parsed.error) errMsg = parsed.error;
+    } catch {
+      // 保留默认状态提示
+    }
+    throw new ApiError(errMsg, resp.status);
+  }
+
+  if (!resp.body) throw new ApiError('服务未返回流式响应', 502);
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+  let carryCr = false;
+  let sawMeta = false;
+  let terminalEvents = 0;
+  let pendingDone: Parameters<NonNullable<StreamScriptCallbacks['onDone']>>[0] | null = null;
+  let pendingError: Parameters<NonNullable<StreamScriptCallbacks['onError']>>[0] | null = null;
+
+  const normalizeSseChunk = (rawChunk: string, isFinal: boolean): string => {
+    let text = carryCr ? `\r${rawChunk}` : rawChunk;
+    carryCr = false;
+    if (!isFinal && text.endsWith('\r')) {
+      carryCr = true;
+      text = text.slice(0, -1);
+    }
+    return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  };
+
+  const dispatchBlock = (rawBlock: string) => {
+    const lines = rawBlock.split('\n');
+    let eventName = 'message';
+    const dataLines: string[] = [];
+    for (const line of lines) {
+      if (line.startsWith('event:')) eventName = line.slice(6).trim();
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+    }
+    if (!dataLines.length) return;
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(dataLines.join('\n')) as Record<string, unknown>;
+    } catch {
+      throw new StreamDisconnectedError('流式事件数据包损坏，正在核对任务状态', sawMeta, payload.idempotencyKey);
+    }
+    if (terminalEvents > 0 && (eventName === 'done' || eventName === 'error' || eventName === 'meta' || eventName === 'delta')) {
+      throw new StreamDisconnectedError('收到冲突的流式终态事件，正在核对任务结算状态', sawMeta, payload.idempotencyKey);
+    }
+    if (eventName === 'meta') {
+      sawMeta = true;
+      callbacks.onMeta?.(parsed as Parameters<NonNullable<StreamScriptCallbacks['onMeta']>>[0]);
+    } else if (eventName === 'stage' && typeof parsed.message === 'string') {
+      callbacks.onStage?.({ message: parsed.message });
+    } else if (eventName === 'delta' && typeof parsed.text === 'string') {
+      callbacks.onDelta?.(parsed.text);
+    } else if (eventName === 'done') {
+      terminalEvents += 1;
+      pendingDone = parsed as Parameters<NonNullable<StreamScriptCallbacks['onDone']>>[0];
+    } else if (eventName === 'error') {
+      terminalEvents += 1;
+      pendingError = {
+        error: typeof parsed.error === 'string' ? parsed.error : '生成中断',
+        refundedCredits: typeof parsed.refundedCredits === 'number' ? parsed.refundedCredits : undefined,
+        refundPending: parsed.refundPending === true,
+        credits: typeof parsed.credits === 'number' ? parsed.credits : undefined,
+      };
+    }
+  };
+
+  try {
+    while (true) {
+      let readResult: ReadableStreamReadResult<Uint8Array>;
+      try {
+        readResult = await reader.read();
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        throw new StreamDisconnectedError(
+          err instanceof Error && err.message ? err.message : '流式连接在传输期间异常断开',
+          sawMeta,
+          payload.idempotencyKey,
+        );
+      }
+      const { value, done } = readResult;
+      if (done) break;
+      buffer += normalizeSseChunk(decoder.decode(value, { stream: true }), false);
+      let sepIdx = buffer.indexOf('\n\n');
+      while (sepIdx !== -1) {
+        const block = buffer.slice(0, sepIdx);
+        buffer = buffer.slice(sepIdx + 2);
+        dispatchBlock(block);
+        sepIdx = buffer.indexOf('\n\n');
+      }
+    }
+    buffer += normalizeSseChunk(decoder.decode(), true);
+    if (buffer.trim()) dispatchBlock(buffer);
+    if (terminalEvents !== 1) {
+      throw new StreamDisconnectedError(
+        sawMeta ? '流式连接在收到完成或退分回执前中断' : '流式响应未完整结束',
+        sawMeta,
+        payload.idempotencyKey,
+      );
+    }
+    if (pendingDone) {
+      callbacks.onDone?.(pendingDone);
+    } else if (pendingError) {
+      callbacks.onError?.(pendingError);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}

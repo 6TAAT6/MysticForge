@@ -4,6 +4,7 @@
  */
 
 import type { ProjectKind } from '../shared/types';
+import type { MainAgentId, ScriptTaskType, SkillOverlayId } from '../shared/script-types';
 
 // 通过 Vite 资源 URL 引入并自动生成内容哈希（.webp 体积缩小 90%+，且命中永久不可变缓存与旧版归档）
 const ASSET_URLS = {
@@ -60,6 +61,11 @@ export interface AgentToolItem {
   placeholder: string;
   starterTemplate: string;
   canvasSeedTitle: string;
+  priceHint?: string;
+  actionVerb?: string;
+  defaultMainAgent?: MainAgentId;
+  defaultTaskType?: ScriptTaskType;
+  defaultSkillOverlays?: SkillOverlayId[];
 }
 
 export interface QuickPromptItem {
@@ -183,15 +189,19 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
   {
     id: 'script-breakdown',
     title: '剧本拉片',
-    description: '拆解参考影片的台词、钩子与剧本结构',
+    description: '视频自动分镜、转写台词，剧本可直接分析前 3 秒、情绪变化和付费点',
     tag: 'Agent',
     badge: 'New',
     icon: 'breakdown',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴参考短剧片段说明、时间轴节点或需拆解的爆款钩子与台词节奏…',
-    starterTemplate: '【剧本拉片清单】\n1. 前 3 秒黄金钩子与情绪爆点：\n2. 逐镜头景别与台词节奏拆解：\n3. 可复用的反转结构笔记：',
+    placeholder: '粘贴参考剧本、字幕片段，或在上方选择原片视频自动分镜转写…',
+    starterTemplate: '',
     canvasSeedTitle: '拉片节奏拆解',
+    priceHint: '视频 ✦ 15 ｜ 文本 ✦ 5',
+    actionVerb: '拉片',
+    defaultMainAgent: 'teardown',
+    defaultTaskType: 'text_teardown',
   },
   {
     id: 'agent-autonomous',
@@ -208,51 +218,68 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
   {
     id: 'script-scoring',
     title: '剧本评分',
-    description: '上传剧本并获取结构化诊断评分',
+    description: '从五个方面给剧本打分，点问题定位查看原句与具体修改建议',
     tag: 'Agent',
     icon: 'score',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴待诊断的剧本正文或前三集大纲，评估开篇钩子、人物张力与付费卡点…',
-    starterTemplate: '【剧本诊断评分】\n- 题材类型：\n- 重点核查项（钩子强度 / 冲突密度 / 台词节奏 / 卡点设计）：\n- 剧本正文粘贴区：',
+    placeholder: '上传或粘贴待评估的剧本正文、大纲，可注明重点关注集数…',
+    starterTemplate: '',
     canvasSeedTitle: '剧本诊断报告',
+    priceHint: '评分 ✦ 15',
+    actionVerb: '评分',
+    defaultMainAgent: 'scoring',
+    defaultTaskType: 'deep_scoring',
   },
   {
     id: 'novel-to-script',
     title: '小说转剧本',
-    description: '将小说内容快速整理成标准剧本',
+    description: '先拆原著，逐集确认约 500 字细纲和人物、场景设定，再写分场剧本',
     tag: 'Agent',
     icon: 'adapt',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴原著小说章节片段，提炼视觉化动作与高冲突对白，转为标准分场剧本…',
-    starterTemplate: '【小说转剧本】\n- 原著章节与核心情节点：\n- 目标改编集数与单集时长：\n- 保留角色与关键爽点：',
+    placeholder: '上传原著小说文件或粘贴章节片段，可补充目标改编集数…',
+    starterTemplate: '',
     canvasSeedTitle: '小说改编分场',
+    priceHint: '拆解 ✦ 15',
+    actionVerb: '拆解原著',
+    defaultMainAgent: 'novel-1-2',
+    defaultTaskType: 'novel_breakdown',
   },
   {
     id: 'script-translate',
     title: '剧本翻译',
-    description: '多语言剧本智能翻译与本土化润色',
+    description: '统一人名和术语，按当地说法翻译对白，并排对照原文和译文',
     tag: 'Agent',
     icon: 'translate',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴中文剧本对白，并注明目标出海语种（如英语 / 日语 / 韩语 / 西班牙语）与口吻要求…',
-    starterTemplate: '【剧本翻译与本土化】\n- 目标语种与发行地区：\n- 对白口吻要求（现代口语 / 影视剧字幕节奏）：\n- 原文剧本内容：',
+    placeholder: '上传或粘贴要翻译的剧本正文，并在上方选择译入语言…',
+    starterTemplate: '',
     canvasSeedTitle: '多语剧本译本',
+    priceHint: '单集 ✦ 5 ｜ 多集 ✦ 15',
+    actionVerb: '翻译',
+    defaultMainAgent: 'translate',
+    defaultTaskType: 'single_translate',
   },
   {
     id: 'drama-qc',
     title: '短剧质检',
-    description: '检查视频、字幕和内容合规质量',
+    description: '检查剧本、字幕合规风险原句，给出保留冲突的替换改法',
     tag: 'Agent',
     badge: 'New',
     icon: 'qc',
     kind: 'studio',
     style: '真人',
-    placeholder: '填写待检集数、字幕文稿或需重点排查的画面穿帮、音画同步与合规项…',
-    starterTemplate: '【短剧成片质检单】\n- 核查集数范围：\n- 重点检查（字幕错别字 / 音画同步 / 镜头连贯 / 平台合规）：\n- 待检内容说明：',
-    canvasSeedTitle: '成片质检核查',
+    placeholder: '上传或粘贴待检剧本、字幕文稿，逐条排查平台内容合规风险…',
+    starterTemplate: '',
+    canvasSeedTitle: '合规质检核查',
+    priceHint: '检查 ✦ 5',
+    actionVerb: '合规质检',
+    defaultMainAgent: 'gm3-1',
+    defaultTaskType: 'polish',
+    defaultSkillOverlays: ['content-compliance'],
   },
 ];
 
