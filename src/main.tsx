@@ -1711,8 +1711,7 @@ export function AppShell() {
                 <section className="agent-tools-section" aria-label="从 Agent 工具开始创作">
                   <div className="agent-tools-head">
                     <div className="agent-tools-title-wrap">
-                      <h2>从 Agent 工具开始创作</h2>
-                      <span>8 大核心影视与剧本工作流，点击即刻建项进入工作台</span>
+                      <h2>创作工具</h2>
                     </div>
                   </div>
                   <div className="agent-tools-grid">
@@ -1725,9 +1724,6 @@ export function AppShell() {
                       >
                         <div className="agent-tool-top">
                           <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
-                          <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>
-                            {tool.tag}
-                          </span>
                         </div>
                         <div className="agent-tool-copy">
                           <div className="agent-tool-name-row">
@@ -1794,8 +1790,6 @@ export function AppShell() {
                   <span>{APP_NAME}</span>
                   <span className="footer-dot">·</span>
                   <span>{displayVersion}</span>
-                  <span className="footer-dot">·</span>
-                  <span>热更新不停服架构</span>
                   <button type="button" onClick={() => setModal({ type: 'help' })}>
                     使用帮助
                     <ArrowUpRight size={12} />
@@ -1810,16 +1804,7 @@ export function AppShell() {
               <div className="listing-head-row">
                 <div>
                   <h1>剧本智能体</h1>
-                  <p className="page-description">专注剧本拉片、剧本评分、小说转剧本与剧本翻译，全流程云端同步</p>
                 </div>
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => requireAuth(() => setModal({ type: 'new', kind: 'studio' }))}
-                >
-                  <Plus size={17} />
-                  新建剧本项目
-                </button>
               </div>
 
               <section className="agent-tools-section script-agent-section" aria-label="剧本智能体工具">
@@ -1833,9 +1818,6 @@ export function AppShell() {
                     >
                       <div className="agent-tool-top">
                         <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
-                        <span className={`agent-tool-pill ${tool.tag === 'Agent' ? 'is-agent' : ''}`}>
-                          {tool.tag}
-                        </span>
                       </div>
                       <div className="agent-tool-copy">
                         <div className="agent-tool-name-row">
@@ -1857,8 +1839,7 @@ export function AppShell() {
               {!user ? (
                 <Empty
                   icon={<FolderOpen size={44} strokeWidth={1.2} />}
-                  title="登录后查看和管理你的剧本项目"
-                  description="账号登录即可领取 100 新人体验积分，并开启多端同步的云端剧本工作区。"
+                  title="登录后查看你的剧本项目"
                 >
                   <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
                     立即登录 / 注册
@@ -1876,14 +1857,6 @@ export function AppShell() {
                     <span className="count">共 {scriptProjects.length} 个剧本项目</span>
                     <div className="toolbar-right">
                       {searchBox('搜索剧本项目…')}
-                      <button
-                        type="button"
-                        className="primary"
-                        onClick={() => setModal({ type: 'new', kind: 'studio' })}
-                      >
-                        <Plus size={18} />
-                        新建剧本项目
-                      </button>
                     </div>
                   </div>
                   <div className="projects-grid">
@@ -1953,7 +1926,7 @@ export function AppShell() {
                   </div>
                   <div>
                     <h3>玄机智能画布</h3>
-                    <p>当前包含 {selectedProject.canvasNodeCount ?? selectedProject.canvasData.nodes.length} 张创意节点卡，支持自动云端同步与防丢稿热更新。</p>
+                    <p>共 {selectedProject.canvasNodeCount ?? selectedProject.canvasData.nodes.length} 个节点</p>
                     <button
                       type="button"
                       className="secondary"
@@ -1991,7 +1964,6 @@ export function AppShell() {
               <div className="listing-head-row">
                 <div>
                   <h1>我的资产</h1>
-                  <p className="page-description">沉淀人设、场景、道具、画布素材与回收站条目，跨工具随时复用</p>
                 </div>
                 <div className="assets-mode-tabs" role="tablist" aria-label="资产视图切换">
                   {[
@@ -2016,8 +1988,7 @@ export function AppShell() {
               {!user ? (
                 <Empty
                   icon={<Box size={44} strokeWidth={1.2} />}
-                  title="登录后管理你的专属资产库"
-                  description="所有参考图与设定描述都会按账号独立保存在服务器数据库中。"
+                  title="登录后管理你的资产库"
                 >
                   <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
                     立即登录 / 注册
@@ -2588,14 +2559,14 @@ function Empty({
 }: {
   icon: ReactNode;
   title: string;
-  description: string;
+  description?: string;
   children?: ReactNode;
 }) {
   return (
     <div className="empty-state">
       <div>{icon}</div>
       <h3>{title}</h3>
-      <p>{description}</p>
+      {description ? <p>{description}</p> : null}
       {children}
     </div>
   );

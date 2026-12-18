@@ -546,8 +546,6 @@ export default function CanvasAgentSidebar(): JSX.Element {
     toast('已开启新对话', 'info')
   }
 
-  const activeModel = textModels.find((m) => m.key === selectedModelKey)
-
   if (!aiChatOpen) {
     return (
       <button
@@ -573,7 +571,6 @@ export default function CanvasAgentSidebar(): JSX.Element {
           </span>
           <div>
             <div className="mc-agent-panel__title">玄机 AI 导演助手</div>
-            <div className="mc-agent-panel__subtitle">读懂画布上下文 · 直接建节点连线</div>
           </div>
         </div>
         <div className="mc-agent-panel__header-actions">
@@ -637,10 +634,7 @@ export default function CanvasAgentSidebar(): JSX.Element {
             <div className="mc-agent-empty__hero">
               <IconSparkles size={20} />
             </div>
-            <div className="mc-agent-empty__heading">说一句想法，直接为你搭好创作流</div>
-            <p className="mc-agent-empty__desc">
-              支持自动拆解分镜、润色选中节点提示词、延展下一镜视频节点，或创建角色定妆三视图。
-            </p>
+            <div className="mc-agent-empty__heading">说一句想法，直接搭好创作流</div>
             <div className="mc-agent-quick-grid">
               {QUICK_PROMPTS.map((item) => (
                 <button
@@ -655,11 +649,6 @@ export default function CanvasAgentSidebar(): JSX.Element {
                 </button>
               ))}
             </div>
-            {activeModel && !activeModel.configured && (
-              <div className="mc-agent-tip">
-                提示：当前尚未在后台配置文本渠道，请先在右上角「模型接口设置」添加 OpenAI / 火山方舟 / Gemini / Claude 渠道。
-              </div>
-            )}
           </div>
         ) : (
           <div className="mc-agent-thread">
@@ -761,7 +750,7 @@ export default function CanvasAgentSidebar(): JSX.Element {
           <textarea
             value={draft}
             rows={2}
-            placeholder="告诉助手你要拍什么，或让它改写选中节点…（Enter 发送，Shift+Enter 换行）"
+            placeholder="输入想法，回车发送…"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {

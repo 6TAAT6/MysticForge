@@ -28,7 +28,6 @@ export function CanvasEmptyOverlay(_props: Props): JSX.Element {
     <div className="mc-empty-overlay" aria-live="polite">
       <div className="mc-empty-overlay__inner">
         <div className="mc-empty-overlay__title">双击空白处新建节点</div>
-        <div className="mc-empty-overlay__subtitle">可通过右键菜单、上传或拖入文件开始。</div>
         <div className="mc-empty-overlay__quick-actions" data-ux-floating>
           <button
             type="button"

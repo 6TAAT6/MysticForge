@@ -404,8 +404,7 @@ export function AdminModelSettingsModal({
           <div className="admin-model-title-wrap">
             <SlidersHorizontal size={18} />
             <div>
-              <h2>模型接口与多渠道算力设置</h2>
-              <p>支持本地 ComfyUI 免密钥直连与火山方舟、Gemini、Claude、魔搭、RunningHub、OpenAI 多渠道统一调度。</p>
+              <h2>模型接口设置</h2>
             </div>
           </div>
           <button type="button" className="icon-button" aria-label="关闭模型接口设置" onClick={onClose}>
@@ -502,9 +501,9 @@ export function AdminModelSettingsModal({
                 <span>
                   API 密钥
                   {providerProtocol === 'comfyui'
-                    ? '（可选，本地默认免密钥）'
+                    ? '（选填）'
                     : editingProviderId
-                      ? '（地址与协议不变时留空保留原密钥）'
+                      ? '（留空保留原密钥）'
                       : ''}
                 </span>
                 <input
@@ -538,7 +537,7 @@ export function AdminModelSettingsModal({
             <div className="admin-model-list">
               <h3>已配置渠道</h3>
               {providers.length === 0 ? (
-                <div className="admin-model-empty">暂未添加渠道，可在左侧一键选用「本地 ComfyUI」或任意云端渠道模板。</div>
+                <div className="admin-model-empty">暂未添加渠道</div>
               ) : (
                 providers.map((item) => {
                   const probe = probeMap[item.id];
@@ -680,11 +679,11 @@ export function AdminModelSettingsModal({
                 />
               </label>
               <label>
-                <span>请求路由标识（选填，留空同上游模型 ID）</span>
+                <span>请求路由标识（选填）</span>
                 <input
                   value={modelRequestKey}
                   onChange={(e) => setModelRequestKey(e.target.value)}
-                  placeholder="用于区分不同渠道的同名模型"
+                  placeholder="留空同上游模型 ID"
                 />
               </label>
               <div className="admin-model-two-col">
@@ -730,7 +729,7 @@ export function AdminModelSettingsModal({
             <div className="admin-model-list">
               <h3>已配置模型</h3>
               {models.length === 0 ? (
-                <div className="admin-model-empty">暂未自定义模型，画布默认展示待配置提示清单。</div>
+                <div className="admin-model-empty">暂未配置模型</div>
               ) : (
                 models.map((item) => (
                   <div className="admin-model-row" key={item.id}>
