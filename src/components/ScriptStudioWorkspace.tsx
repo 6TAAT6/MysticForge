@@ -1,7 +1,7 @@
 /**
  * 玄机万构 · 剧本智能体三栏对话创作工作台（复用巨豹智能体交互架构）：
  * - 左栏：新的创作、对话搜索（⌘K）、项目分组与历史对话树；
- * - 中栏：空对话时段问候欢迎页 + 圆角输入舱（回形针传资料、/ 与「调用」浮层选编剧 Agent 或叠加技能、模型选择、创作偏好），
+ * - 中栏：空对话时段问候欢迎页 + 圆角输入舱（回形针传资料、/ 与「调用」浮层选编剧 Agent 或叠加技能、模型选择），
  *         对话展开后内嵌完整稿件保存交付卡、核心设定确认卡与下一步建议卡（事前零积分标价，仅在消耗完成后记录）；
  * - 右栏：可收起的「创作资料」面板（原稿与成果、设定库、要求与备忘）与展开式「稿件预览」（支持单飞手改保存、集场跳转、
  *         五维评分原句冰青定位、视频分镜拉片、双语译本对照、原生 Word 下载及拆分镜写入智能画布）。
@@ -14,8 +14,10 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -52,7 +54,6 @@ import {
   Save,
   Search,
   ShieldAlert,
-  SlidersHorizontal,
   Sparkles,
   Square,
   SquarePen,
@@ -257,8 +258,144 @@ const DOC_KIND_LABELS: Record<ScriptDocumentKind, string> = {
   analysis: '分析稿',
 };
 
-const DIALOGUE_LANGUAGES = ['简体中文', '英语', '西班牙语', '日语', '韩语', '印尼语', '泰语', '葡萄牙语', '阿拉伯语'] as const;
-const TARGET_MARKETS = ['中国', '北美', '拉美', '日韩', '东南亚', '中东', '欧洲'] as const;
+const DIALOGUE_LANGUAGES = ['英语', '西班牙语', '日语', '韩语', '印尼语', '泰语', '葡萄牙语', '阿拉伯语'] as const;
+
+type ResizableSide = 'left' | 'right-list' | 'right-reading';
+
+function clampSidebarWidth(width: number, viewportW: number, side: ResizableSide): number {
+  const minW = side === 'left' ? 180 : side === 'right-reading' ? 260 : 230;
+  const hardMax = side === 'left' ? 460 : side === 'right-reading' ? 760 : 680;
+  const maxW = Math.max(minW, Math.min(hardMax, viewportW - 340));
+  return Math.round(Math.min(maxW, Math.max(minW, width)));
+}
+
+function useResizableSidebar(enabled: boolean, side: ResizableSide) {
+  const storageKey =
+    side === 'left'
+      ? 'mysticforge:script-sidebar-w'
+      : side === 'right-reading'
+        ? 'mysticforge:script-reading-w'
+        : 'mysticforge:script-inspector-w';
+  const defaultW = side === 'left' ? 246 : side === 'right-reading' ? 420 : 288;
+
+  const [width, setWidth] = useState<number>(() => {
+    if (typeof window === 'undefined') return defaultW;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      const num = Number(raw);
+      if (raw && Number.isFinite(num) && num > 0) {
+        return clampSidebarWidth(num, Math.max(960, window.innerWidth), side);
+      }
+    } catch {
+      // 忽略存储受限
+    }
+    return defaultW;
+  });
+  const [dragging, setDragging] = useState(false);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, String(width));
+    } catch {
+      // 忽略存储受限
+    }
+  }, [storageKey, width]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth > 980) {
+        setWidth((cur) => clampSidebarWidth(cur, window.innerWidth, side));
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cleanupRef.current?.();
+      document.body.style.removeProperty('user-select');
+      document.body.style.removeProperty('cursor');
+    };
+  }, [side]);
+
+  const onPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!enabled || e.button !== 0 || window.innerWidth <= 980) return;
+      e.preventDefault();
+      const handle = e.currentTarget;
+      const panel = handle.parentElement;
+      const cssVar = side === 'left' ? '--jubao-sidebar-w' : '--jubao-inspector-w';
+      const panelRect = panel?.getBoundingClientRect();
+      const startX = e.clientX;
+      const startW = panelRect ? panelRect.width : width;
+      let nextW = startW;
+
+      try {
+        handle.setPointerCapture?.(e.pointerId);
+      } catch {
+        // 忽略捕获异常
+      }
+
+      setDragging(true);
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'col-resize';
+
+      const onMove = (ev: PointerEvent) => {
+        const delta = side === 'left' ? ev.clientX - startX : startX - ev.clientX;
+        nextW = clampSidebarWidth(startW + delta, window.innerWidth, side);
+        panel?.style.setProperty(cssVar, `${nextW}px`);
+      };
+
+      const onEnd = () => {
+        cleanupRef.current?.();
+        cleanupRef.current = null;
+        setDragging(false);
+        document.body.style.removeProperty('user-select');
+        document.body.style.removeProperty('cursor');
+        setWidth(nextW);
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd, { once: true });
+      window.addEventListener('pointercancel', onEnd, { once: true });
+      cleanupRef.current = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+      };
+    },
+    [enabled, side, width],
+  );
+
+  const onKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (!enabled || window.innerWidth <= 980) return;
+      const step = e.shiftKey ? 48 : 18;
+      const dir = side === 'left' ? 1 : -1;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setWidth((cur) => clampSidebarWidth(cur + step * dir, window.innerWidth, side));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setWidth((cur) => clampSidebarWidth(cur - step * dir, window.innerWidth, side));
+      }
+    },
+    [enabled, side],
+  );
+
+  return {
+    width,
+    dragging,
+    handleProps: {
+      role: 'separator' as const,
+      tabIndex: 0,
+      'aria-orientation': 'vertical' as const,
+      'aria-label': side === 'left' ? '拖动调整左侧边栏宽度' : '拖动调整创作资料侧边栏宽度',
+      'aria-valuenow': width,
+      onPointerDown,
+      onKeyDown,
+    },
+  };
+}
 
 const GREETING_PERIODS = [
   { start: 18, text: '晚上好' },
@@ -494,6 +631,11 @@ export function ScriptStudioWorkspace({
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget>(null);
   const [refreshingFiles, setRefreshingFiles] = useState(false);
 
+  const leftSidebarPane = useResizableSidebar(!railCollapsed, 'left');
+  const rightListPane = useResizableSidebar(inspectorOpen && !previewTarget, 'right-list');
+  const rightReadingPane = useResizableSidebar(inspectorOpen && Boolean(previewTarget), 'right-reading');
+  const activeRightPane = previewTarget ? rightReadingPane : rightListPane;
+
   // 左侧对话搜索与新建项目弹窗
   const [sidebarSearch, setSidebarSearch] = useState('');
   const [collapsedProjIds, setCollapsedProjIds] = useState<Set<string>>(() => new Set());
@@ -516,16 +658,14 @@ export function ScriptStudioWorkspace({
   >([]);
   const [selectedModelKey, setSelectedModelKey] = useState('');
 
-  // 能力与创作偏好状态
+  // 能力与译制默认配置
   const [mainAgent, setMainAgent] = useState<MainAgentId>('gm3-1');
   const [agentPinnedInComposer, setAgentPinnedInComposer] = useState(false);
   const [skillOverlays, setSkillOverlays] = useState<SkillOverlayId[]>([]);
-  const [batchWriteMode, setBatchWriteMode] = useState<'single' | 'batch'>('single');
-  const [prefsOpen, setPrefsOpen] = useState(false);
   const [translationConfig, setTranslationConfig] = useState<TranslationConfig>({
-    targetMarket: '中国',
+    targetMarket: '北美',
     scriptLanguage: '简体中文',
-    dialogueLanguage: '简体中文',
+    dialogueLanguage: '英语',
     promptLanguage: '英语',
   });
 
@@ -1212,7 +1352,7 @@ export function ScriptStudioWorkspace({
         if (!hasOutlineOrScript && (matIds.length > 0 || /拆解|原著|分集细纲|拆出/.test(promptStr))) {
           return 'novel_breakdown';
         }
-        if (batchWriteMode === 'batch' || /连写|多集|写\s*[2-9]\s*集/.test(promptStr)) {
+        if (/连写|多集|写\s*[2-9]\s*集/.test(promptStr)) {
           return 'batch_episodes';
         }
         return 'chat';
@@ -1223,12 +1363,12 @@ export function ScriptStudioWorkspace({
           return 'coauthor_plan';
         }
       }
-      if (batchWriteMode === 'batch' || /连写\s*\d*\s*集|写\s*[2-9]\s*集/.test(promptStr)) {
+      if (/连写\s*\d*\s*集|写\s*[2-9]\s*集/.test(promptStr)) {
         return 'batch_episodes';
       }
       return 'chat';
     },
-    [batchWriteMode, documents, materials],
+    [documents, materials],
   );
 
   const executeTurn = useCallback(
@@ -1312,14 +1452,16 @@ export function ScriptStudioWorkspace({
           ? `已上传参考视频《${stagedVideo.fileName}》（0–${stagedVideo.coverage.analyzedDurationSec}s / 全长 ${stagedVideo.coverage.totalDurationSec}s），请拆解开场钩子、逐镜台词、情绪曲线与付费卡点。`
           : '');
       const effectiveIsAutoPrompt = opts.isAutoPrompt ?? (!opts.prompt && Boolean(usingStaged));
+      const matchedLang = DIALOGUE_LANGUAGES.find((lang) => effectivePrompt.includes(lang));
       const effectiveTranslationCfg: TranslationConfig | undefined =
         effectiveAgent === 'translate'
           ? {
               ...(opts.overrideTranslationConfig ?? translationConfig),
               dialogueLanguage:
-                (opts.overrideTranslationConfig ?? translationConfig).dialogueLanguage === '简体中文'
+                matchedLang ??
+                ((opts.overrideTranslationConfig ?? translationConfig).dialogueLanguage === '简体中文'
                   ? '英语'
-                  : (opts.overrideTranslationConfig ?? translationConfig).dialogueLanguage,
+                  : (opts.overrideTranslationConfig ?? translationConfig).dialogueLanguage),
             }
           : undefined;
 
@@ -2602,16 +2744,6 @@ export function ScriptStudioWorkspace({
             ) : (
               <span className="jubao-model-placeholder">等待模型连接</span>
             )}
-
-            <button
-              type="button"
-              className={`jubao-text-btn jubao-prefs-toggle ${prefsOpen ? 'is-selected' : ''}`}
-              aria-expanded={prefsOpen}
-              onClick={() => setPrefsOpen((v) => !v)}
-            >
-              <SlidersHorizontal size={14} />
-              <span>创作偏好</span>
-            </button>
           </div>
 
           {streaming ? (
@@ -2635,60 +2767,6 @@ export function ScriptStudioWorkspace({
             </button>
           )}
         </div>
-
-        {prefsOpen && (
-          <div className="jubao-composer-options">
-            <label className="jubao-composer-option">
-              <span>故事地区</span>
-              <select
-                value={translationConfig.targetMarket}
-                onChange={(e) => setTranslationConfig((c) => ({ ...c, targetMarket: e.target.value }))}
-              >
-                {TARGET_MARKETS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="jubao-composer-option">
-              <span>台词语言</span>
-              <select
-                value={translationConfig.dialogueLanguage}
-                onChange={(e) => setTranslationConfig((c) => ({ ...c, dialogueLanguage: e.target.value }))}
-              >
-                {DIALOGUE_LANGUAGES.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {mainAgent === 'translate' ? (
-              <label className="jubao-composer-option">
-                <span>画面提示词</span>
-                <select
-                  value={translationConfig.promptLanguage}
-                  onChange={(e) => setTranslationConfig((c) => ({ ...c, promptLanguage: e.target.value }))}
-                >
-                  <option value="英语">英语</option>
-                  <option value="简体中文">简体中文</option>
-                </select>
-              </label>
-            ) : !['teardown', 'scoring'].includes(mainAgent) ? (
-              <label className="jubao-composer-option">
-                <span>单轮篇幅</span>
-                <select
-                  value={batchWriteMode}
-                  onChange={(e) => setBatchWriteMode(e.target.value as 'single' | 'batch')}
-                >
-                  <option value="single">常规单轮</option>
-                  <option value="batch">连写多集</option>
-                </select>
-              </label>
-            ) : null}
-          </div>
-        )}
       </div>
 
       {slashOpen &&
@@ -2791,11 +2869,19 @@ export function ScriptStudioWorkspace({
           .filter(Boolean)
           .join(' ')}
       >
-        {/* 左栏：新的创作 + 搜索对话 + 项目与对话树 */}
+        {/* 左栏：新的创作 + 搜索对话 + 项目与对话树（支持边缘自由拖拽调宽） */}
         <aside
-          className={`script-pane script-left-rail jubao-sidebar ${mobileRailOpen ? 'is-mobile-open' : ''}`}
+          className={`script-pane script-left-rail jubao-sidebar ${mobileRailOpen ? 'is-mobile-open' : ''} ${
+            leftSidebarPane.dragging ? 'is-resizing' : ''
+          }`}
+          style={{ '--jubao-sidebar-w': `${leftSidebarPane.width}px` } as CSSProperties}
           aria-label="项目与对话导航"
         >
+          <div
+            className={`jubao-sidebar-resize-handle ${leftSidebarPane.dragging ? 'is-dragging' : ''}`}
+            {...leftSidebarPane.handleProps}
+          />
+          <div className="jubao-sidebar-inner">
           <div className="jubao-sidebar-brand">
             <div className="jubao-brand-badge" aria-hidden="true">
               <Sparkles size={14} />
@@ -2945,6 +3031,7 @@ export function ScriptStudioWorkspace({
                 </div>
               );
             })}
+          </div>
           </div>
         </aside>
 
@@ -3255,12 +3342,20 @@ export function ScriptStudioWorkspace({
           )}
         </main>
 
-        {/* 右栏：创作资料（原稿与成果 / 设定库 / 要求与备忘）与展开式稿件预览 */}
+        {/* 右栏：创作资料（原稿与成果 / 设定库 / 要求与备忘）与展开式稿件预览（支持左边缘自由拖拽调宽） */}
         {inspectorOpen && (
           <aside
-            className={`jubao-inspector ${previewTarget ? 'is-reading' : ''}`}
+            className={`jubao-inspector ${previewTarget ? 'is-reading' : ''} ${
+              activeRightPane.dragging ? 'is-resizing' : ''
+            }`}
+            style={{ '--jubao-inspector-w': `${activeRightPane.width}px` } as CSSProperties}
             aria-label="稿件与创作资料"
           >
+            <div
+              className={`jubao-inspector-resize-handle ${activeRightPane.dragging ? 'is-dragging' : ''}`}
+              {...activeRightPane.handleProps}
+            />
+            <div className="jubao-inspector-inner">
             <div className="jubao-inspector-header">
               <div>
                 <FileText size={16} />
@@ -4133,6 +4228,7 @@ export function ScriptStudioWorkspace({
                 </div>
               </>
             )}
+            </div>
           </aside>
         )}
       </div>

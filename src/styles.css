@@ -4572,10 +4572,12 @@ main.is-script-main {
   position: relative;
 }
 
-/* 左栏：项目与历史对话 */
+/* 左栏：项目与历史对话（支持边缘自由拖拽调宽 + 顺畅滚动） */
 .jubao-sidebar {
-  width: 246px;
-  min-width: 246px;
+  position: relative;
+  width: var(--jubao-sidebar-w, 246px);
+  min-width: 0;
+  min-height: 0 !important;
   max-height: none !important;
   height: 100%;
   flex-shrink: 0;
@@ -4583,10 +4585,68 @@ main.is-script-main {
   border: 0 !important;
   border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
   border-radius: 0 !important;
-  padding: 0 12px 12px !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: visible !important;
+  transition: width 0.16s ease;
+}
+
+.jubao-sidebar.is-resizing {
+  transition: none !important;
+}
+
+.jubao-sidebar-inner {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: 0 12px 12px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.jubao-sidebar-resize-handle,
+.jubao-inspector-resize-handle {
+  position: absolute;
+  z-index: 25;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.jubao-sidebar-resize-handle {
+  right: -6px;
+}
+
+.jubao-inspector-resize-handle {
+  left: -6px;
+}
+
+.jubao-sidebar-resize-handle::after,
+.jubao-inspector-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.jubao-sidebar-resize-handle:hover::after,
+.jubao-sidebar-resize-handle:focus-visible::after,
+.jubao-sidebar-resize-handle.is-dragging::after,
+.jubao-inspector-resize-handle:hover::after,
+.jubao-inspector-resize-handle:focus-visible::after,
+.jubao-inspector-resize-handle.is-dragging::after {
+  background: #a78bfa;
 }
 
 .script-studio-grid.is-rail-collapsed > .script-left-rail.jubao-sidebar {
@@ -5824,19 +5884,69 @@ main.is-script-main {
 
 /* 右栏：创作资料（原稿与成果 / 设定库 / 要求与备忘）与展开式稿件预览 */
 .jubao-inspector {
-  width: 284px;
+  position: relative;
+  width: var(--jubao-inspector-w, 288px);
+  min-width: 0;
+  min-height: 0;
   flex-shrink: 0;
   height: 100%;
   background: #12151e;
   border-left: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  transition: width 0.18s ease;
+  overflow: visible;
+  transition: width 0.16s ease;
 }
 
 .jubao-inspector.is-reading {
-  width: clamp(340px, 35vw, 530px);
+  width: var(--jubao-inspector-w, 420px);
+}
+
+.jubao-inspector.is-resizing {
+  transition: none !important;
+}
+
+.jubao-inspector-inner {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.jubao-sidebar-projects,
+.jubao-inspector-body,
+.jubao-preview-body,
+.jubao-transcript-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.34) transparent;
+}
+
+.jubao-sidebar-projects::-webkit-scrollbar,
+.jubao-inspector-body::-webkit-scrollbar,
+.jubao-preview-body::-webkit-scrollbar,
+.jubao-transcript-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.jubao-sidebar-projects::-webkit-scrollbar-thumb,
+.jubao-inspector-body::-webkit-scrollbar-thumb,
+.jubao-preview-body::-webkit-scrollbar-thumb,
+.jubao-transcript-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.jubao-sidebar-projects::-webkit-scrollbar-thumb:hover,
+.jubao-inspector-body::-webkit-scrollbar-thumb:hover,
+.jubao-preview-body::-webkit-scrollbar-thumb:hover,
+.jubao-transcript-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.52);
 }
 
 .jubao-inspector-header {
@@ -6382,9 +6492,14 @@ main.is-script-main {
     top: 56px;
     bottom: 0;
     right: 0;
-    width: min(92vw, 420px);
+    width: min(92vw, 420px) !important;
     height: auto;
     box-shadow: -16px 0 42px rgba(0, 0, 0, 0.65);
+  }
+
+  .jubao-sidebar-resize-handle,
+  .jubao-inspector-resize-handle {
+    display: none;
   }
 
   .jubao-conn-pill > span:last-child {

@@ -313,6 +313,8 @@ test('守卫检查：剧本智能体直入三栏对话创作工作台（左栏�
   assert.doesNotMatch(mainSrc, /script-portal-12|写一部新剧/, '剧本智能体路由不得再渲染冗余卡片门户页');
   assert.match(wsSrc, /开始创作吧！/, '空对话状态须展示时段问候欢迎页');
   assert.match(wsSrc, /创作资料/, '右侧栏须提供创作资料面板收存原稿与成果');
+  assert.match(wsSrc, /jubao-inspector-resize-handle/, '创作资料右侧边栏须支持边缘拖拽自由调整宽度');
+  assert.doesNotMatch(wsSrc, /创作偏好/, '输入框已按要求删除创作偏好折叠入口');
   assert.match(wsSrc, /已消耗 \$\{msg\.creditCost\} 积分/, '对话历史须在任务实际消耗完成后展示已消耗积分');
   assert.doesNotMatch(
     wsSrc,
