@@ -27,6 +27,7 @@ import {
   GALLERY_WORKS,
   HERO_SPOTLIGHT_SLIDES,
   SCRIPT_AGENT_TOOLS,
+  SCRIPT_HUB_TOOLS,
   SHOWCASE_CARDS,
 } from '../../src/config.ts';
 import { BRAND_LOGO_DATA_URL } from '../../src/assets/brandLogo.ts';
@@ -226,10 +227,10 @@ test('行为回归：旧会话代次迟到的 401 不会误退当前新账号，
 
 test('守卫检查：8 大 Agent 工具齐全，内联品牌图标有效，且所有首页与登录页视觉资源均存在于仓库', () => {
   const expectedTitles = [
+    '剧本智能体',
     'AI 视频生成',
     'AI 分镜图',
     '剧本拉片',
-    'Agent 自主创作',
     '剧本评分',
     '小说转剧本',
     '剧本翻译',
@@ -298,30 +299,44 @@ test('守卫检查：内置画布已深度切换为 MIT TapCanvas，禁用第三
   assert.match(tapLicense, /MIT License/, '必须保留 TapCanvas 上游 MIT 许可证声明');
 });
 
-test('守卫检查：剧本智能体直入三栏对话创作工作台（左栏项目对话、中间问候输入舱、右栏创作资料），事前零积分标价', () => {
+test('守卫检查：顶栏进入剧本工具卡片页（剧本智能体 + 四大独立专项），点剧本智能体进三栏对话工作台，点独立工具进左右双栏专页', () => {
+  assert.deepEqual(
+    SCRIPT_HUB_TOOLS.map((t) => t.title),
+    ['剧本智能体', '剧本拉片', '剧本评分', '小说转剧本', '剧本翻译'],
+    '剧本工具卡片页须并排展示剧本智能体与四大纯剧本独立专项',
+  );
   assert.deepEqual(
     SCRIPT_AGENT_TOOLS.map((t) => t.title),
     ['剧本拉片', '剧本评分', '小说转剧本', '剧本翻译'],
-    '剧本智能体专项必须仅保留纯剧本相关工具',
+    '独立纯剧本专项集合不可缺失',
   );
   const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
   const mainSrc = fs.readFileSync(path.join(repoRoot, 'src/main.tsx'), 'utf8');
   const wsSrc = fs.readFileSync(path.join(repoRoot, 'src/components/ScriptStudioWorkspace.tsx'), 'utf8');
+  const toolWsSrc = fs.readFileSync(path.join(repoRoot, 'src/components/ScriptStandaloneToolWorkspace.tsx'), 'utf8');
   const cfgSrc = fs.readFileSync(path.join(repoRoot, 'src/config.ts'), 'utf8');
 
-  assert.match(mainSrc, /const activeStudioProject =/, '顶栏剧本智能体路由必须直接解析当前激活剧本项目进入三栏工作台');
-  assert.doesNotMatch(mainSrc, /script-portal-12|写一部新剧/, '剧本智能体路由不得再渲染冗余卡片门户页');
-  assert.match(wsSrc, /开始创作吧！/, '空对话状态须展示时段问候欢迎页');
-  assert.match(wsSrc, /创作资料/, '右侧栏须提供创作资料面板收存原稿与成果');
+  assert.match(mainSrc, /SCRIPT_HUB_TOOLS\.map/, '顶栏 /script 页必须渲染剧本工具卡片列表');
+  assert.match(mainSrc, /navigate\('\/script\/studio'\)/, '点击剧本智能体卡片才进入三栏对话创作工作台');
+  assert.match(mainSrc, /navigate\(`\/script\/tool\/\$\{tool\.id\}`\)/, '点击独立专项工具必须进入独立双栏工具页');
+  assert.match(mainSrc, /<ScriptStandaloneToolWorkspace/, '必须挂载左右双栏独立专项工具工作台');
+  assert.match(wsSrc, /开始创作吧！/, '三栏对话空状态须展示时段问候欢迎页');
+  assert.match(wsSrc, /创作资料/, '三栏对话右侧栏须提供创作资料面板');
   assert.match(wsSrc, /jubao-inspector-resize-handle/, '创作资料右侧边栏须支持边缘拖拽自由调整宽度');
   assert.doesNotMatch(wsSrc, /创作偏好/, '输入框已按要求删除创作偏好折叠入口');
   assert.match(wsSrc, /已消耗 \$\{msg\.creditCost\} 积分/, '对话历史须在任务实际消耗完成后展示已消耗积分');
+  assert.match(toolWsSrc, /standalone-split-handle/, '左右双栏独立工具页须支持中间分隔条自由拖拽调宽');
   assert.doesNotMatch(
     wsSrc,
-    /不扣积分|不扣分|开始前预扣|共 \$\{currentCreditCost\} 积分|✦ \$\{verifiedCost\}|单轮讨论\/大纲 · 5 积分|连写 3 集正文 · 15 积分/,
-    '剧本工作台所有发送前按钮、菜单、空态和建议卡一律不得提前显示积分标价或冗余解释',
+    /不扣积分|不扣分|开始前预扣|共 \$\{currentCreditCost\} 积分|✦ \$\{verifiedCost\}/,
+    '三栏工作台事前不得显示积分标价或冗余解释',
   );
-  assert.doesNotMatch(cfgSrc, /priceHint:\s*['"]/, '首页工具卡配置不得携带事前积分价格标签');
+  assert.doesNotMatch(
+    toolWsSrc,
+    /不扣积分|不扣分|开始前预扣|共 \d+ 积分/,
+    '独立专项工具页事前不得显示积分标价或冗余解释',
+  );
+  assert.doesNotMatch(cfgSrc, /priceHint:\s*['"]/, '工具卡配置不得携带事前积分价格标签');
 });
 
 test('防回归守卫：画布持久化保留本站相对媒体与待生成节点、严格刷盘不伪成功、跨账号不重放且零第三方外链与零拷贝契约', () => {

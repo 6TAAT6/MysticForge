@@ -63,6 +63,7 @@ import {
   HERO_SPOTLIGHT_SLIDES,
   PROJECT_STYLES,
   QUICK_PROMPTS,
+  SCRIPT_HUB_TOOLS,
   SHOWCASE_CARDS,
   type AgentToolIconKey,
   type AgentToolItem,
@@ -90,13 +91,9 @@ import { clearCanvasBrowserState } from './lib/canvas-session';
 import type { CanvasFlushResult, CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
-import { ScriptStudioWorkspace, type ScriptInitialLaunch } from './components/ScriptStudioWorkspace';
+import { ScriptStandaloneToolWorkspace } from './components/ScriptStandaloneToolWorkspace';
+import { ScriptStudioWorkspace } from './components/ScriptStudioWorkspace';
 import { UpdateNoticeBar } from './components/UpdateNoticeBar';
-import {
-  type MainAgentId,
-  type ScriptTaskType,
-  type SkillOverlayId,
-} from '../shared/script-types';
 import {
   clearRestorePosition,
   lazyWithRetry,
@@ -384,10 +381,6 @@ export function AppShell() {
   const [galleryCategory, setGalleryCategory] = useState<(typeof GALLERY_CATEGORIES)[number]>('精选大片');
   const composerInputRef = useRef<HTMLTextAreaElement>(null);
   const composerPulseTimerRef = useRef<number | null>(null);
-  const [pendingScriptLaunch, setPendingScriptLaunch] = useState<{
-    projectId: string;
-    launch: ScriptInitialLaunch;
-  } | null>(null);
 
   // 当 401 发生且本地应急存储写入失败时，在 AppShell 层持久保留待恢复内容并硬拦截刷新（不随编辑器卸载丢失）
   const [blockedRecoveryDraft, setBlockedRecoveryDraft] = useState<{
@@ -983,41 +976,17 @@ export function AppShell() {
     }
   };
 
-  const openStudioToolDirectly = async (tool: AgentToolItem) => {
-    const reqEpoch = getApiAuthEpoch();
-    let targetProj = projects.find((p) => p.deletedAt === null && p.kind === 'studio') ?? null;
-    if (!targetProj) {
-      try {
-        const res = await api.createProject({
-          name: '默认项目',
-          kind: 'studio',
-          style: '真人',
-          description: '',
-        });
-        if (reqEpoch !== getApiAuthEpoch()) return;
-        setProjects((prev) => [res.project, ...prev]);
-        targetProj = res.project;
-      } catch (err) {
-        if (reqEpoch === getApiAuthEpoch()) {
-          setToast(err instanceof ApiError ? err.message : '进入剧本智能体失败');
-        }
-        return;
+  const handleToolCardClick = (tool: AgentToolItem) => {
+    requireAuth(() => {
+      if (tool.id === 'script-studio') {
+        navigate('/script/studio');
+      } else if (tool.kind === 'studio') {
+        navigate(`/script/tool/${tool.id}`);
+      } else {
+        setSaveError('');
+        setModal({ type: 'agent-tool', tool });
       }
-    }
-    const mainAgent: MainAgentId = tool.defaultMainAgent ?? 'gm3-1';
-    const skillOverlays: SkillOverlayId[] = tool.defaultSkillOverlays ? [...tool.defaultSkillOverlays] : [];
-    const taskType: ScriptTaskType = tool.defaultTaskType ?? 'chat';
-    setPendingScriptLaunch({
-      projectId: targetProj.id,
-      launch: {
-        launchKey: `tool-${tool.id}-${Date.now()}`,
-        mainAgent,
-        taskType,
-        skillOverlays,
-        prompt: '',
-      },
     });
-    navigate(`/projects/${targetProj.id}`);
   };
 
   const launchAgentToolProject = async (
@@ -1086,12 +1055,21 @@ export function AppShell() {
     ? projects.filter((p) => p.deletedAt === null).sort((a, b) => b.updatedAt - a.updatedAt)
     : [];
   const activeAssets = user ? assets.filter((a) => a.deletedAt === null) : [];
-  const scriptProjects = activeProjects.filter((p) => p.kind === 'studio');
+  const scriptProjects = activeProjects.filter((p) => p.kind === 'studio' && !p.name.startsWith('【工具】'));
+  const listedScriptProjects = scriptProjects.filter((p) => matchesSearch(p.name, search));
   const listedAssets = user ? filterActiveAssets(assets, category, search, sortNewest) : [];
   const trashedProjects = user ? projects.filter((p) => p.deletedAt !== null && matchesSearch(p.name, search)) : [];
   const trashedAssets = user ? assets.filter((a) => a.deletedAt !== null && matchesSearch(a.name, search)) : [];
 
-  const isScriptRoute = route === '/script' || route === '/projects';
+  const isScriptHubRoute = route === '/script' || route === '/projects';
+  const isScriptStudioRoute = route === '/script/studio';
+  const standaloneToolMatch = /^\/script\/tool\/([^/]+)$/.exec(route);
+  const activeStandaloneTool = standaloneToolMatch
+    ? (AGENT_TOOLS.find(
+        (t) => t.id === standaloneToolMatch[1] && t.kind === 'studio' && t.id !== 'script-studio',
+      ) ?? null)
+    : null;
+  const isStandaloneToolStage = Boolean(activeStandaloneTool);
   const isVideoRoute = route === '/video';
   const isAssetsRoute = route === '/assets';
   const isTrashRoute = route === '/trash';
@@ -1102,15 +1080,15 @@ export function AppShell() {
   const activeStudioProject =
     selectedProject && selectedProject.kind === 'studio'
       ? selectedProject
-      : isScriptRoute
+      : isScriptStudioRoute
         ? (scriptProjects[0] ?? null)
         : null;
   const isScriptStudioStage =
-    isScriptRoute || Boolean(selectedProject && selectedProject.kind === 'studio');
+    isScriptStudioRoute || Boolean(selectedProject && selectedProject.kind === 'studio');
 
-  // 首次点顶栏「剧本智能体」且尚无剧本项目时，静默初始化一个默认项目直入对话工作区
+  // 进入「剧本智能体」对话工作台且尚无剧本项目时，静默初始化一个默认项目
   useEffect(() => {
-    if (!user || workspaceStatus !== 'ready' || !isScriptRoute) return;
+    if (!user || workspaceStatus !== 'ready' || !isScriptStudioRoute) return;
     if (scriptProjects.length > 0 || creatingDefaultStudioBusyRef.current) return;
     creatingDefaultStudioBusyRef.current = true;
     const reqEpoch = getApiAuthEpoch();
@@ -1126,7 +1104,7 @@ export function AppShell() {
       .finally(() => {
         creatingDefaultStudioBusyRef.current = false;
       });
-  }, [isScriptRoute, scriptProjects.length, user, workspaceStatus]);
+  }, [isScriptStudioRoute, scriptProjects.length, user, workspaceStatus]);
   const canvasProjectMatch = /^\/canvas\/([^/]+)$/.exec(route);
   const canvasSettingsMatch = /^\/canvas-settings\/(api|comfyui)$/.exec(route);
   const isCanvasRoute = route === '/canvas' || Boolean(canvasProjectMatch) || Boolean(canvasSettingsMatch);
@@ -1168,7 +1146,12 @@ export function AppShell() {
   }, [canRenderEmbeddedStudio]);
 
   const activeTopTool: 'script' | 'canvas' | 'video' | 'assets' | null =
-    isScriptRoute || Boolean(selectedProject) || route.startsWith('/projects/')
+    isScriptHubRoute ||
+    isScriptStudioRoute ||
+    isStandaloneToolStage ||
+    Boolean(selectedProject) ||
+    route.startsWith('/projects/') ||
+    route.startsWith('/script/')
       ? 'script'
       : route === '/canvas' || Boolean(canvasProjectMatch)
         ? 'canvas'
@@ -1221,7 +1204,7 @@ export function AppShell() {
     </label>
   );
 
-  const isFullBleedStage = isCanvasRoute || isVideoRoute || isScriptStudioStage;
+  const isFullBleedStage = isCanvasRoute || isVideoRoute || isScriptStudioStage || isStandaloneToolStage;
 
   return (
     <>
@@ -1583,8 +1566,16 @@ export function AppShell() {
 
         {!(isCanvasRoute || isVideoRoute) && (
           <main
-            key={route === '/' ? 'home' : isScriptStudioStage ? 'script-studio' : route.split('/')[1] || 'other'}
-            className={`view-enter ${isScriptStudioStage ? 'is-script-main' : ''}`}
+            key={
+              route === '/'
+                ? 'home'
+                : isScriptStudioStage
+                  ? 'script-studio'
+                  : isStandaloneToolStage
+                    ? `tool-${activeStandaloneTool?.id}`
+                    : route.split('/')[1] || 'other'
+            }
+            className={`view-enter ${isScriptStudioStage || isStandaloneToolStage ? 'is-script-main' : ''}`}
           >
           {route === '/' && (() => {
             const spotlight = HERO_SPOTLIGHT_SLIDES[spotlightIdx];
@@ -1820,17 +1811,8 @@ export function AppShell() {
                       <button
                         key={tool.id}
                         type="button"
-                        className="agent-tool-card"
-                        onClick={() =>
-                          requireAuth(() => {
-                            if (tool.kind === 'studio') {
-                              void openStudioToolDirectly(tool);
-                            } else {
-                              setSaveError('');
-                              setModal({ type: 'agent-tool', tool });
-                            }
-                          })
-                        }
+                        className={`agent-tool-card ${tool.id === 'script-studio' ? 'is-primary-agent-card' : ''}`}
+                        onClick={() => handleToolCardClick(tool)}
                       >
                         <div className="agent-tool-top">
                           <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
@@ -1838,7 +1820,9 @@ export function AppShell() {
                         <div className="agent-tool-copy">
                           <div className="agent-tool-name-row">
                             <strong>{tool.title}</strong>
-                            {tool.badge && <Badge>{tool.badge}</Badge>}
+                            {tool.badge && (
+                              <Badge tone={tool.badge === 'Hot' ? 'warm' : 'cyan'}>{tool.badge}</Badge>
+                            )}
                             <ArrowUpRight size={14} className="agent-tool-arrow" />
                           </div>
                           <p>{tool.description}</p>
@@ -1909,7 +1893,146 @@ export function AppShell() {
             );
           })()}
 
-          {isScriptRoute && !activeStudioProject && (
+          {isScriptHubRoute && (
+            <div className="listing-page script-hub-page">
+              <div className="listing-head-row">
+                <div>
+                  <h1>剧本创作工具</h1>
+                </div>
+              </div>
+
+              <section className="script-hub-grid" aria-label="剧本智能体与专项工具入口">
+                {SCRIPT_HUB_TOOLS.map((tool) => (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    className={`agent-tool-card ${tool.id === 'script-studio' ? 'is-primary-agent-card' : ''}`}
+                    onClick={() => handleToolCardClick(tool)}
+                  >
+                    <div className="agent-tool-top">
+                      <span className="agent-tool-icon">{agentToolIcon(tool.icon, 19)}</span>
+                    </div>
+                    <div className="agent-tool-copy">
+                      <div className="agent-tool-name-row">
+                        <strong>{tool.title}</strong>
+                        {tool.badge && (
+                          <Badge tone={tool.badge === 'Hot' ? 'warm' : 'cyan'}>{tool.badge}</Badge>
+                        )}
+                        <ArrowUpRight size={14} className="agent-tool-arrow" />
+                      </div>
+                      <p>{tool.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </section>
+
+              <div className="script-projects-head">
+                <h2>我的剧本项目</h2>
+              </div>
+
+              {!user ? (
+                <Empty icon={<FolderOpen size={44} strokeWidth={1.2} />} title="登录后查看你的剧本项目">
+                  <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
+                    立即登录
+                  </button>
+                </Empty>
+              ) : workspaceStatus === 'error' ? (
+                <Empty icon={<FolderOpen size={44} strokeWidth={1.2} />} title="加载失败" description={workspaceError || '请稍后重试。'}>
+                  <button type="button" className="primary" onClick={() => void refreshWorkspaceSafely()}>
+                    重新加载
+                  </button>
+                </Empty>
+              ) : (
+                <>
+                  <div className="toolbar">
+                    <span className="count">共 {scriptProjects.length} 个项目</span>
+                    <div className="toolbar-right">{searchBox('搜索剧本项目…')}</div>
+                  </div>
+                  <div className="projects-grid">
+                    <button
+                      type="button"
+                      className="create-tile"
+                      onClick={() => void createStudioProjectQuick('新剧本项目')}
+                    >
+                      <Plus size={30} strokeWidth={1.2} />
+                      <span>新建剧本</span>
+                    </button>
+                    {listedScriptProjects.map((proj) => (
+                      <article className="project-card" key={proj.id}>
+                        <button
+                          type="button"
+                          className={`project-cover ${proj.kind}`}
+                          onClick={() => navigate(`/projects/${proj.id}`)}
+                          aria-label={`打开项目 ${proj.name}`}
+                        >
+                          <div className="cover-grid" />
+                          {kindIcon(proj.kind, 38)}
+                          <span className="project-cover-stats">{projectKindLabel(proj.kind)}</span>
+                        </button>
+                        <div className="project-actions">
+                          <button
+                            type="button"
+                            aria-label={`重命名 ${proj.name}`}
+                            onClick={() => setModal({ type: 'rename', project: proj })}
+                          >
+                            <Pencil size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`删除 ${proj.name}`}
+                            onClick={() => void trashProject(proj)}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          className="project-name"
+                          onClick={() => navigate(`/projects/${proj.id}`)}
+                        >
+                          {proj.name}
+                        </button>
+                        <div className="project-meta">
+                          {formatDateText(proj.updatedAt)} <span>{proj.style}</span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {isStandaloneToolStage && activeStandaloneTool && (
+            !user ? (
+              <div className="script-ws-loading">
+                <p>登录后使用「{activeStandaloneTool.title}」</p>
+                <button type="button" className="primary" onClick={() => setModal({ type: 'auth' })}>
+                  立即登录
+                </button>
+              </div>
+            ) : (
+              <ScriptStandaloneToolWorkspace
+                key={`${user.id}:${activeStandaloneTool.id}`}
+                user={user}
+                tool={activeStandaloneTool}
+                existingProjects={activeProjects}
+                modelsVersion={modelsVersion}
+                onBack={() => navigate('/script')}
+                onProjectCreated={(created) => setProjects((prev) => [created, ...prev])}
+                onProjectUpdated={updateProjectRecord}
+                onOpenCanvasForProject={(pid) => navigate(`/canvas/${pid}`)}
+                onOpenCredits={() => setModal({ type: 'credits' })}
+                onOpenModelSettings={() => setModal({ type: 'model-settings' })}
+                onCreditsChanged={(nextCredits) =>
+                  setUser((prev) => (prev ? { ...prev, credits: nextCredits } : prev))
+                }
+                onToast={setToast}
+              />
+            )
+          )}
+
+          {isScriptStudioRoute && !activeStudioProject && (
             <div className="script-ws-loading">
               {!authLoaded ? (
                 <span>正在核验登录状态…</span>
@@ -1946,10 +2069,7 @@ export function AppShell() {
               onCreateStudioProject={createStudioProjectQuick}
               onTrashProject={(proj) => void trashProject(proj)}
               modelsVersion={modelsVersion}
-              initialLaunch={
-                pendingScriptLaunch?.projectId === activeStudioProject.id ? pendingScriptLaunch.launch : null
-              }
-              onConsumeInitialLaunch={() => setPendingScriptLaunch(null)}
+              onBackToPortal={() => navigate('/script')}
               onRenameProject={() => setModal({ type: 'rename', project: activeStudioProject })}
               onOpenCanvas={() => {
                 void (async () => {
@@ -2432,7 +2552,10 @@ export function AppShell() {
             </div>
           )}
 
-          {route !== '/' && !['/script', '/projects', '/assets', '/trash'].includes(route) && !selectedProject && (
+          {route !== '/' &&
+            !['/script', '/script/studio', '/projects', '/assets', '/trash'].includes(route) &&
+            !activeStandaloneTool &&
+            !selectedProject && (
             <Empty
               icon={<FolderOpen size={44} />}
               title={

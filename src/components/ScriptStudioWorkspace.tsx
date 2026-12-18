@@ -602,6 +602,7 @@ export function ScriptStudioWorkspace({
   modelsVersion = 0,
   initialLaunch,
   onConsumeInitialLaunch,
+  onBackToPortal,
   onRenameProject,
   onOpenCanvas,
   onOpenAssets,
@@ -3039,6 +3040,17 @@ export function ScriptStudioWorkspace({
         <main className="jubao-main">
           <header className="jubao-header">
             <div className="jubao-breadcrumb">
+              {onBackToPortal && (
+                <button
+                  type="button"
+                  className="jubao-text-btn"
+                  title="返回剧本工具页"
+                  onClick={onBackToPortal}
+                >
+                  <ArrowLeft size={14} />
+                  <span>全部工具</span>
+                </button>
+              )}
               {railCollapsed && (
                 <button
                   type="button"

@@ -54,7 +54,7 @@ export interface AgentToolItem {
   title: string;
   description: string;
   tag: '工具' | 'Agent';
-  badge?: 'New';
+  badge?: 'New' | 'Hot';
   icon: AgentToolIconKey;
   kind: ProjectKind;
   style: (typeof PROJECT_STYLES)[number];
@@ -163,6 +163,21 @@ export const SHOWCASE_CARDS: readonly ShowcaseCard[] = [
 
 export const AGENT_TOOLS: readonly AgentToolItem[] = [
   {
+    id: 'script-studio',
+    title: '剧本智能体',
+    description: '对话共创大纲与分集剧本，实时存稿',
+    tag: 'Agent',
+    badge: 'Hot',
+    icon: 'agent',
+    kind: 'studio',
+    style: '真人',
+    placeholder: '输入故事想法或创作需求…',
+    starterTemplate: '',
+    canvasSeedTitle: '剧本智能体共创',
+    defaultMainAgent: 'gm3-1',
+    defaultTaskType: 'chat',
+  },
+  {
     id: 'ai-video',
     title: 'AI 视频生成',
     description: '从灵感快速生成电影级视频片段',
@@ -195,24 +210,12 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     icon: 'breakdown',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴剧本片段，或写下分析重点…',
+    placeholder: '粘贴参考剧本或字幕片段，或在上方上传原片视频…',
     starterTemplate: '',
     canvasSeedTitle: '拉片节奏拆解',
     actionVerb: '拉片',
     defaultMainAgent: 'teardown',
     defaultTaskType: 'text_teardown',
-  },
-  {
-    id: 'agent-autonomous',
-    title: 'Agent 自主创作',
-    description: '串联创作任务与流程，一站式成片',
-    tag: '工具',
-    icon: 'agent',
-    kind: 'canvas',
-    style: '真人',
-    placeholder: '写下你的题材方向、目标受众与核心反转，串联策划、剧本、分镜与配音节点…',
-    starterTemplate: '【Agent 自主创作流】围绕核心选题自动衔接「大纲策划 → 逐集剧本 → 分镜视觉 → 声景配音」四个阶段。',
-    canvasSeedTitle: 'Agent 自主编排流',
   },
   {
     id: 'script-scoring',
@@ -222,7 +225,7 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     icon: 'score',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴待评估剧本，或注明关注重点…',
+    placeholder: '粘贴待评分的剧本正文…',
     starterTemplate: '',
     canvasSeedTitle: '剧本诊断报告',
     actionVerb: '评分',
@@ -237,10 +240,10 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     icon: 'adapt',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴小说章节，或注明目标改编集数…',
+    placeholder: '粘贴小说章节正文…',
     starterTemplate: '',
     canvasSeedTitle: '小说改编分场',
-    actionVerb: '拆解',
+    actionVerb: '改编',
     defaultMainAgent: 'novel-1-2',
     defaultTaskType: 'novel_breakdown',
   },
@@ -252,7 +255,7 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     icon: 'translate',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴待翻译剧本，或补充口吻要求…',
+    placeholder: '粘贴待翻译的剧本正文…',
     starterTemplate: '',
     canvasSeedTitle: '多语剧本译本',
     actionVerb: '翻译',
@@ -268,7 +271,7 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
     icon: 'qc',
     kind: 'studio',
     style: '真人',
-    placeholder: '粘贴待检剧本或字幕文稿…',
+    placeholder: '粘贴待质检的剧本或字幕文稿…',
     starterTemplate: '',
     canvasSeedTitle: '合规质检核查',
     actionVerb: '质检',
@@ -278,7 +281,20 @@ export const AGENT_TOOLS: readonly AgentToolItem[] = [
   },
 ];
 
-/** 「剧本智能体」专属纯剧本工具集合（剔除视频、分镜图、通用编排与成片质检） */
+/** 顶栏剧本工具总览页卡片：剧本智能体（三栏对话创作入口）+ 四大独立专项工具 */
+const SCRIPT_HUB_IDS = new Set([
+  'script-studio',
+  'script-breakdown',
+  'script-scoring',
+  'novel-to-script',
+  'script-translate',
+]);
+
+export const SCRIPT_HUB_TOOLS: readonly AgentToolItem[] = AGENT_TOOLS.filter((tool) =>
+  SCRIPT_HUB_IDS.has(tool.id),
+);
+
+/** 四大纯剧本独立专项工具 */
 const SCRIPT_ONLY_TOOL_IDS = new Set([
   'script-breakdown',
   'script-scoring',
