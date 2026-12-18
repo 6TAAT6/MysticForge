@@ -8,7 +8,11 @@ import { api, ApiError } from '../lib/api';
 export interface AuthModalProps {
   smsEnabled?: boolean;
   onClose: () => void;
-  onSuccess: (user: UserProfile, welcomeCredits?: number) => void;
+  onSuccess: (
+    user: UserProfile,
+    welcomeCredits?: number,
+    meta?: { beeftvEnabled?: boolean; beeftvBasePath?: string },
+  ) => void;
 }
 
 type AuthMode = 'password-login' | 'password-register' | 'sms';
@@ -109,7 +113,10 @@ export function AuthModal({ smsEnabled = false, onClose, onSuccess }: AuthModalP
           code: code.trim(),
           agreedTerms: agreed,
         });
-        onSuccess(res.user, res.welcomeCredits);
+        onSuccess(res.user, res.welcomeCredits, {
+          beeftvEnabled: res.beeftvEnabled,
+          beeftvBasePath: res.beeftvBasePath,
+        });
       } else if (mode === 'password-login') {
         if (password.length < 6) {
           setError('请输入至少 6 位密码');
@@ -117,7 +124,10 @@ export function AuthModal({ smsEnabled = false, onClose, onSuccess }: AuthModalP
           return;
         }
         const res = await api.loginWithPassword({ phone: cleanPhone, password });
-        onSuccess(res.user, 0);
+        onSuccess(res.user, 0, {
+          beeftvEnabled: res.beeftvEnabled,
+          beeftvBasePath: res.beeftvBasePath,
+        });
       } else {
         if (password.length < 6) {
           setError('请设置至少 6 位登录密码');
@@ -130,7 +140,10 @@ export function AuthModal({ smsEnabled = false, onClose, onSuccess }: AuthModalP
           nickname: nickname.trim() || undefined,
           agreedTerms: agreed,
         });
-        onSuccess(res.user, res.welcomeCredits);
+        onSuccess(res.user, res.welcomeCredits, {
+          beeftvEnabled: res.beeftvEnabled,
+          beeftvBasePath: res.beeftvBasePath,
+        });
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : '操作失败，请稍后重试');

@@ -1,7 +1,7 @@
 {
   "name": "mysticforge-canvas-web",
   "private": true,
-  "version": "1.9.0",
+  "version": "2.0.0",
   "packageManager": "pnpm@10.8.1",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5175",

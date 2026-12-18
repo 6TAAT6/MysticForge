@@ -116,6 +116,7 @@ export interface ProjectRecord {
   description: string;
   canvasData: CanvasDocument;
   canvasNodeCount?: number;
+  beeftvCanvasId?: string;
   updatedAt: number;
   deletedAt: number | null;
 }

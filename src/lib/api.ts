@@ -135,8 +135,18 @@ export const api = {
     return requestJson<AppVersionInfo>('/api/version', { method: 'GET' });
   },
 
-  getMe(): Promise<{ user: UserProfile | null; smsEnabled?: boolean }> {
-    return requestJson<{ user: UserProfile | null; smsEnabled?: boolean }>('/api/auth/me', { method: 'GET' });
+  getMe(): Promise<{
+    user: UserProfile | null;
+    smsEnabled?: boolean;
+    beeftvEnabled?: boolean;
+    beeftvBasePath?: string;
+  }> {
+    return requestJson<{
+      user: UserProfile | null;
+      smsEnabled?: boolean;
+      beeftvEnabled?: boolean;
+      beeftvBasePath?: string;
+    }>('/api/auth/me', { method: 'GET' });
   },
 
   sendSmsCode(phone: string): Promise<{
@@ -155,7 +165,13 @@ export const api = {
     phone: string;
     code: string;
     agreedTerms: boolean;
-  }): Promise<{ user: UserProfile; isNewUser: boolean; welcomeCredits: number }> {
+  }): Promise<{
+    user: UserProfile;
+    isNewUser: boolean;
+    welcomeCredits: number;
+    beeftvEnabled?: boolean;
+    beeftvBasePath?: string;
+  }> {
     return requestJson('/api/auth/login-sms', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -167,7 +183,12 @@ export const api = {
     password: string;
     nickname?: string;
     agreedTerms: boolean;
-  }): Promise<{ user: UserProfile; welcomeCredits: number }> {
+  }): Promise<{
+    user: UserProfile;
+    welcomeCredits: number;
+    beeftvEnabled?: boolean;
+    beeftvBasePath?: string;
+  }> {
     return requestJson('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -177,7 +198,11 @@ export const api = {
   loginWithPassword(payload: {
     phone: string;
     password: string;
-  }): Promise<{ user: UserProfile }> {
+  }): Promise<{
+    user: UserProfile;
+    beeftvEnabled?: boolean;
+    beeftvBasePath?: string;
+  }> {
     return requestJson('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -498,6 +523,8 @@ export const api = {
   ensureProjectCanvas(projectId: string): Promise<{
     flowId: string;
     canvasRevision: number;
+    beeftvCanvasId?: string;
+    beeftvRevision?: number;
     project: ProjectRecord;
   }> {
     return requestJson(`/api/script/projects/${encodeURIComponent(projectId)}/ensure-canvas`, {
@@ -632,12 +659,22 @@ export const api = {
 
   pushScriptToCanvas(
     projectId: string,
-    payload: { documentId?: string; mode: 'replace' | 'append'; flowId?: string; expectedRevision: number },
+    payload: {
+      documentId?: string;
+      mode: 'replace' | 'append';
+      flowId?: string;
+      expectedRevision: number;
+      expectedBeeftvCanvasId?: string;
+      expectedBeeftvRevision?: number;
+    },
   ): Promise<{
     flowId: string;
     canvasRevision: number;
     shotCount: number;
     nodeCount: number;
+    beeftvCanvasId?: string;
+    beeftvRevision?: number;
+    beeftvSynced?: boolean;
     version: number;
     title: string;
     summaryText: string;

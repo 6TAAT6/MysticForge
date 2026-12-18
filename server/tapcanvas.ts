@@ -258,7 +258,7 @@ function snapshot(db: DatabaseSync, userId: string, flow: Flow, name = flow.name
 }
 
 // 由调用方持有 BEGIN IMMEDIATE：严格校验版本号、只更新 canvas_flows 与项目时间戳，不覆盖主站 projects.canvas_json。
-function saveFlow(db: DatabaseSync, userId: string, body: Body, initial = false): Flow {
+function saveFlow(db: DatabaseSync, userId: string, body: Body, initial = false, allowedLeaseOwner?: string): Flow {
   const id = string(body.id);
   const old = id ? getFlow(db, userId, id) : undefined;
   const current = old && flowDto(old);
@@ -274,6 +274,21 @@ function saveFlow(db: DatabaseSync, userId: string, body: Body, initial = false)
   const ownerId = string(body.ownerId, old?.ownerId ?? target.id);
   if ((ownerType === 'project' && ownerId !== target.id) || (old && old.projectId !== target.id)) {
     throw new AppError(404, '项目不存在');
+  }
+  if (!initial) {
+    // 若该项目正由 BeefTV 桥接持有跨进程同步租约，禁止外部并发修改/回滚内置画布流导致双端版本分叉（B01）
+    const activeLease = db
+      .prepare('SELECT lease_owner, lease_expires_at FROM project_beeftv_links WHERE project_id = ?')
+      .get(target.id) as { lease_owner?: string | null; lease_expires_at?: number | null } | undefined;
+    if (
+      activeLease?.lease_owner &&
+      Number(activeLease.lease_expires_at ?? 0) > Date.now() &&
+      activeLease.lease_owner !== allowedLeaseOwner
+    ) {
+      throw new AppError(409, '该项目正在同步分镜到 BeefTV 画布，请稍候完成后再保存或回滚', {
+        code: 'beeftv_sync_in_progress',
+      });
+    }
   }
   const value = body.data;
   if (!object(value) || !Array.isArray(value.nodes) || !value.nodes.every(object) || !Array.isArray(value.edges)) {
@@ -345,6 +360,7 @@ export function writeScriptShotsToCanvasFlow(
     nodes: Body[];
     edges: unknown[];
     backupName?: string;
+    allowedLeaseOwner?: string;
   },
 ): { flowId: string; canvasRevision: number; nodeCount: number } {
   return runInTransaction(db, () => {
@@ -412,15 +428,21 @@ export function writeScriptShotsToCanvasFlow(
       };
     }
 
-    const saved = saveFlow(db, userId, {
-      id: current.id,
-      projectId,
-      ownerType: 'project',
-      ownerId: projectId,
-      name: current.name,
-      expectedRevision: current.canvasRevision,
-      data: nextData,
-    });
+    const saved = saveFlow(
+      db,
+      userId,
+      {
+        id: current.id,
+        projectId,
+        ownerType: 'project',
+        ownerId: projectId,
+        name: current.name,
+        expectedRevision: current.canvasRevision,
+        data: nextData,
+      },
+      false,
+      options.allowedLeaseOwner,
+    );
 
     return {
       flowId: saved.id,

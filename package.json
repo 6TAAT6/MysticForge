@@ -1,6 +1,6 @@
 {
   "name": "mysticforge",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "description": "玄机万构（MysticForge）— AI 影视与多模态内容创作工作台",
   "type": "module",

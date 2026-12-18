@@ -31,6 +31,12 @@ import {
   SHOWCASE_CARDS,
 } from '../../src/config.ts';
 import { BRAND_LOGO_DATA_URL } from '../../src/assets/brandLogo.ts';
+import {
+  buildBeeftvCanvasUrl,
+  decideBeeftvSyncAction,
+  resolveBeeftvReloadTarget,
+  resolveCanvasEngine,
+} from '../../src/lib/canvas-engine.ts';
 
 test('版本工具正确规范化、比较与判定兼容性', () => {
   assert.equal(normalizeVersion('v1.2.3-rc1'), '1.2.3');
@@ -859,4 +865,106 @@ test('V1.9.0 四大专项工具防回归守卫：事前零报价、统一断流�
     clientPlan.chapters.map((c) => [c.chapter, c.length, c.content.slice(0, 8)]),
     serverPlan.chapters.map((c) => [c.chapter, c.length, c.content.slice(0, 8)]),
   );
+});
+
+test('BeefTV 引擎路由选择、上下文导航同步判定与前端无硬编码路径守卫（B06/B10/B11）', () => {
+  // B10：通用入口在授权+有下发路径时走 BeefTV；指定项目仅有 beeftvCanvasId 才走 BeefTV，未关联旧项目走内置画布
+  assert.equal(resolveCanvasEngine({ beeftvEnabled: true, beeftvBasePath: '/beeftv/app' }), 'beeftv');
+  assert.equal(resolveCanvasEngine({ beeftvEnabled: true, beeftvBasePath: '' }), 'tapcanvas');
+  assert.equal(resolveCanvasEngine({ beeftvEnabled: false, beeftvBasePath: '/beeftv/app' }), 'tapcanvas');
+  assert.equal(
+    resolveCanvasEngine({ beeftvEnabled: true, beeftvBasePath: '/beeftv/app', project: { id: 'p-a', beeftvCanvasId: 'mf-a' } }),
+    'beeftv',
+  );
+  assert.equal(
+    resolveCanvasEngine({ beeftvEnabled: true, beeftvBasePath: '/beeftv/app', project: { id: 'p-c' } }),
+    'tapcanvas',
+  );
+  assert.equal(buildBeeftvCanvasUrl('/beeftv/app', 'mf-a', 0), '/beeftv/app/canvas/mf-a');
+  assert.equal(buildBeeftvCanvasUrl('/beeftv/app', undefined, 2), '/beeftv/app/canvas?_r=2');
+  assert.equal(buildBeeftvCanvasUrl('', 'mf-a', 0), '');
+
+  // B11：用户在 BeefTV 内部从 A 切到 B 后手动刷新，目标必须保留 B 而非退回外层 A
+  assert.equal(
+    resolveBeeftvReloadTarget({
+      confirmedReady: true,
+      confirmedDocNonce: 1,
+      navDocNonce: 1,
+      confirmedCanvasId: 'canvas-B',
+      navTargetCanvasId: 'canvas-A',
+      fallbackProjectCanvasId: 'canvas-A',
+    }),
+    'canvas-B',
+  );
+  // 内部退回列表页（confirmedCanvasId=undefined）后刷新，留在列表页
+  assert.equal(
+    resolveBeeftvReloadTarget({
+      confirmedReady: true,
+      confirmedDocNonce: 1,
+      navDocNonce: 1,
+      confirmedCanvasId: undefined,
+      navTargetCanvasId: 'canvas-A',
+      fallbackProjectCanvasId: 'canvas-A',
+    }),
+    undefined,
+  );
+
+  // B11：实际路径仍在列表页而旧上下文迟到时，显式打开 A 必须导航而非空发 sync 并消费信号
+  assert.deepEqual(
+    decideBeeftvSyncAction({
+      cleanBasePath: '/beeftv/app',
+      targetCanvasId: 'canvas-A',
+      navDocNonce: 1,
+      navTargetCanvasId: 'canvas-A',
+      confirmedReady: true,
+      confirmedDocNonce: 1,
+      confirmedRoute: '/canvas/canvas-A',
+      confirmedCanvasId: 'canvas-A',
+      actualPathname: '/beeftv/app/canvas',
+      pendingVersion: 3,
+      lastSyncedVersion: 1,
+    }),
+    { kind: 'navigate', canvasId: 'canvas-A' },
+  );
+
+  // B11：同项目连续两次写入且已确认在 A 上，第二次直接发 post_sync 携带新版本号
+  assert.deepEqual(
+    decideBeeftvSyncAction({
+      cleanBasePath: '/beeftv/app',
+      targetCanvasId: 'canvas-A',
+      navDocNonce: 2,
+      navTargetCanvasId: 'canvas-A',
+      confirmedReady: true,
+      confirmedDocNonce: 2,
+      confirmedRoute: '/canvas/canvas-A',
+      confirmedCanvasId: 'canvas-A',
+      actualPathname: '/beeftv/app/canvas/canvas-A',
+      pendingVersion: 4,
+      lastSyncedVersion: 3,
+    }),
+    { kind: 'post_sync', canvasId: 'canvas-A', version: 4 },
+  );
+
+  // B06：防回归守卫 — 前端 src/ 源码与公开产物中严禁硬编码内部入口路径字面量
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const forbiddenNeedle = '/' + 'beeftv/app';
+  const scanDir = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) scanDir(full);
+      else if (/\.(ts|tsx|js|jsx|css|html)$/.test(entry.name)) {
+        const content = fs.readFileSync(full, 'utf8');
+        assert.equal(
+          content.includes(forbiddenNeedle),
+          false,
+          `公开前端文件 ${path.relative(repoRoot, full)} 不得硬编码内部 BeefTV 路径，请改由鉴权接口按授权下发`,
+        );
+      }
+    }
+  };
+  scanDir(path.join(repoRoot, 'src'));
+  const distAssetsDir = path.join(repoRoot, 'dist', 'assets');
+  if (fs.existsSync(distAssetsDir)) {
+    scanDir(distAssetsDir);
+  }
 });

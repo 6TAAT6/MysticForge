@@ -81,6 +81,12 @@ import {
   stripStreamingMetaBlock,
 } from './script-skills.ts';
 import { ensureProjectCanvasFlow, writeScriptShotsToCanvasFlow } from './tapcanvas.ts';
+import {
+  ensureBeeftvCanvasForProject,
+  isBeeftvCanvasEnabledForUser,
+  pushScriptToBeeftvCanvas,
+  type BeeftvBridgeOptions,
+} from './beeftv-bridge.ts';
 import { getProjectRecord, listAssetRecords } from './workspace.ts';
 
 type Body = Record<string, unknown>;
@@ -1010,6 +1016,7 @@ export async function handleScriptApi(
   pathname: string,
   drain: Drain,
   upstreamFetch: typeof fetch = fetch,
+  beeftvOptions: BeeftvBridgeOptions = {},
 ): Promise<boolean> {
   if (!pathname.startsWith('/api/script/')) return false;
 
@@ -1020,6 +1027,21 @@ export async function handleScriptApi(
   }
 
   const method = req.method === 'HEAD' ? 'GET' : (req.method ?? 'GET');
+  const currentBeeftvAuthorized = () => {
+    const freshUser = getSessionUser(db, req);
+    return isBeeftvCanvasEnabledForUser(freshUser, beeftvOptions);
+  };
+  const assertStillAuthorizedForBeeftv = () => {
+    const freshUser = getSessionUser(db, req);
+    if (!freshUser || freshUser.id !== user.id) {
+      throw new AppError(401, '登录状态已失效，请重新登录');
+    }
+    if (!isBeeftvCanvasEnabledForUser(freshUser, beeftvOptions)) {
+      throw new AppError(403, '当前账号的 BeefTV 无限画布权限已变更');
+    }
+  };
+  const projectProjection = (projectId: string) =>
+    getProjectRecord(db, user.id, projectId, { includeBeeftvLink: currentBeeftvAuthorized() });
 
   // 1. Word (.docx) 标准排版下载（流式直出二进制）
   const docxMatch = /^\/api\/script\/documents\/([^/]+)\/docx$/.exec(pathname);
@@ -1097,7 +1119,7 @@ export async function handleScriptApi(
     let latestProject = null;
     try {
       requireStudioProjectOwner(db, user.id, projectId);
-      latestProject = getProjectRecord(db, user.id, projectId);
+      latestProject = projectProjection(projectId);
     } catch {
       latestProject = null;
     }
@@ -1184,7 +1206,7 @@ export async function handleScriptApi(
       bible,
       requirements,
       textModels,
-      project: getProjectRecord(db, user.id, projectRow.id),
+      project: projectProjection(projectRow.id),
     });
     return true;
   }
@@ -1320,7 +1342,7 @@ export async function handleScriptApi(
     );
     jsonReply(res, 201, {
       document: saved,
-      project: getProjectRecord(db, user.id, proj.id),
+      project: projectProjection(proj.id),
     });
     return true;
   }
@@ -1684,25 +1706,44 @@ export async function handleScriptApi(
       summaryText: `已同步 ${summaryParts.join('、')} 到「我的资产」${protectedSuffix}`,
       assets: listAssetRecords(db, user.id),
       bible: listProjectBibleDtos(db, user.id, proj.id, 'DESC'),
-      project: getProjectRecord(db, user.id, proj.id),
+      project: projectProjection(proj.id),
     });
     return true;
   }
 
-  // 10b. 打开画布前确保该项目已初始化画布流（B13）
+  // 10b. 打开画布前确保该项目已初始化画布流（B13），若当前账号已启用 BeefTV 则同步确保关联画布存在
   const ensureCanvasMatch = /^\/api\/script\/projects\/([^/]+)\/ensure-canvas$/.exec(pathname);
   if (ensureCanvasMatch && method === 'POST') {
     const proj = requireStudioProjectOwner(db, user.id, ensureCanvasMatch[1]);
+    let beeftvMeta: { beeftvCanvasId: string; beeftvRevision: number } | null = null;
+    if (currentBeeftvAuthorized()) {
+      beeftvMeta = await ensureBeeftvCanvasForProject(
+        db,
+        user,
+        { id: proj.id, name: proj.name },
+        {
+          ...beeftvOptions,
+          fetchImpl: beeftvOptions.fetchImpl ?? upstreamFetch,
+          assertStillAuthorized: assertStillAuthorizedForBeeftv,
+        },
+      );
+      // 异步等待后输出受限字段前再次核验实时会话与权限（B06）
+      assertStillAuthorizedForBeeftv();
+    }
     const flow = ensureProjectCanvasFlow(db, user.id, proj.id);
+    const stillAuthorized = currentBeeftvAuthorized();
     jsonReply(res, 200, {
       flowId: flow.id,
       canvasRevision: flow.canvasRevision,
-      project: getProjectRecord(db, user.id, proj.id),
+      ...(beeftvMeta && stillAuthorized
+        ? { beeftvCanvasId: beeftvMeta.beeftvCanvasId, beeftvRevision: beeftvMeta.beeftvRevision }
+        : {}),
+      project: projectProjection(proj.id),
     });
     return true;
   }
 
-  // 11. 拆分镜并写入「智能画布」（复用画布初始化迁移、30 份上限备份、乐观版本校验与扩展字段保留）
+  // 11. 拆分镜并写入「智能画布」（复用画布初始化迁移、30 份上限备份、乐观版本校验与扩展字段保留；若已启用 BeefTV 则同步写入原生分镜表）
   const pushCanvasMatch = /^\/api\/script\/projects\/([^/]+)\/push-to-canvas$/.exec(pathname);
   if (pushCanvasMatch && method === 'POST') {
     const proj = requireStudioProjectOwner(db, user.id, pushCanvasMatch[1]);
@@ -1716,6 +1757,13 @@ export async function handleScriptApi(
     }
     const expectedRevision = body.expectedRevision;
     const expectedFlowId = asStr(body.flowId) || undefined;
+    const expectedBeeftvCanvasId = asStr(body.expectedBeeftvCanvasId) || undefined;
+    const expectedBeeftvRevision =
+      typeof body.expectedBeeftvRevision === 'number' &&
+      Number.isSafeInteger(body.expectedBeeftvRevision) &&
+      body.expectedBeeftvRevision >= 0
+        ? body.expectedBeeftvRevision
+        : undefined;
 
     const docRow = docId
       ? (db
@@ -1747,24 +1795,82 @@ export async function handleScriptApi(
       throw new AppError(400, '未在当前稿件中识别到可拆解的场景、动作或镜头，请先生成分场内容');
     }
 
-    const flowWrite = writeScriptShotsToCanvasFlow(db, user.id, proj.id, {
-      mode,
-      ...(expectedFlowId ? { expectedFlowId } : {}),
-      expectedRevision,
-      nodes: generated.nodes,
-      edges: generated.edges,
-      backupName: `写入《${doc.title}》V${doc.version}分镜前备份`,
-    });
+    const commitLocal = (allowedLeaseOwner?: string) =>
+      writeScriptShotsToCanvasFlow(db, user.id, proj.id, {
+        mode,
+        ...(expectedFlowId ? { expectedFlowId } : {}),
+        expectedRevision,
+        nodes: generated.nodes,
+        edges: generated.edges,
+        backupName: `写入《${doc.title}》V${doc.version}分镜前备份`,
+        ...(allowedLeaseOwner ? { allowedLeaseOwner } : {}),
+      });
+
+    let flowWrite: { flowId: string; canvasRevision: number; nodeCount: number };
+    let beeftvResult: { beeftvCanvasId: string; beeftvRevision: number; shotCount: number; nodeCount: number } | null = null;
+    if (currentBeeftvAuthorized()) {
+      const pushed = await pushScriptToBeeftvCanvas(
+        db,
+        user,
+        { id: proj.id, name: proj.name },
+        {
+          docId: doc.id,
+          docVersion: doc.version,
+          docTitle: `${doc.title}（第${doc.version}版）`,
+          mode,
+          expectedFlowId,
+          expectedFlowRevision: expectedRevision,
+          expectedBeeftvCanvasId,
+          expectedBeeftvRevision,
+          ...(teardown?.shots?.length ? { shots: teardown.shots } : { manuscript: doc.content }),
+          assets: assetRows,
+          assertStillAuthorized: assertStillAuthorizedForBeeftv,
+          assertLocalFlowReady: () => {
+            const currentFlow = ensureProjectCanvasFlow(db, user.id, proj.id);
+            if (expectedFlowId && expectedFlowId !== currentFlow.id) {
+              throw new AppError(409, '当前项目画布流已发生变更，请重新确认后再写入分镜', {
+                code: 'flow_revision_conflict',
+                flow: currentFlow,
+              });
+            }
+            if (expectedRevision !== currentFlow.canvasRevision) {
+              throw new AppError(409, '画布已在其他标签页更新，请先确认最新画布后再写入分镜', {
+                code: 'flow_revision_conflict',
+                flow: currentFlow,
+              });
+            }
+          },
+          commitLocalFlow: commitLocal,
+        },
+        { ...beeftvOptions, fetchImpl: beeftvOptions.fetchImpl ?? upstreamFetch },
+      );
+      flowWrite = pushed.localCommit;
+      beeftvResult = {
+        beeftvCanvasId: pushed.beeftvCanvasId,
+        beeftvRevision: pushed.beeftvRevision,
+        shotCount: pushed.shotCount,
+        nodeCount: pushed.nodeCount,
+      };
+    } else {
+      flowWrite = commitLocal();
+    }
 
     jsonReply(res, 200, {
       flowId: flowWrite.flowId,
       canvasRevision: flowWrite.canvasRevision,
-      shotCount: generated.shotCount,
-      nodeCount: flowWrite.nodeCount,
+      shotCount: beeftvResult ? beeftvResult.shotCount : generated.shotCount,
+      nodeCount: beeftvResult ? beeftvResult.nodeCount : flowWrite.nodeCount,
+      ...(beeftvResult
+        ? {
+            beeftvCanvasId: beeftvResult.beeftvCanvasId,
+            beeftvRevision: beeftvResult.beeftvRevision,
+            beeftvSynced: true,
+          }
+        : {}),
       version: doc.version,
       title: doc.title,
-      summaryText: `${doc.title}（第 ${doc.version} 版）已${mode === 'append' ? '追加' : '写入'} ${generated.shotCount} 个分镜`,
-      project: getProjectRecord(db, user.id, proj.id),
+      summaryText: `${doc.title}（第 ${doc.version} 版）已${mode === 'append' ? '追加' : '写入'} ${beeftvResult ? beeftvResult.shotCount : generated.shotCount} 个分镜${beeftvResult ? '到 BeefTV 画布' : ''}`,
+      project: projectProjection(proj.id),
     });
     return true;
   }
@@ -1945,7 +2051,7 @@ export async function handleScriptApi(
             .prepare('SELECT * FROM script_requirements WHERE project_id = ? AND user_id = ? ORDER BY updated_at DESC')
             .all(proj.id, user.id) as Array<Record<string, unknown>>
         ).map(toRequirementDto),
-        project: getProjectRecord(db, user.id, proj.id),
+        project: projectProjection(proj.id),
         credits: profile.credits,
       });
       res.end();
@@ -2330,7 +2436,7 @@ export async function handleScriptApi(
             .prepare('SELECT * FROM script_requirements WHERE project_id = ? AND user_id = ? ORDER BY updated_at DESC')
             .all(proj.id, user.id) as Array<Record<string, unknown>>
         ).map(toRequirementDto),
-        project: getProjectRecord(db, user.id, proj.id),
+        project: projectProjection(proj.id),
         credits: profile.credits,
       });
       res.end();
@@ -3214,7 +3320,7 @@ export async function handleScriptApi(
               .all(proj.id, user.id) as Array<Record<string, unknown>>
           ).map(toRequirementDto);
           const profile = getUser(db, user.id);
-          const latestProject = getProjectRecord(db, user.id, proj.id);
+          const latestProject = projectProjection(proj.id);
 
           sendSse(res, 'done', {
             taskId,

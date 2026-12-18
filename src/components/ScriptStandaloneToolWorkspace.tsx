@@ -188,7 +188,7 @@ export interface ScriptStandaloneToolWorkspaceProps {
   onBack: () => void;
   onProjectCreated: (project: ProjectRecord) => void;
   onProjectUpdated: (project: ProjectRecord) => void;
-  onOpenCanvasForProject: (projectId: string) => void;
+  onOpenCanvasForProject: (projectId: string, canvasRevision?: number) => void;
   onOpenAssets?: () => void;
   onAssetsUpdated?: (assets: AssetRecord[]) => void;
   onStartNewDramaFromSkeleton?: (skeletonText: string, sourceTitle: string) => void;
@@ -1598,11 +1598,13 @@ export function ScriptStandaloneToolWorkspace({
         mode: 'append',
         flowId: ensured.flowId,
         expectedRevision: ensured.canvasRevision,
+        ...(ensured.beeftvCanvasId ? { expectedBeeftvCanvasId: ensured.beeftvCanvasId } : {}),
+        ...(typeof ensured.beeftvRevision === 'number' ? { expectedBeeftvRevision: ensured.beeftvRevision } : {}),
       });
       if (!mountedRef.current || reqEpoch !== getApiAuthEpoch()) return;
       if (pushed.project) onProjectUpdated(pushed.project);
       onToast(pushed.summaryText);
-      onOpenCanvasForProject(backingProject.id);
+      onOpenCanvasForProject(backingProject.id, pushed.canvasRevision);
     } catch (err) {
       if (mountedRef.current && reqEpoch === getApiAuthEpoch()) {
         onToast(err instanceof ApiError ? err.message : '写入画布失败');

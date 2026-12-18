@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import type { DatabaseSync } from 'node:sqlite';
 import type { AppVersionInfo, HealthStatus } from '../shared/types.ts';
 import { adminCreateUser, adminUpdateUser, checkOrigin, getSessionUser, handleAuth, requirePhone } from './auth.ts';
+import { isBeeftvCanvasEnabledForUser } from './beeftv-bridge.ts';
 import { adminAdjustCredits, getAdminUserLedger, getCreditsOverview, listAdminUsers, performDailyCheckin } from './credits.ts';
 import { AppError, openDatabase, type DatabaseOptions } from './db.ts';
 import { Drain } from './drain.ts';
@@ -19,6 +20,9 @@ interface AppOptions extends DatabaseOptions {
   archivedAssetsDir?: string;
   internalSecret?: string;
   upstreamFetch?: typeof fetch;
+  beeftvBackendUrl?: string;
+  beeftvAllowedRoles?: string;
+  beeftvGatewayPort?: number;
 }
 
 function secretMatched(provided: unknown, expected: string): boolean {
@@ -71,14 +75,23 @@ async function api(
   drain: Drain,
   info: AppVersionInfo,
   internalSecret: string,
+  beeftvOptions?: { beeftvBackendUrl?: string; beeftvAllowedRoles?: string; beeftvGatewayPort?: number; beeftvBridgeSecret?: string },
 ): Promise<Reply> {
   const method = req.method === 'HEAD' ? 'GET' : req.method ?? '';
   const route = `${method} ${pathname}`;
+  const isBeeftvAllowedFor = (u: ReturnType<typeof getSessionUser>) =>
+    isBeeftvCanvasEnabledForUser(u, {
+      backendUrl: beeftvOptions?.beeftvBackendUrl,
+      allowedRoles: beeftvOptions?.beeftvAllowedRoles,
+      gatewayPort: beeftvOptions?.beeftvGatewayPort,
+      bridgeSecret: beeftvOptions?.beeftvBridgeSecret ?? internalSecret,
+    });
   if (route === 'GET /api/internal/session') {
     if (!secretMatched(req.headers['x-mf-internal-secret'], internalSecret)) {
       throw new AppError(404, '接口不存在');
     }
-    return { body: { user: getSessionUser(db, req) } };
+    const user = getSessionUser(db, req);
+    return { body: { user, beeftvAuthorized: isBeeftvAllowedFor(user) } };
   }
   if (route === 'GET /api/version') {
     const { hashedAssets: _omit, ...publicInfo } = info;
@@ -94,7 +107,7 @@ async function api(
     return { status: draining ? 503 : 200, body };
   }
   const body = await readBody(req);
-  if (pathname.startsWith('/api/auth/')) return handleAuth(db, req, route, body);
+  if (pathname.startsWith('/api/auth/')) return handleAuth(db, req, route, body, beeftvOptions);
   if (!/^\/api\/(credits|projects|assets|admin)(\/|$)/.test(pathname)) throw new AppError(404, '接口不存在');
   const user = getSessionUser(db, req);
   if (!user) throw new AppError(401, '请先登录');
@@ -108,7 +121,11 @@ async function api(
     if (patchMatch) return { body: adminUpdateUser(db, user.id, patchMatch[1], body) };
     throw new AppError(404, '接口不存在');
   }
-  if (!pathname.startsWith('/api/credits')) return handleWorkspace(db, user.id, method, pathname, body, searchParams);
+  if (!pathname.startsWith('/api/credits')) {
+    return handleWorkspace(db, user.id, method, pathname, body, searchParams, {
+      includeBeeftvLink: isBeeftvAllowedFor(user),
+    });
+  }
   if (route === 'GET /api/credits') return { body: getCreditsOverview(db, user.id) };
   if (route === 'POST /api/credits/checkin') return { body: performDailyCheckin(db, user.id) };
   if (user.role !== 'admin') throw new AppError(403, '仅管理员可执行此操作');
@@ -272,10 +289,25 @@ export function createAppServer(options: AppOptions = {}) {
         return json(res, { body: await tapCanvas.handle(route, searchParams, canvasUser, await readBody(req), req) });
       }
       if (pathname.startsWith('/api/script/')) {
-        await handleScriptApi(db, req, res, pathname, drain, options.upstreamFetch);
+        await handleScriptApi(db, req, res, pathname, drain, options.upstreamFetch, {
+          backendUrl: options.beeftvBackendUrl,
+          allowedRoles: options.beeftvAllowedRoles,
+          gatewayPort: options.beeftvGatewayPort,
+          bridgeSecret: internalSecret,
+        });
         return;
       }
-      if (isApi) json(res, await api(db, req, pathname, searchParams, drain, version, internalSecret));
+      if (isApi) {
+        json(
+          res,
+          await api(db, req, pathname, searchParams, drain, version, internalSecret, {
+            beeftvBackendUrl: options.beeftvBackendUrl,
+            beeftvAllowedRoles: options.beeftvAllowedRoles,
+            beeftvGatewayPort: options.beeftvGatewayPort,
+            beeftvBridgeSecret: internalSecret,
+          }),
+        );
+      }
       else await serveWeb(req, res, pathname, drain, webDistDir, archivedAssetsDir, hashedSet, tapCanvasHashedSet);
     } catch (error) {
       if (res.headersSent || res.destroyed) return res.destroy();

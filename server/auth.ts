@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomInt, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
-import { WELCOME_CREDITS } from '../shared/types.ts';
+import { WELCOME_CREDITS, type UserProfile } from '../shared/types.ts';
+import { BEEFTV_APP_PREFIX, isBeeftvCanvasEnabledForUser } from './beeftv-bridge.ts';
 import { applyCreditChange, MAX_CREDIT_DELTA } from './credits.ts';
 import { AppError, getUser, profileQuery, runInTransaction, toProfile } from './db.ts';
 
@@ -156,14 +157,38 @@ function smsLogin(db: DatabaseSync, phone: string, code: unknown) {
     }
     const userId = existing ? String(existing.id) : createUser(db, phone);
     const { cookie, user } = startSession(db, userId);
-    return { cookie, body: { user, isNewUser: !existing, welcomeCredits: existing ? 0 : WELCOME_CREDITS } };
+    return {
+      cookie,
+      body: {
+        user,
+        isNewUser: !existing,
+        welcomeCredits: existing ? 0 : WELCOME_CREDITS,
+      },
+    };
   });
 }
 
-export function handleAuth(db: DatabaseSync, req: IncomingMessage, route: string, body: Record<string, unknown>) {
+export function handleAuth(
+  db: DatabaseSync,
+  req: IncomingMessage,
+  route: string,
+  body: Record<string, unknown>,
+  options?: { beeftvBackendUrl?: string; beeftvAllowedRoles?: string; beeftvGatewayPort?: number; beeftvBridgeSecret?: string },
+) {
+  const beeftvCapabilities = (user: UserProfile | null) =>
+    isBeeftvCanvasEnabledForUser(user, {
+      backendUrl: options?.beeftvBackendUrl,
+      allowedRoles: options?.beeftvAllowedRoles,
+      gatewayPort: options?.beeftvGatewayPort,
+      bridgeSecret: options?.beeftvBridgeSecret,
+    })
+      ? { beeftvEnabled: true, beeftvBasePath: BEEFTV_APP_PREFIX }
+      : {};
   switch (route) {
-    case 'GET /api/auth/me':
-      return { body: { user: getSessionUser(db, req), smsEnabled: isSmsDemoModeEnabled() } };
+    case 'GET /api/auth/me': {
+      const user = getSessionUser(db, req);
+      return { body: { user, smsEnabled: isSmsDemoModeEnabled(), ...beeftvCapabilities(user) } };
+    }
     case 'POST /api/auth/register': {
       requireAgreement(body.agreedTerms);
       const phone = requirePhone(body.phone);
@@ -176,7 +201,7 @@ export function handleAuth(db: DatabaseSync, req: IncomingMessage, route: string
         if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) throw new AppError(409, '该手机号已注册，请直接登录');
         const id = createUser(db, phone, nickname, { hash: passwordHash, salt: passwordSalt });
         const { cookie, user } = startSession(db, id);
-        return { status: 201, cookie, body: { user, welcomeCredits: WELCOME_CREDITS } };
+        return { status: 201, cookie, body: { user, welcomeCredits: WELCOME_CREDITS, ...beeftvCapabilities(user) } };
       });
     }
     case 'POST /api/auth/login': {
@@ -188,13 +213,18 @@ export function handleAuth(db: DatabaseSync, req: IncomingMessage, route: string
         throw new AppError(401, '手机号或密码错误');
       }
       const { cookie, user } = startSession(db, String(row.id));
-      return { cookie, body: { user } };
+      return { cookie, body: { user, ...beeftvCapabilities(user) } };
     }
     case 'POST /api/auth/sms-code':
       return { body: issueSms(db, requirePhone(body.phone)) };
-    case 'POST /api/auth/login-sms':
+    case 'POST /api/auth/login-sms': {
       requireAgreement(body.agreedTerms);
-      return smsLogin(db, requirePhone(body.phone), body.code);
+      const result = smsLogin(db, requirePhone(body.phone), body.code);
+      return {
+        ...result,
+        body: { ...result.body, ...beeftvCapabilities(result.body.user) },
+      };
+    }
     case 'POST /api/auth/logout':
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sessionHash(req));
       return { cookie: sessionCookie(''), body: { ok: true } };

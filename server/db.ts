@@ -213,6 +213,23 @@ export function openDatabase({
       );
       CREATE UNIQUE INDEX IF NOT EXISTS script_tasks_session_running
         ON script_tasks(session_id) WHERE status = 'running';
+      CREATE TABLE IF NOT EXISTS project_beeftv_links (
+        project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        beeftv_canvas_id TEXT NOT NULL,
+        beeftv_title TEXT NOT NULL DEFAULT '',
+        last_pushed_at INTEGER,
+        pending_op_id TEXT,
+        pending_op_canvas_id TEXT,
+        pending_op_flow_id TEXT,
+        pending_op_flow_rev INTEGER,
+        pending_op_mode TEXT,
+        pending_op_fingerprint TEXT,
+        lease_owner TEXT,
+        lease_expires_at INTEGER,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS project_beeftv_links_user ON project_beeftv_links(user_id, updated_at DESC);
     `);
     // 兼容已存在旧版 canvas_tasks 表的平滑升级：事务内按需补列后再建唯一索引，重复启动幂等
     runInTransaction(db, () => {
@@ -227,6 +244,21 @@ export function openDatabase({
       }
       if (!bibleCols.some(col => col.name === 'last_synced_hash')) {
         db.exec('ALTER TABLE script_story_bible ADD COLUMN last_synced_hash TEXT');
+      }
+      const beeftvCols = db.prepare('PRAGMA table_info(project_beeftv_links)').all() as Array<{ name?: string }>;
+      for (const [colName, colDef] of [
+        ['pending_op_id', 'TEXT'],
+        ['pending_op_canvas_id', 'TEXT'],
+        ['pending_op_flow_id', 'TEXT'],
+        ['pending_op_flow_rev', 'INTEGER'],
+        ['pending_op_mode', 'TEXT'],
+        ['pending_op_fingerprint', 'TEXT'],
+        ['lease_owner', 'TEXT'],
+        ['lease_expires_at', 'INTEGER'],
+      ] as const) {
+        if (!beeftvCols.some(col => col.name === colName)) {
+          db.exec(`ALTER TABLE project_beeftv_links ADD COLUMN ${colName} ${colDef}`);
+        }
       }
     });
     // 兼容已存在旧版 ai_providers 仅允许 openai 的 CHECK 约束：无损重建表扩展多渠道协议，重复启动幂等

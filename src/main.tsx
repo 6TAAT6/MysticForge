@@ -88,7 +88,12 @@ import { AdminModelSettingsModal } from './components/AdminModelSettingsModal';
 import { AuthModal } from './components/AuthModal';
 import { BRAND_LOGO_DATA_URL } from './assets/brandLogo';
 import { clearCanvasBrowserState } from './lib/canvas-session';
-import type { CanvasFlushResult, CanvasStudioView, EmergencyDraftSaveOutcome } from './components/CanvasStudio';
+import type {
+  CanvasFlushResult,
+  CanvasStudioView,
+  EmergencyDraftSaveOutcome,
+} from './components/CanvasStudio';
+import { buildBeeftvCanvasUrl, resolveCanvasEngine } from './lib/canvas-engine';
 import { CreditsModal } from './components/CreditsModal';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { ScriptStandaloneToolWorkspace } from './components/ScriptStandaloneToolWorkspace';
@@ -351,6 +356,9 @@ export function AppShell() {
   const [route, setRoute] = useState(() => location.hash.slice(1) || '/');
   const [user, setUser] = useState<UserProfile | null>(null);
   const [smsEnabled, setSmsEnabled] = useState(false);
+  const [beeftvEnabled, setBeeftvEnabled] = useState(false);
+  const [beeftvBasePath, setBeeftvBasePath] = useState('');
+  const [activeBeeftvCanvasId, setActiveBeeftvCanvasId] = useState<string | undefined>(undefined);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [workspaceStatus, setWorkspaceStatus] = useState<WorkspaceStatus>('idle');
   const [workspaceError, setWorkspaceError] = useState('');
@@ -367,8 +375,48 @@ export function AppShell() {
   const [canvasWorkspaceMounted, setCanvasWorkspaceMounted] = useState(false);
   const [canvasReloadSignal, setCanvasReloadSignal] = useState(0);
   const [pendingCanvasRefreshByProject, setPendingCanvasRefreshByProject] = useState<Record<string, number>>({});
+  const canvasRefreshSeqRef = useRef(0);
   const [modelsVersion, setModelsVersion] = useState(0);
   const canvasFlushRef = useRef<(() => Promise<CanvasFlushResult>) | null>(null);
+  const assetsCanvasFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const assetsCanvasBusyRef = useRef<{
+    frame: HTMLIFrameElement | null;
+    busy: boolean;
+    activeTasks: number;
+    pendingUploads: number;
+  }>({
+    frame: null,
+    busy: false,
+    activeTasks: 0,
+    pendingUploads: 0,
+  });
+
+  const bindAssetsCanvasFrameRef = useCallback((el: HTMLIFrameElement | null) => {
+    assetsCanvasFrameRef.current = el;
+    // 旧实例卸载或重载换新 iframe 时立即清空上一实例的忙碌快照，防止新实例沿用旧上传计数（B12）
+    if (assetsCanvasBusyRef.current.frame !== el) {
+      assetsCanvasBusyRef.current = { frame: el, busy: false, activeTasks: 0, pendingUploads: 0 };
+    }
+  }, []);
+
+  const bumpPendingCanvasRefresh = useCallback((projectId: string, minVersion?: number) => {
+    canvasRefreshSeqRef.current = Math.max(canvasRefreshSeqRef.current + 1, minVersion ?? 0);
+    const nextVersion = canvasRefreshSeqRef.current;
+    setPendingCanvasRefreshByProject((prev) => ({
+      ...prev,
+      [projectId]: Math.max((prev[projectId] ?? 0) + 1, nextVersion),
+    }));
+  }, []);
+
+  const handleConsumeProjectFlowRefresh = useCallback((pid: string, version?: number) => {
+    setPendingCanvasRefreshByProject((prev) => {
+      if (!(pid in prev)) return prev;
+      if (version !== undefined && prev[pid] !== version) return prev;
+      const next = { ...prev };
+      delete next[pid];
+      return next;
+    });
+  }, []);
   const [sortNewest, setSortNewest] = useState(true);
   const [versionTip, setVersionTip] = useState('');
   const [composerMode, setComposerMode] = useState<'create' | 'canvas'>('create');
@@ -438,7 +486,55 @@ export function AppShell() {
     };
   }, []);
 
-  // AppShell 层持久化防丢稿钩子：即使编辑器因 401 卸载，若存在未落盘的孤本草稿仍强拦截更新刷新
+  // AppShell 层持久化防丢稿钩子：即使编辑器因 401 卸载，若存在未落盘的孤本草稿仍强拦截更新刷新；同时保护画布素材库在途上传
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const frameEl = assetsCanvasFrameRef.current;
+      const frameWin = frameEl?.contentWindow;
+      if (!frameEl || !frameWin || event.source !== frameWin) return;
+      const data = event.data as Record<string, unknown> | null;
+      if (data?.type === 'mystic:busy') {
+        assetsCanvasBusyRef.current = {
+          frame: frameEl,
+          busy: Boolean(data.busy),
+          activeTasks: typeof data.activeTasks === 'number' && data.activeTasks > 0 ? data.activeTasks : 0,
+          pendingUploads: typeof data.pendingUploads === 'number' && data.pendingUploads > 0 ? data.pendingUploads : 0,
+        };
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  const checkAssetsFrameBusy = useCallback((): string | null => {
+    const frameEl = assetsCanvasFrameRef.current;
+    if (!frameEl || assetsCanvasBusyRef.current.frame !== frameEl) return null;
+    const snap = assetsCanvasBusyRef.current;
+    if (snap.pendingUploads > 0) {
+      return `画布素材库还有 ${snap.pendingUploads} 个素材正在上传，请等上传完成后再继续。`;
+    }
+    if (snap.activeTasks > 0 || snap.busy) {
+      return '画布素材库正在处理任务，请稍候完成后再继续。';
+    }
+    return null;
+  }, []);
+
+  const safeSetAssetSubTab = useCallback(
+    (nextTab: 'items' | 'canvas-library' | 'trash') => {
+      if (nextTab === assetSubTab) return;
+      if (assetSubTab === 'canvas-library') {
+        const busyMsg = checkAssetsFrameBusy();
+        if (busyMsg) {
+          setToast(busyMsg);
+          return;
+        }
+      }
+      setAssetSubTab(nextTab);
+    },
+    [assetSubTab, checkAssetsFrameBusy],
+  );
+
   useEffect(() => {
     return registerBeforeUpdateHook(async () => {
       if (blockedRecoveryDraftRef.current) {
@@ -448,12 +544,19 @@ export function AppShell() {
           message: `登录已失效且${blockedRecoveryDraftRef.current.label}未能写入本地草稿，已阻止刷新以防丢稿，请先复制备份内容。`,
         };
       }
+      const assetsBusyMsg = checkAssetsFrameBusy();
+      if (assetsBusyMsg) {
+        return { ok: false, reason: 'streaming', message: assetsBusyMsg };
+      }
       return { ok: true };
     });
-  }, [registerBeforeUpdateHook]);
+  }, [checkAssetsFrameBusy, registerBeforeUpdateHook]);
 
   const clearPrivateClientState = useCallback((options?: { preserveDraftForUserId?: string }) => {
     setUser(null);
+    setBeeftvEnabled(false);
+    setBeeftvBasePath('');
+    setActiveBeeftvCanvasId(undefined);
     setProjects([]);
     setAssets([]);
     setWorkspaceStatus('idle');
@@ -496,11 +599,16 @@ export function AppShell() {
       const res = await api.getMe();
       if (epoch !== getApiAuthEpoch()) return;
       setSmsEnabled(Boolean(res.smsEnabled));
+      const nextBeeftvEnabled = Boolean(res.beeftvEnabled && res.beeftvBasePath);
+      setBeeftvEnabled(nextBeeftvEnabled);
+      setBeeftvBasePath(nextBeeftvEnabled ? (res.beeftvBasePath ?? '') : '');
+      if (!nextBeeftvEnabled) setActiveBeeftvCanvasId(undefined);
       if (res.user) {
         const switchedAccount =
           currentUserIdRef.current !== null && currentUserIdRef.current !== res.user.id;
         if (switchedAccount) {
-          // 换号前立即隔离清空上一账号的所有项目、资产、私有弹窗与路由恢复标记
+          // 换号前立即隔离清空上一账号的所有项目、资产、BeefTV 外开目标、私有弹窗与路由恢复标记（B06）
+          setActiveBeeftvCanvasId(undefined);
           setProjects([]);
           setAssets([]);
           setWorkspaceStatus('loading');
@@ -690,6 +798,14 @@ export function AppShell() {
   }, []);
 
   const navigate = useCallback((next: string) => {
+    // 若当前停留在独立画布素材库且有素材正在上传，切走路由前先拦截防止卸载中断上传（B12）
+    if (displayedRouteRef.current === '/assets' && next !== '/assets') {
+      const assetsBusyMsg = checkAssetsFrameBusy();
+      if (assetsBusyMsg) {
+        setToast(assetsBusyMsg);
+        return;
+      }
+    }
     const restore = peekRestorePosition();
     if (restore && restore.hash !== `#${next}`) {
       clearRestorePosition();
@@ -699,7 +815,7 @@ export function AppShell() {
       return;
     }
     location.hash = next;
-  }, []);
+  }, [checkAssetsFrameBusy]);
 
   // 外部直访 /canvas-app/* 未登录被网关导向 /?login=1 时自动弹出玄机万构登录框
   useEffect(() => {
@@ -730,13 +846,21 @@ export function AppShell() {
     setModal(null);
   };
 
-  const handleAuthSuccess = async (loggedInUser: UserProfile, welcomeCredits = 0) => {
+  const handleAuthSuccess = async (
+    loggedInUser: UserProfile,
+    welcomeCredits = 0,
+    meta?: { beeftvEnabled?: boolean; beeftvBasePath?: string },
+  ) => {
     const epoch = advanceApiAuthEpoch();
     setProjects([]);
     setAssets([]);
     setWorkspaceStatus('loading');
     setWorkspaceError('');
     setUser(loggedInUser);
+    const nextBeeftvEnabled = Boolean(meta?.beeftvEnabled && meta?.beeftvBasePath);
+    setBeeftvEnabled(nextBeeftvEnabled);
+    setBeeftvBasePath(nextBeeftvEnabled ? (meta?.beeftvBasePath ?? '') : '');
+    setActiveBeeftvCanvasId(undefined);
     setAuthLoaded(true);
     setModal(null);
     broadcastAuthChange(loggedInUser.id);
@@ -762,6 +886,11 @@ export function AppShell() {
     }
     for (const guard of extraExitGuardsRef.current) {
       if (!(await guard())) return;
+    }
+    const assetsBusyMsg = checkAssetsFrameBusy();
+    if (assetsBusyMsg) {
+      setToast(assetsBusyMsg);
+      return;
     }
     if (canvasFlushRef.current) {
       const flushed = await canvasFlushRef.current();
@@ -1164,6 +1293,22 @@ export function AppShell() {
             ? 'assets'
             : null;
 
+  const resolvedCanvasEngine = resolveCanvasEngine({
+    beeftvEnabled,
+    beeftvBasePath,
+    project: canvasProject,
+  });
+
+  // 显式切到不同外层项目画布时立刻重置上一画布的上下文记录，确保外开链接与当前目标一致（B11）
+  const prevOuterCanvasTargetRef = useRef<string | undefined>(canvasProject?.beeftvCanvasId);
+  useEffect(() => {
+    const nextTarget = canvasProject?.beeftvCanvasId;
+    if (prevOuterCanvasTargetRef.current !== nextTarget) {
+      prevOuterCanvasTargetRef.current = nextTarget;
+      setActiveBeeftvCanvasId(undefined);
+    }
+  }, [canvasProject?.beeftvCanvasId]);
+
   const activeEmbeddedExternalHref =
     activeEmbeddedView === 'video'
       ? '/canvas-app/static/video-stylize.html'
@@ -1171,7 +1316,9 @@ export function AppShell() {
         ? '/canvas-app/static/asset-manager.html'
         : activeEmbeddedView === 'comfyui-settings'
           ? '/canvas-app/static/comfyui-settings.html'
-          : `/tap-canvas/?embed=mysticforge${canvasProject ? `&projectId=${encodeURIComponent(canvasProject.id)}` : ''}`;
+          : resolvedCanvasEngine === 'beeftv'
+            ? buildBeeftvCanvasUrl(beeftvBasePath, activeBeeftvCanvasId ?? canvasProject?.beeftvCanvasId)
+            : `/tap-canvas/?embed=mysticforge${canvasProject ? `&projectId=${encodeURIComponent(canvasProject.id)}` : ''}`;
 
   const recoveryBanner = blockedRecoveryDraft ? (
     <div className="recovery-banner" role="alert">
@@ -1245,7 +1392,14 @@ export function AppShell() {
                 className={`top-nav-item ${activeTopTool === item.id ? 'active' : ''}`}
                 aria-current={activeTopTool === item.id ? 'page' : undefined}
                 onClick={() => {
-                  if (item.id === 'assets') setAssetSubTab('items');
+                  if (item.id === 'assets') {
+                    if (route === '/assets') safeSetAssetSubTab('items');
+                    else {
+                      setAssetSubTab('items');
+                      navigate(item.target);
+                    }
+                    return;
+                  }
                   navigate(item.target);
                 }}
               >
@@ -1277,10 +1431,15 @@ export function AppShell() {
                   aria-label="重新加载当前工作区"
                   onClick={() => {
                     void (async () => {
-                      if (activeEmbeddedView === 'canvas' && canvasFlushRef.current) {
+                      const assetsBusyMsg = checkAssetsFrameBusy();
+                      if (assetsBusyMsg) {
+                        setToast(assetsBusyMsg);
+                        return;
+                      }
+                      if (canvasFlushRef.current) {
                         const flushed = await canvasFlushRef.current();
                         if (!flushed.ok) {
-                          setToast(flushed.message || '画布未保存完成，已取消重新加载');
+                          setToast(flushed.message || '工作区存在进行中的任务或未保存修改，已取消重新加载');
                           return;
                         }
                       }
@@ -1441,17 +1600,13 @@ export function AppShell() {
                 project={canvasProject}
                 view={activeEmbeddedView}
                 active={canRenderEmbeddedStudio && !isCanvasAssetsActive}
+                beeftvEnabled={beeftvEnabled}
+                beeftvBasePath={beeftvBasePath}
+                onBeeftvContextChanged={setActiveBeeftvCanvasId}
                 reloadSignal={canvasReloadSignal}
                 modelsVersion={modelsVersion}
                 pendingFlowRefreshByProject={pendingCanvasRefreshByProject}
-                onConsumeProjectFlowRefresh={(pid) =>
-                  setPendingCanvasRefreshByProject((prev) => {
-                    if (!(pid in prev)) return prev;
-                    const next = { ...prev };
-                    delete next[pid];
-                    return next;
-                  })
-                }
+                onConsumeProjectFlowRefresh={handleConsumeProjectFlowRefresh}
                 flushRef={canvasFlushRef}
                 onBack={() => navigate('/')}
                 onSwitchView={(nextView) => {
@@ -2024,7 +2179,10 @@ export function AppShell() {
                 onBack={() => navigate('/script')}
                 onProjectCreated={(created) => setProjects((prev) => [created, ...prev])}
                 onProjectUpdated={updateProjectRecord}
-                onOpenCanvasForProject={(pid) => navigate(`/canvas/${pid}`)}
+                onOpenCanvasForProject={(pid, rev) => {
+                  bumpPendingCanvasRefresh(pid, rev);
+                  navigate(`/canvas/${pid}`);
+                }}
                 onOpenAssets={() => {
                   setCategory('全部');
                   setAssetSubTab('items');
@@ -2159,6 +2317,10 @@ export function AppShell() {
               onProjectUpdated={updateProjectRecord}
               onAssetsUpdated={(nextAssets) => setAssets(nextAssets)}
               onPrepareWriteCanvas={async () => {
+                const assetsBusyMsg = checkAssetsFrameBusy();
+                if (assetsBusyMsg) {
+                  return { ok: false, message: assetsBusyMsg };
+                }
                 if (canvasFlushRef.current) {
                   const flushed = await canvasFlushRef.current();
                   if (!flushed.ok) {
@@ -2174,9 +2336,15 @@ export function AppShell() {
                   ok: true,
                   flowId: ensured.flowId,
                   expectedRevision: ensured.canvasRevision,
+                  expectedBeeftvCanvasId: ensured.beeftvCanvasId,
+                  expectedBeeftvRevision: ensured.beeftvRevision,
                 };
               }}
               onFlushCanvasBeforeCommit={async () => {
+                const assetsBusyMsg = checkAssetsFrameBusy();
+                if (assetsBusyMsg) {
+                  return { ok: false, message: assetsBusyMsg };
+                }
                 if (canvasFlushRef.current) {
                   const flushed = await canvasFlushRef.current();
                   if (!flushed.ok) {
@@ -2188,12 +2356,7 @@ export function AppShell() {
                 }
                 return { ok: true };
               }}
-              onAfterWriteCanvas={(info) =>
-                setPendingCanvasRefreshByProject((prev) => ({
-                  ...prev,
-                  [info.projectId]: Math.max((prev[info.projectId] ?? 0) + 1, info.canvasRevision),
-                }))
-              }
+              onAfterWriteCanvas={(info) => bumpPendingCanvasRefresh(info.projectId, info.canvasRevision)}
               addExitGuard={addExitGuard}
               addEmergencyDraftSaver={addEmergencyDraftSaver}
               onToast={setToast}
@@ -2309,7 +2472,7 @@ export function AppShell() {
                       role="tab"
                       aria-selected={assetSubTab === tab.id}
                       className={assetSubTab === tab.id ? 'active' : ''}
-                      onClick={() => setAssetSubTab(tab.id)}
+                      onClick={() => safeSetAssetSubTab(tab.id)}
                     >
                       {tab.label}
                     </button>
@@ -2330,6 +2493,7 @@ export function AppShell() {
                 <div className="assets-canvas-frame-wrap">
                   <iframe
                     key={`${user.id}:asset-manager:${canvasReloadSignal}`}
+                    ref={bindAssetsCanvasFrameRef}
                     className="assets-canvas-frame"
                     src={`/canvas-app/static/asset-manager.html?embed=mysticforge${canvasReloadSignal ? `&_r=${canvasReloadSignal}` : ''}`}
                     title="玄机万构 · 画布素材库"
@@ -2657,7 +2821,7 @@ export function AppShell() {
         <AuthModal
           smsEnabled={smsEnabled}
           onClose={handleCloseAuthModal}
-          onSuccess={(u, w) => void handleAuthSuccess(u, w)}
+          onSuccess={(u, w, meta) => void handleAuthSuccess(u, w, meta)}
         />
       )}
       {modal?.type === 'credits' && user && (

@@ -6,6 +6,7 @@ import {
 } from '../shared/types.ts';
 import { applyCreditChange } from './credits.ts';
 import { AppError, runInTransaction } from './db.ts';
+import { getProjectBeeftvLink } from './beeftv-bridge.ts';
 
 type Collection = 'projects' | 'assets';
 type Body = Record<string, unknown>;
@@ -99,7 +100,13 @@ function readFlowNodeCount(db: DatabaseSync, userId: string, projectId: string):
   }
 }
 
-function parseRow(db: DatabaseSync, table: Collection, userId: string, row: Record<string, unknown>): AssetRecord | ProjectRecord {
+function parseRow(
+  db: DatabaseSync,
+  table: Collection,
+  userId: string,
+  row: Record<string, unknown>,
+  includeBeeftvLink = false,
+): AssetRecord | ProjectRecord {
   const common = {
     id: String(row.id), name: String(row.name), description: String(row.description),
     updatedAt: Number(row.updated_at), deletedAt: row.deleted_at === null ? null : Number(row.deleted_at),
@@ -107,12 +114,14 @@ function parseRow(db: DatabaseSync, table: Collection, userId: string, row: Reco
   if (table === 'projects') {
     const canvasData = JSON.parse(String(row.canvas_json)) as CanvasDocument;
     const flowCount = readFlowNodeCount(db, userId, common.id);
+    const beeftvLink = includeBeeftvLink ? getProjectBeeftvLink(db, userId, common.id) : null;
     return {
       ...common,
       kind: row.kind as ProjectKind,
       style: String(row.style),
       canvasData,
       ...(flowCount !== undefined ? { canvasNodeCount: flowCount } : {}),
+      ...(beeftvLink ? { beeftvCanvasId: beeftvLink.beeftvCanvasId } : {}),
     };
   }
   return { ...common, category: row.category as AssetCategory, ...(row.preview ? { preview: String(row.preview) } : {}) };
@@ -161,12 +170,17 @@ function patch(db: DatabaseSync, userId: string, record: ProjectRecord | AssetRe
   }
 }
 
-export function getProjectRecord(db: DatabaseSync, userId: string, projectId: string): ProjectRecord {
+export function getProjectRecord(
+  db: DatabaseSync,
+  userId: string,
+  projectId: string,
+  options?: { includeBeeftvLink?: boolean },
+): ProjectRecord {
   const row = db
     .prepare('SELECT * FROM projects WHERE id = ? AND user_id = ?')
     .get(projectId, userId) as Record<string, unknown> | undefined;
   if (!row) throw new AppError(404, '项目不存在');
-  return parseRow(db, 'projects', userId, row) as ProjectRecord;
+  return parseRow(db, 'projects', userId, row, Boolean(options?.includeBeeftvLink)) as ProjectRecord;
 }
 
 export function listAssetRecords(db: DatabaseSync, userId: string): AssetRecord[] {
@@ -183,7 +197,9 @@ export function handleWorkspace(
   pathname: string,
   body: Body,
   searchParams?: URLSearchParams,
+  options?: { includeBeeftvLink?: boolean },
 ) {
+  const includeBeeftvLink = Boolean(options?.includeBeeftvLink);
   const match = /^\/api\/(projects|assets)(?:\/([^/]+)(?:\/(trash|restore))?)?$/.exec(pathname);
   if (!match) throw new AppError(404, '接口不存在');
   const table = match[1] as Collection;
@@ -191,12 +207,12 @@ export function handleWorkspace(
   const [, , id, action] = match;
   if (!id && method === 'GET') {
     const rows = db.prepare(`SELECT * FROM ${table} WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC`).all(userId);
-    return { body: { [table]: rows.map(row => parseRow(db, table, userId, row)) } };
+    return { body: { [table]: rows.map(row => parseRow(db, table, userId, row, includeBeeftvLink)) } };
   }
   const read = (rowId: string) => {
     const row = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND user_id = ?`).get(rowId, userId);
     if (!row) throw new AppError(404, table === 'projects' ? '项目不存在' : '资产不存在');
-    return parseRow(db, table, userId, row);
+    return parseRow(db, table, userId, row, includeBeeftvLink);
   };
   return runInTransaction(db, () => {
     if (!id && method === 'POST') return { status: 201, body: { [key]: read(create(db, table, userId, body)) } };

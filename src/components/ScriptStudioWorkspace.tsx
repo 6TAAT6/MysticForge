@@ -207,6 +207,8 @@ interface PreparedCanvasPushTarget {
   docVersion: number;
   flowId: string;
   expectedRevision: number;
+  expectedBeeftvCanvasId?: string;
+  expectedBeeftvRevision?: number;
 }
 
 type InspectorTab = 'files' | 'bible' | 'requirements';
@@ -234,7 +236,14 @@ export interface ScriptStudioWorkspaceProps {
   onCreditsChanged: (credits: number) => void;
   onProjectUpdated?: (project: ProjectRecord) => void;
   onAssetsUpdated?: (assets: AssetRecord[]) => void;
-  onPrepareWriteCanvas?: () => Promise<{ ok: boolean; flowId?: string; expectedRevision?: number; message?: string }>;
+  onPrepareWriteCanvas?: () => Promise<{
+    ok: boolean;
+    flowId?: string;
+    expectedRevision?: number;
+    expectedBeeftvCanvasId?: string;
+    expectedBeeftvRevision?: number;
+    message?: string;
+  }>;
   onFlushCanvasBeforeCommit?: () => Promise<{ ok: boolean; message?: string }>;
   onAfterWriteCanvas?: (info: { projectId: string; flowId: string; canvasRevision: number }) => void;
   addExitGuard?: (guard: () => Promise<boolean>) => () => void;
@@ -2262,6 +2271,8 @@ export function ScriptStudioWorkspace({
     try {
       let flowId = '';
       let expectedRevision: number | undefined;
+      let expectedBeeftvCanvasId: string | undefined;
+      let expectedBeeftvRevision: number | undefined;
       if (onPrepareWriteCanvas) {
         const precheck = await onPrepareWriteCanvas();
         if (!mountedRef.current || reqEpoch !== getApiAuthEpoch()) return;
@@ -2271,12 +2282,16 @@ export function ScriptStudioWorkspace({
         }
         flowId = precheck.flowId ?? '';
         expectedRevision = precheck.expectedRevision;
+        expectedBeeftvCanvasId = precheck.expectedBeeftvCanvasId;
+        expectedBeeftvRevision = precheck.expectedBeeftvRevision;
       } else {
         const ensured = await api.ensureProjectCanvas(project.id);
         if (!mountedRef.current || reqEpoch !== getApiAuthEpoch()) return;
         if (ensured.project) onProjectUpdated?.(ensured.project);
         flowId = ensured.flowId;
         expectedRevision = ensured.canvasRevision;
+        expectedBeeftvCanvasId = ensured.beeftvCanvasId;
+        expectedBeeftvRevision = ensured.beeftvRevision;
       }
 
       if (!expectedRevision || expectedRevision <= 0) {
@@ -2290,6 +2305,8 @@ export function ScriptStudioWorkspace({
         docVersion: targetDoc.version,
         flowId,
         expectedRevision,
+        expectedBeeftvCanvasId,
+        expectedBeeftvRevision,
       });
     } catch (err) {
       if (mountedRef.current && reqEpoch === getApiAuthEpoch()) {
@@ -2334,6 +2351,12 @@ export function ScriptStudioWorkspace({
         mode,
         ...(lockedTarget.flowId ? { flowId: lockedTarget.flowId } : {}),
         expectedRevision: lockedTarget.expectedRevision,
+        ...(lockedTarget.expectedBeeftvCanvasId
+          ? { expectedBeeftvCanvasId: lockedTarget.expectedBeeftvCanvasId }
+          : {}),
+        ...(typeof lockedTarget.expectedBeeftvRevision === 'number'
+          ? { expectedBeeftvRevision: lockedTarget.expectedBeeftvRevision }
+          : {}),
       });
       if (!mountedRef.current || reqEpoch !== getApiAuthEpoch()) return;
       if (res.project) onProjectUpdated?.(res.project);
